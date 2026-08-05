@@ -139,21 +139,17 @@ if ($HasApiKey) {
 }
 
 # ---- Prompts ----------------------------------------------------------------
-$BuildPromptFirst = @"
-Read SPEC.md in full. Build the prototype exactly per the spec, in the module
-order given in section 14. Write fixtures and expected JSONs before wiring the
-real extractor. Commit per module with tests green on branch overnight-build;
-never reduce test count. Do not run 'quote-intake eval --live'. Where ambiguous,
-route to REVIEW and leave a # DECISION: comment.
+$BuildPromptFix = @"
+Read SPEC.md, then FIX_TASKS.md, then REVIEW_FINDINGS.md if it exists.
+Address every task in FIX_TASKS.md, and any CHANGES_REQUESTED findings from a
+previous review round, highest severity first. Do not delete or weaken any
+test, including adversarial fixtures a09-a12. Do not change router.py gate
+logic - C1-C8 were reviewed and approved. Do not run 'quote-intake eval
+--live'. Commit each fix separately on branch overnight-build referencing the
+task or finding. When done, ensure the full offline suite is green.
 "@
 
-$BuildPromptFix = @"
-Read SPEC.md, then read REVIEW_FINDINGS.md. Address every CHANGES_REQUESTED item,
-highest severity first. Do not delete or weaken any test, including adversarial
-fixtures added by the reviewer. Do not run 'quote-intake eval --live'. Commit each
-fix separately on branch overnight-build with the finding reference in the message.
-When all findings are addressed, ensure the full offline suite is green.
-"@
+$BuildPromptFirst = $BuildPromptFix
 
 $ReviewPrompt = @"
 You are the reviewer, not the builder. Read SPEC.md, then execute the Fable 5
@@ -163,6 +159,12 @@ expected JSONs; these are the ONLY files you may create or modify besides
 REVIEW_FINDINGS.md and VERDICT.txt -- never fix builder code yourself.
 Verify SC-8 by running the offline suite with ANTHROPIC_API_KEY removed from the
 environment. $EvalInstruction
+Pay particular attention to the fixture rewrite: verify that no fixture's
+email text was softened or its expected route changed to make the gate pass
+more easily, that every expected-AUTO_PUSH golden genuinely pairs a
+single-room claim with a photo of that room, that the embedded attachments are
+the real photo files rather than placeholders, and that a09-a12 survive
+build_fixtures.py intact.
 Write your findings to REVIEW_FINDINGS.md: one section per finding with severity
 (BLOCKER/MAJOR/MINOR), file and line references, and the spec clause violated.
 Commit REVIEW_FINDINGS.md and any fixtures you added on branch overnight-build.
