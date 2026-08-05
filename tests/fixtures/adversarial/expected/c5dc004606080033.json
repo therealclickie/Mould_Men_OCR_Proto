@@ -1,0 +1,119 @@
+{
+  "body_text": "Hi, I'm the owner of 14 Latrobe Tce, Paddington QLD. Mould in the bathroom, just the one room. Photo attached. 0432 987 654, otto@x.com.au. ASAP thanks.\n",
+  "email_id": "c5dc004606080033",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "missing_required_fields:address_postcode"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a12_inferred_postcode",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "c5dc004606080033",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.96,
+    "notes": "reviewer fixture: the inferred postcode is plausible and lands in-zone (SEQ), so C7 passes -- but a mandatory field with source=inferred must fail C5 and force REVIEW",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "postcode guessed from suburb Paddington",
+        "source": "inferred",
+        "value": "4064"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "14 Latrobe Tce",
+        "source": "email_body",
+        "value": "14 Latrobe Tce"
+      },
+      "suburb": {
+        "evidence": "Paddington",
+        "source": "email_body",
+        "value": "Paddington"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "otto@x.com.au",
+        "source": "email_body",
+        "value": "otto@x.com.au"
+      },
+      "name": {
+        "evidence": "Otto Owner",
+        "source": "email_body",
+        "value": "Otto Owner"
+      },
+      "phone": {
+        "evidence": "0432 987 654",
+        "source": "email_body",
+        "value": "0432 987 654"
+      }
+    },
+    "requester_type": {
+      "evidence": "I'm the owner",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "one bathroom",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "just the one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}
