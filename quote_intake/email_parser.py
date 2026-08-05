@@ -1,0 +1,198 @@
+"""Email parsing (SPEC §6.1).
+
+Input: path to a ``.eml`` file. Uses stdlib ``email`` with ``policy.default``.
+Output: :class:`ParsedEmail` with body_text, attachments, and a content-hash
+``email_id`` (sha256 of raw bytes, first 16 hex chars).
+
+Unsupported attachment types (e.g. ``.docx``, ``.zip``) are logged via the
+returned ``ParsedEmail`` and skipped — never fatal. Malformed ``.eml`` yields a
+``ParsedEmail`` with ``parse_error`` set; it never raises to the caller.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import re
+from email import policy
+from email.parser import BytesParser
+from pathlib import Path
+from typing import List, Tuple
+
+from quote_intake.models import Attachment, ParsedEmail
+
+log = logging.getLogger(__name__)
+
+# Supported attachment MIME / extension set. Everything else is skipped.
+SUPPORTED_EXT = {
+    ".pdf", ".jpg", ".jpeg", ".png", ".heic", ".heif",
+}
+SUPPORTED_MIME_PREFIXES = (
+    "image/",
+    "application/pdf",
+)
+
+
+def _strip_html(html: str) -> str:
+    """Minimal HTML -> text tag strip (SPEC §6.1: no external HTML libs).
+
+    Decodes common entities and collapses whitespace. Intentionally simple.
+    """
+    # drop script/style blocks
+    html = re.sub(r"(?is)<(script|style).*?>.*?</\1>", "", html)
+    # <br> and block closers -> newlines
+    html = re.sub(r"(?i)<br\s*/?>", "\n", html)
+    html = re.sub(r"(?i)</(p|div|tr|li|h[1-6])>", "\n", html)
+    # strip remaining tags
+    text = re.sub(r"(?s)<[^>]+>", "", html)
+    # basic entity decode
+    text = (text.replace("&nbsp;", " ")
+            .replace("&amp;", "&")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+            .replace("&quot;", '"')
+            .replace("&#39;", "'"))
+    # collapse whitespace per line
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in text.splitlines()]
+    return "\n".join(ln for ln in lines if ln)
+
+
+def _is_supported(filename: str, mime: str) -> bool:
+    ext = Path(filename).suffix.lower()
+    if ext in SUPPORTED_EXT:
+        return True
+    # fall back to mime for extensionless attachments
+    return mime.lower().startswith(SUPPORTED_MIME_PREFIXES)
+
+
+def _get_body_text(msg) -> str:
+    """Prefer text/plain; else HTML->text via minimal tag-strip."""
+    if msg.is_multipart():
+        text_part = None
+        html_part = None
+        for part in msg.walk():
+            ctype = part.get_content_type()
+            disp = part.get_content_disposition()
+            # only consider inline body parts (attachments have disposition)
+            if disp == "attachment":
+                continue
+            if ctype == "text/plain" and text_part is None:
+                try:
+                    text_part = part.get_content()
+                except Exception:
+                    text_part = None
+            elif ctype == "text/html" and html_part is None:
+                try:
+                    html_part = part.get_content()
+                except Exception:
+                    html_part = None
+        if text_part:
+            return text_part
+        if html_part:
+            return _strip_html(html_part)
+        return ""
+    # not multipart
+    ctype = msg.get_content_type()
+    try:
+        content = msg.get_content()
+    except Exception:
+        return ""
+    if ctype == "text/html":
+        return _strip_html(content)
+    return content if isinstance(content, str) else str(content)
+
+
+def _collect_attachments(msg) -> Tuple[List[Attachment], List[str]]:
+    """Walk the message collecting supported attachments; return (atts, skipped)."""
+    atts: List[Attachment] = []
+    skipped: List[str] = []
+    for part in msg.walk():
+        disp = part.get_content_disposition()
+        if disp != "attachment":
+            continue
+        filename = part.get_filename() or ""
+        if not filename:
+            continue
+        try:
+            payload = part.get_payload(decode=True)
+        except Exception:
+            skipped.append(filename or "<unknown>")
+            continue
+        if payload is None:
+            continue
+        mime = part.get_content_type() or "application/octet-stream"
+        if not _is_supported(filename, mime):
+            log.info("skipping unsupported attachment %r (%s)", filename, mime)
+            skipped.append(filename)
+            continue
+        atts.append(Attachment(filename=filename, mime=mime, content=payload))
+    return atts, skipped
+
+
+def parse_eml(path) -> ParsedEmail:
+    """Parse a .eml file into a :class:`ParsedEmail`.
+
+    Never raises on malformed input: returns a ParsedEmail with
+    ``parse_error`` set so the pipeline can route to REVIEW (SPEC §6.1).
+    """
+    p = Path(path)
+    try:
+        raw = p.read_bytes()
+    except OSError as exc:
+        # DECISION: file-read failure is a parse_error, routed to REVIEW.
+        return ParsedEmail(
+            email_id="",
+            parse_error=f"read_error:{exc}",
+            raw_bytes=b"",
+        )
+
+    email_id = hashlib.sha256(raw).hexdigest()[:16]
+
+    try:
+        msg = BytesParser(policy=policy.default).parsebytes(raw)
+    except Exception as exc:
+        # DECISION: any parse failure -> parse_error, never raise to caller.
+        return ParsedEmail(
+            email_id=email_id,
+            parse_error=f"parse_error:{exc}",
+            raw_bytes=raw,
+        )
+
+    # A message that parsed but has no headers at all is likely malformed.
+    if not msg.items():
+        return ParsedEmail(
+            email_id=email_id,
+            parse_error="parse_error:empty_message",
+            raw_bytes=raw,
+        )
+
+    subject = msg.get("subject", "") or ""
+    from_addr = msg.get("from", "") or ""
+    date = msg.get("date", "") or ""
+
+    try:
+        body_text = _get_body_text(msg)
+    except Exception as exc:
+        # DECISION: body extraction failure -> parse_error (REVIEW), not fatal.
+        return ParsedEmail(
+            email_id=email_id,
+            subject=str(subject),
+            from_addr=str(from_addr),
+            date=str(date),
+            parse_error=f"parse_error:body:{exc}",
+            raw_bytes=raw,
+        )
+
+    atts, skipped = _collect_attachments(msg)
+    if skipped:
+        log.info("email %s skipped attachments: %s", email_id, skipped)
+
+    return ParsedEmail(
+        email_id=email_id,
+        subject=str(subject),
+        from_addr=str(from_addr),
+        date=str(date),
+        body_text=body_text,
+        attachments=atts,
+        raw_bytes=raw,
+    )
