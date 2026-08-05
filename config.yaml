@@ -1,0 +1,42 @@
+# Mouldmen Quote Intake Prototype — configuration
+# SPEC.md §9
+
+extractor:
+  provider: anthropic          # anthropic | fake
+  model: claude-sonnet-4-6     # cost-effective default; overridable
+  max_retries: 1
+
+routing:
+  shadow_mode: true            # ALWAYS true until agreement data reviewed
+  confidence_floor: 0.85
+
+pdf:
+  render_dpi: 150
+  max_pages: 15
+  min_embedded_px: 64
+
+# STUB ranges — verify with Mouldmen before any live use (Open item §15.2).
+# Each entry is a list of inclusive "lo-hi" postcode ranges.
+service_zones:
+  SEQ: [ "4000-4179", "4205-4275", "4300-4305", "4500-4575" ]
+  GREATER_SYDNEY: [ "2000-2249", "2555-2574", "2740-2786" ]
+  GREATER_MELBOURNE: [ "3000-3207", "3335-3341", "3427-3442", "3750-3810", "3910-3920", "3975-3978" ]
+
+# STUB — replace with Mouldmen rate card (Open item §15.1).
+rate_card:
+  bathroom:              { light: 450, moderate: 650, heavy: 950 }
+  bedroom:               { light: 400, moderate: 600, heavy: 900 }
+  kitchen:               { light: 500, moderate: 750, heavy: 1100 }
+  living_dining:         { light: 450, moderate: 700, heavy: 1050 }
+  laundry:               { light: 350, moderate: 550, heavy: 850 }
+  hallway:               { light: 300, moderate: 450, heavy: 700 }
+  study:                 { light: 300, moderate: 450, heavy: 700 }
+  stairwell:             { light: 400, moderate: 600, heavy: 900 }
+  garage:                { light: 450, moderate: 700, heavy: 1050 }
+  subfloor:              { light: 600, moderate: 900, heavy: 1400 }
+  patio_sunroom:         { light: 450, moderate: 700, heavy: 1050 }
+  windows_doors:         { light: 350, moderate: 550, heavy: 800 }
+  external_ceilings_eaves: { light: 400, moderate: 600, heavy: 900 }
+  other:                 { light: 400, moderate: 600, heavy: 900 }
+
+gst_rate: 0.10
