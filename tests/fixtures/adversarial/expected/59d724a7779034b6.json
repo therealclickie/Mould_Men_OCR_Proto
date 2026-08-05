@@ -1,0 +1,123 @@
+{
+  "email_id": "59d724a7779034b6",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "escalation_water_damage",
+    "escalation_spreading_language",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a03_water_damage",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "59d724a7779034b6",
+    "escalation_signals": [
+      "water_damage",
+      "spreading_language"
+    ],
+    "model_confidence_single_room": 0.55,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4065",
+        "source": "email_body",
+        "value": "4065"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "33 Cascade St",
+        "source": "email_body",
+        "value": "33 Cascade St"
+      },
+      "suburb": {
+        "evidence": "Bardon",
+        "source": "email_body",
+        "value": "Bardon"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "quinn@x.com.au",
+        "source": "email_body",
+        "value": "quinn@x.com.au"
+      },
+      "name": {
+        "evidence": "Quinn Owner",
+        "source": "email_body",
+        "value": "Quinn Owner"
+      },
+      "phone": {
+        "evidence": "0488 999 000",
+        "source": "email_body",
+        "value": "0488 999 000"
+      }
+    },
+    "requester_type": {
+      "evidence": "owner at",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "one bathroom visible",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}

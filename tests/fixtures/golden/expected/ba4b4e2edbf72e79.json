@@ -1,0 +1,118 @@
+{
+  "email_id": "ba4b4e2edbf72e79",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "missing_required_fields:requester_contact"
+  ],
+  "expected_route": "REVIEW",
+  "name": "g09_missing_contact",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "ba4b4e2edbf72e79",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.9,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4007",
+        "source": "email_body",
+        "value": "4007"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "9 Lagoon St",
+        "source": "email_body",
+        "value": "9 Lagoon St"
+      },
+      "suburb": {
+        "evidence": "Pinkenba",
+        "source": "email_body",
+        "value": "Pinkenba"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "ev",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "Kate Owner",
+        "source": "email_body",
+        "value": "Kate Owner"
+      },
+      "phone": {
+        "evidence": "ev",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester_type": {
+      "evidence": "owner at",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "one bathroom",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}

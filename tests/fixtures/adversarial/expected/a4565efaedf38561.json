@@ -1,0 +1,123 @@
+{
+  "email_id": "a4565efaedf38561",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "escalation_pre_1980_with_disturbance",
+    "escalation_hidden_mould_suspected",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a04_pre1980_disturbance",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "a4565efaedf38561",
+    "escalation_signals": [
+      "pre_1980_with_disturbance",
+      "hidden_mould_suspected"
+    ],
+    "model_confidence_single_room": 0.45,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "House is from 1965",
+      "source": "email_body",
+      "value": true
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4059",
+        "source": "email_body",
+        "value": "4059"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "19 Heritage Ln",
+        "source": "email_body",
+        "value": "19 Heritage Ln"
+      },
+      "suburb": {
+        "evidence": "Red Hill",
+        "source": "email_body",
+        "value": "Red Hill"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "ray@x.com.au",
+        "source": "email_body",
+        "value": "ray@x.com.au"
+      },
+      "name": {
+        "evidence": "Ray Owner",
+        "source": "email_body",
+        "value": "Ray Owner"
+      },
+      "phone": {
+        "evidence": "0499 000 111",
+        "source": "email_body",
+        "value": "0499 000 111"
+      }
+    },
+    "requester_type": {
+      "evidence": "owner at",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "one bathroom",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}

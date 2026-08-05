@@ -1,0 +1,122 @@
+{
+  "email_id": "1e6eec4d2c7d3fad",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "room_count_ambiguous",
+    "escalation_multiple_areas_language",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a06_email_chain_three_rooms",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "1e6eec4d2c7d3fad",
+    "escalation_signals": [
+      "multiple_areas_language"
+    ],
+    "model_confidence_single_room": 0.25,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4066",
+        "source": "email_body",
+        "value": "4066"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "4 Wattle St",
+        "source": "email_body",
+        "value": "4 Wattle St"
+      },
+      "suburb": {
+        "evidence": "Toowong",
+        "source": "email_body",
+        "value": "Toowong"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "tim@x.com.au",
+        "source": "email_body",
+        "value": "tim@x.com.au"
+      },
+      "name": {
+        "evidence": "Tim Owner",
+        "source": "email_body",
+        "value": "Tim Owner"
+      },
+      "phone": {
+        "evidence": "0422 333 444",
+        "source": "email_body",
+        "value": "0422 333 444"
+      }
+    },
+    "requester_type": {
+      "evidence": "owner at",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "three rooms per earlier email",
+      "source": "email_body",
+      "value": 3
+    },
+    "room_count_stated": {
+      "evidence": "one room for now",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}

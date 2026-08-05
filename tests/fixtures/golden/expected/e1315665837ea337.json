@@ -1,0 +1,108 @@
+{
+  "email_id": "e1315665837ea337",
+  "expected_image_count": 0,
+  "expected_review_reasons": [
+    "no_usable_photos",
+    "room_count_ambiguous",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "g12_no_photos",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "e1315665837ea337",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.5,
+    "notes": "",
+    "photo_assessment": [],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4005",
+        "source": "email_body",
+        "value": "4005"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "2 River Tce",
+        "source": "email_body",
+        "value": "2 River Tce"
+      },
+      "suburb": {
+        "evidence": "New Farm",
+        "source": "email_body",
+        "value": "New Farm"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "noah@x.com.au",
+        "source": "email_body",
+        "value": "noah@x.com.au"
+      },
+      "name": {
+        "evidence": "Noah Owner",
+        "source": "email_body",
+        "value": "Noah Owner"
+      },
+      "phone": {
+        "evidence": "0455 666 777",
+        "source": "email_body",
+        "value": "0455 666 777"
+      }
+    },
+    "requester_type": {
+      "evidence": "owner at",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "ev",
+      "source": "absent",
+      "value": null
+    },
+    "room_count_stated": {
+      "evidence": "one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "This week",
+      "source": "email_body",
+      "value": "this_week"
+    }
+  }
+}

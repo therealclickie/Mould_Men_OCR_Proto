@@ -1,0 +1,121 @@
+{
+  "email_id": "8ea9b936359442d7",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "escalation_subfloor_or_cavity",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "g11_subfloor_mentioned",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "8ea9b936359442d7",
+    "escalation_signals": [
+      "subfloor_or_cavity"
+    ],
+    "model_confidence_single_room": 0.6,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4061",
+        "source": "email_body",
+        "value": "4061"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "7 Hillcrest Rd",
+        "source": "email_body",
+        "value": "7 Hillcrest Rd"
+      },
+      "suburb": {
+        "evidence": "The Gap",
+        "source": "email_body",
+        "value": "The Gap"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "mia@x.com.au",
+        "source": "email_body",
+        "value": "mia@x.com.au"
+      },
+      "name": {
+        "evidence": "Mia Owner",
+        "source": "email_body",
+        "value": "Mia Owner"
+      },
+      "phone": {
+        "evidence": "0444 555 666",
+        "source": "email_body",
+        "value": "0444 555 666"
+      }
+    },
+    "requester_type": {
+      "evidence": "owner at",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "one bathroom",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}

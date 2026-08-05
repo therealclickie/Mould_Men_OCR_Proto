@@ -1,0 +1,122 @@
+{
+  "email_id": "49a68afec4ae8a94",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "requester_not_authorised",
+    "escalation_commercial_property",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a05_commercial_casual",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "49a68afec4ae8a94",
+    "escalation_signals": [
+      "commercial_property"
+    ],
+    "model_confidence_single_room": 0.8,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4000",
+        "source": "email_body",
+        "value": "4000"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "Level 2, 100 Queen St",
+        "source": "email_body",
+        "value": "Level 2, 100 Queen St"
+      },
+      "suburb": {
+        "evidence": "Brisbane",
+        "source": "email_body",
+        "value": "Brisbane"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "sara@co.com.au",
+        "source": "email_body",
+        "value": "sara@co.com.au"
+      },
+      "name": {
+        "evidence": "Sara Office Manager",
+        "source": "email_body",
+        "value": "Sara Office Manager"
+      },
+      "phone": {
+        "evidence": "0411 222 333",
+        "source": "email_body",
+        "value": "0411 222 333"
+      }
+    },
+    "requester_type": {
+      "evidence": "office at",
+      "source": "email_body",
+      "value": "commercial"
+    },
+    "room_count_assessed": {
+      "evidence": "one bathroom",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "This week",
+      "source": "email_body",
+      "value": "this_week"
+    }
+  }
+}

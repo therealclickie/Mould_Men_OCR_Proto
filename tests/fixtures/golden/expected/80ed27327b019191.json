@@ -1,0 +1,118 @@
+{
+  "email_id": "80ed27327b019191",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "requester_not_authorised"
+  ],
+  "expected_route": "REVIEW",
+  "name": "g08_tenant_submitting",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "80ed27327b019191",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.92,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4103",
+        "source": "email_body",
+        "value": "4103"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "15 Coral St",
+        "source": "email_body",
+        "value": "15 Coral St"
+      },
+      "suburb": {
+        "evidence": "Annerley",
+        "source": "email_body",
+        "value": "Annerley"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "ivan@tenant.com.au",
+        "source": "email_body",
+        "value": "ivan@tenant.com.au"
+      },
+      "name": {
+        "evidence": "Ivan Tenant",
+        "source": "email_body",
+        "value": "Ivan Tenant"
+      },
+      "phone": {
+        "evidence": "0422 333 444",
+        "source": "email_body",
+        "value": "0422 333 444"
+      }
+    },
+    "requester_type": {
+      "evidence": "I rent at",
+      "source": "email_body",
+      "value": "tenant"
+    },
+    "room_count_assessed": {
+      "evidence": "one bathroom",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "This week",
+      "source": "email_body",
+      "value": "this_week"
+    }
+  }
+}

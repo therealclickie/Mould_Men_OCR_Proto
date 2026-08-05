@@ -1,0 +1,131 @@
+{
+  "email_id": "bb56926764a42aee",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "room_count_ambiguous",
+    "photo_room_mismatch",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a02_wide_shot_doorway",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "bb56926764a42aee",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.35,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "wide.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "wide"
+      },
+      {
+        "image_hash": "h2",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "wide.png doorway",
+          "source": "photo",
+          "value": "hallway"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4053",
+        "source": "email_body",
+        "value": "4053"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "6 Sunset Dr",
+        "source": "email_body",
+        "value": "6 Sunset Dr"
+      },
+      "suburb": {
+        "evidence": "Mitchelton",
+        "source": "email_body",
+        "value": "Mitchelton"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "pam@x.com.au",
+        "source": "email_body",
+        "value": "pam@x.com.au"
+      },
+      "name": {
+        "evidence": "Pam Owner",
+        "source": "email_body",
+        "value": "Pam Owner"
+      },
+      "phone": {
+        "evidence": "0477 888 999",
+        "source": "email_body",
+        "value": "0477 888 999"
+      }
+    },
+    "requester_type": {
+      "evidence": "owner at",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "mould continues through doorway",
+      "source": "photo",
+      "value": 2
+    },
+    "room_count_stated": {
+      "evidence": "One room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}
