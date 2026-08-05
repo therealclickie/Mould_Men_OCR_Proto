@@ -1,11 +1,15 @@
 {
-  "email_id": "ba4b4e2edbf72e79",
-  "expected_image_count": 1,
+  "body_text": "Hi, owner at 8 Ridge Rd, Stafford QLD 4053. Mould in the bathroom, one room. Photos in the attached PDF. 0444 555 666, vince@x.com.au. ASAP.\n",
+  "email_id": "5ab35fb3e7b06b7a",
+  "expected_checks": {
+    "pipeline_error": "pdf"
+  },
+  "expected_image_count": 0,
   "expected_review_reasons": [
-    "missing_required_fields:requester_contact"
+    "pipeline_error:pdf"
   ],
   "expected_route": "REVIEW",
-  "name": "g09_missing_contact",
+  "name": "a08_corrupt_pdf",
   "quote_request": {
     "company": {
       "address": {
@@ -19,23 +23,11 @@
         "value": null
       }
     },
-    "email_id": "ba4b4e2edbf72e79",
+    "email_id": "5ab35fb3e7b06b7a",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.9,
-    "notes": "",
-    "photo_assessment": [
-      {
-        "image_hash": "h1",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "bath.png",
-          "source": "photo",
-          "value": "bathroom"
-        },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
-      }
-    ],
+    "model_confidence_single_room": 0.0,
+    "notes": "corrupt PDF; pipeline_error expected",
+    "photo_assessment": [],
     "pre_1980": {
       "evidence": "",
       "source": "absent",
@@ -43,9 +35,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4007",
+        "evidence": "4053",
         "source": "email_body",
-        "value": "4007"
+        "value": "4053"
       },
       "state": {
         "evidence": "QLD",
@@ -53,14 +45,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "9 Lagoon St",
+        "evidence": "8 Ridge Rd",
         "source": "email_body",
-        "value": "9 Lagoon St"
+        "value": "8 Ridge Rd"
       },
       "suburb": {
-        "evidence": "Pinkenba",
+        "evidence": "Stafford",
         "source": "email_body",
-        "value": "Pinkenba"
+        "value": "Stafford"
       },
       "unit": {
         "evidence": "",
@@ -70,19 +62,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "ev",
-        "source": "absent",
-        "value": null
+        "evidence": "vince@x.com.au",
+        "source": "email_body",
+        "value": "vince@x.com.au"
       },
       "name": {
-        "evidence": "Kate Owner",
+        "evidence": "Vince Owner",
         "source": "email_body",
-        "value": "Kate Owner"
+        "value": "Vince Owner"
       },
       "phone": {
-        "evidence": "ev",
-        "source": "absent",
-        "value": null
+        "evidence": "0444 555 666",
+        "source": "email_body",
+        "value": "0444 555 666"
       }
     },
     "requester_type": {
@@ -91,9 +83,9 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
-      "source": "photo",
-      "value": 1
+      "evidence": "ev",
+      "source": "absent",
+      "value": null
     },
     "room_count_stated": {
       "evidence": "one room",

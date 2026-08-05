@@ -1,9 +1,14 @@
 {
-  "email_id": "22b31af66feaf20e",
+  "body_text": "Hi, I look after the office at Level 2, 100 Queen St, Brisbane QLD 4000. Mould in the office bathroom, one room. 0411 222 333, sara@co.com.au. This week.\n",
+  "email_id": "4f0dc7df37b0c345",
   "expected_image_count": 1,
-  "expected_review_reasons": [],
-  "expected_route": "AUTO_PUSH",
-  "name": "g05_scanned_pdf",
+  "expected_review_reasons": [
+    "requester_not_authorised",
+    "escalation_commercial_property",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a05_commercial_casual",
   "quote_request": {
     "company": {
       "address": {
@@ -17,16 +22,18 @@
         "value": null
       }
     },
-    "email_id": "22b31af66feaf20e",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.9,
+    "email_id": "4f0dc7df37b0c345",
+    "escalation_signals": [
+      "commercial_property"
+    ],
+    "model_confidence_single_room": 0.8,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "scan page 1",
+          "evidence": "bath.png",
           "source": "photo",
           "value": "bathroom"
         },
@@ -41,9 +48,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4059",
+        "evidence": "4000",
         "source": "email_body",
-        "value": "4059"
+        "value": "4000"
       },
       "state": {
         "evidence": "QLD",
@@ -51,14 +58,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "3 Wattle St",
+        "evidence": "Level 2, 100 Queen St",
         "source": "email_body",
-        "value": "3 Wattle St"
+        "value": "Level 2, 100 Queen St"
       },
       "suburb": {
-        "evidence": "Red Hill",
+        "evidence": "Brisbane",
         "source": "email_body",
-        "value": "Red Hill"
+        "value": "Brisbane"
       },
       "unit": {
         "evidence": "",
@@ -68,33 +75,33 @@
     },
     "requester": {
       "email": {
-        "evidence": "frank@bigpond.com.au",
+        "evidence": "sara@co.com.au",
         "source": "email_body",
-        "value": "frank@bigpond.com.au"
+        "value": "sara@co.com.au"
       },
       "name": {
-        "evidence": "Frank Owner",
+        "evidence": "Sara Office Manager",
         "source": "email_body",
-        "value": "Frank Owner"
+        "value": "Sara Office Manager"
       },
       "phone": {
-        "evidence": "0455 666 777",
+        "evidence": "0411 222 333",
         "source": "email_body",
-        "value": "0455 666 777"
+        "value": "0411 222 333"
       }
     },
     "requester_type": {
-      "evidence": "owner of",
+      "evidence": "office at",
       "source": "email_body",
-      "value": "owner"
+      "value": "commercial"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom in scan",
+      "evidence": "one bathroom",
       "source": "photo",
       "value": 1
     },
     "room_count_stated": {
-      "evidence": "One bathroom",
+      "evidence": "one room",
       "source": "email_body",
       "value": 1
     },
@@ -108,9 +115,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "ASAP",
+      "evidence": "This week",
       "source": "email_body",
-      "value": "asap"
+      "value": "this_week"
     }
   }
 }

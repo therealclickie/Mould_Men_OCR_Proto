@@ -1,13 +1,12 @@
 {
-  "email_id": "59d724a7779034b6",
+  "body_text": "Hi, owner at 9 Lagoon St, Pinkenba QLD 4007. Mould in the bathroom, one room. Please quote ASAP.\n",
+  "email_id": "d5a4bc4a809dbc65",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "escalation_water_damage",
-    "escalation_spreading_language",
-    "low_model_confidence"
+    "missing_required_fields:requester_contact"
   ],
   "expected_route": "REVIEW",
-  "name": "a03_water_damage",
+  "name": "g09_missing_contact",
   "quote_request": {
     "company": {
       "address": {
@@ -21,12 +20,9 @@
         "value": null
       }
     },
-    "email_id": "59d724a7779034b6",
-    "escalation_signals": [
-      "water_damage",
-      "spreading_language"
-    ],
-    "model_confidence_single_room": 0.55,
+    "email_id": "d5a4bc4a809dbc65",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.9,
     "notes": "",
     "photo_assessment": [
       {
@@ -48,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4065",
+        "evidence": "4007",
         "source": "email_body",
-        "value": "4065"
+        "value": "4007"
       },
       "state": {
         "evidence": "QLD",
@@ -58,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "33 Cascade St",
+        "evidence": "9 Lagoon St",
         "source": "email_body",
-        "value": "33 Cascade St"
+        "value": "9 Lagoon St"
       },
       "suburb": {
-        "evidence": "Bardon",
+        "evidence": "Pinkenba",
         "source": "email_body",
-        "value": "Bardon"
+        "value": "Pinkenba"
       },
       "unit": {
         "evidence": "",
@@ -75,19 +71,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "quinn@x.com.au",
-        "source": "email_body",
-        "value": "quinn@x.com.au"
+        "evidence": "ev",
+        "source": "absent",
+        "value": null
       },
       "name": {
-        "evidence": "Quinn Owner",
+        "evidence": "Kate Owner",
         "source": "email_body",
-        "value": "Quinn Owner"
+        "value": "Kate Owner"
       },
       "phone": {
-        "evidence": "0488 999 000",
-        "source": "email_body",
-        "value": "0488 999 000"
+        "evidence": "ev",
+        "source": "absent",
+        "value": null
       }
     },
     "requester_type": {
@@ -96,7 +92,7 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom visible",
+      "evidence": "one bathroom",
       "source": "photo",
       "value": 1
     },

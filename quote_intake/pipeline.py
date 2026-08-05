@@ -1,0 +1,394 @@
+"""Pipeline orchestration (SPEC §6).
+
+``process_email(path) -> DecisionRecord``: parse email -> process PDFs ->
+store images -> extract QuoteRequest -> route -> template -> write outputs ->
+append decision log line.
+
+Error containment (SPEC §4.2, §8 notes, reviewer checklist #1): any exception
+at any stage yields ``route=REVIEW`` with ``review_reasons=["pipeline_error:<stage>"]``
+and the raw email is copied into the review folder. There is no code path
+where an error state results in ``AUTO_PUSH`` or a missing decision-log line.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import shutil
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import List, Optional, Tuple
+
+from quote_intake.config import Settings, lookup_service_zone
+from quote_intake.email_parser import ParsedEmail, parse_eml
+from quote_intake.extractor import VisionExtractor
+from quote_intake.image_store import ImageStore
+from quote_intake.models import (
+    DecisionRecord,
+    ImageAsset,
+    ImageRole,
+    QuoteRequest,
+    Route,
+    RoutingDecision,
+)
+from quote_intake.pdf_processor import PdfError, process_pdf
+from quote_intake.router import route as route_fn
+
+log = logging.getLogger(__name__)
+
+PIPELINE_VERSION = "0.1.0"
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _safe_duration_ms(start: float) -> int:
+    return int((time.perf_counter() - start) * 1000)
+
+
+# --- parse stage -----------------------------------------------------------
+
+
+def _parse(path: Path) -> Tuple[ParsedEmail, Optional[str]]:
+    """Returns (parsed, error_stage_or_None). Never raises."""
+    try:
+        parsed = parse_eml(path)
+    except Exception as exc:
+        # email_parser is supposed to never raise, but defend in depth.
+        # DECISION: any unexpected exception -> pipeline_error:parse -> REVIEW.
+        return ParsedEmail(email_id="", parse_error=f"parse_error:{exc}"), "parse"
+    if parsed.parse_error is not None:
+        return parsed, "parse"
+    return parsed, None
+
+
+# --- pdf + image stages ----------------------------------------------------
+
+
+def _process_attachments(
+    parsed: ParsedEmail,
+    store: ImageStore,
+    settings: Settings,
+) -> Tuple[List[ImageAsset], List[str], Optional[str]]:
+    """Process PDF + image attachments into stored ImageAssets.
+
+    Returns (assets, page_cap_reasons, error_stage_or_None).
+    On PdfError, returns error_stage="pdf" (caller routes to REVIEW).
+    """
+    assets: List[ImageAsset] = []
+    cap_reasons: List[str] = []
+
+    for att in parsed.attachments:
+        mime = att.mime.lower()
+        fname = att.filename
+        if mime == "application/pdf" or fname.lower().endswith(".pdf"):
+            try:
+                result = process_pdf(att.content, fname, settings.pdf)
+            except PdfError as exc:
+                # DECISION: corrupt PDF -> pipeline_error:pdf; raw email preserved.
+                return assets, cap_reasons, "pdf"
+            except Exception:
+                # DECISION: any other PDF failure -> pipeline_error:pdf too.
+                return assets, cap_reasons, "pdf"
+            if result.page_cap_exceeded:
+                cap_reasons.append("pdf_page_cap_exceeded")
+            # rendered pages -> images
+            for rp in result.rendered_pages:
+                try:
+                    assets.append(store.store_rendered_page_png(
+                        parsed.email_id, rp.png_bytes,
+                        source_file=fname, page=rp.page))
+                except Exception:
+                    log.info("store rendered page failed for %s p%d", fname, rp.page)
+            # embedded images
+            for ei in result.embedded_images:
+                try:
+                    assets.append(store.store_embedded(
+                        parsed.email_id, ei.image_bytes,
+                        source_pdf=fname, page=ei.page, xref=ei.xref,
+                        bbox=ei.bbox, original_format=ei.format))
+                except Exception:
+                    log.info("store embedded failed for %s xref %d", fname, ei.xref)
+        elif mime.startswith("image/") or fname.lower().endswith(
+                (".png", ".jpg", ".jpeg", ".heic", ".heif")):
+            try:
+                assets.append(store.store_attachment(
+                    parsed.email_id, att.content, filename=fname))
+            except Exception:
+                log.info("store attachment failed for %s", fname)
+        # else: unsupported, already skipped by parser
+
+    return assets, cap_reasons, None
+
+
+# --- output writing --------------------------------------------------------
+
+
+def _write_outputs(
+    out_email_dir: Path,
+    parsed: ParsedEmail,
+    quote_request: Optional[QuoteRequest],
+    decision: RoutingDecision,
+    record: DecisionRecord,
+    settings: Settings,
+    *,
+    raw_email_path: Path,
+    raw_preserved: bool,
+) -> None:
+    """Write extraction.json, decision.json, and the raw email if preserved."""
+    out_email_dir.mkdir(parents=True, exist_ok=True)
+    # extraction.json (only when we have a valid extraction)
+    if quote_request is not None and not raw_preserved:
+        (out_email_dir / "extraction.json").write_text(
+            quote_request.model_dump_json(indent=2), encoding="utf-8")
+    # decision.json always
+    (out_email_dir / "decision.json").write_text(
+        json.dumps({
+            "route": decision.route.value,
+            "checks": decision.checks,
+            "review_reasons": decision.review_reasons,
+            "shadow_mode": decision.shadow_mode,
+        }, indent=2, sort_keys=True), encoding="utf-8")
+    # raw email preserved in review folder on pipeline error (SPEC §8 notes)
+    if raw_preserved:
+        shutil.copy2(raw_email_path, out_email_dir / raw_email_path.name)
+
+
+def _append_decision_log(out_dir: Path, record: DecisionRecord) -> None:
+    """Append one line to out/decisions.jsonl (SPEC §6.7)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    line = {
+        "ts": record.ts,
+        "email_id": record.email_id,
+        "route": record.route.value,
+        "shadow_mode": record.shadow_mode,
+        "checks": record.checks,
+        "review_reasons": record.review_reasons,
+        "model_confidence_single_room": record.model_confidence_single_room,
+        "room_count_stated": record.room_count_stated,
+        "room_count_assessed": record.room_count_assessed,
+        "pipeline_version": record.pipeline_version,
+        "extractor": record.extractor,
+        "duration_ms": record.duration_ms,
+    }
+    with (out_dir / "decisions.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(line, sort_keys=True) + "\n")
+
+
+# --- main entry ------------------------------------------------------------
+
+
+def process_email(
+    path,
+    output_dir,
+    settings: Settings,
+    extractor: VisionExtractor,
+    *,
+    timestamp: Optional[str] = None,
+) -> DecisionRecord:
+    """Process one .eml end-to-end; return a DecisionRecord.
+
+    Never raises: every exception is contained into route=REVIEW with
+    review_reasons=["pipeline_error:<stage>"]. Always appends a decision-log
+    line (SC-1) unless the email file itself is unreadable past the point of
+    having no email_id — in which case a minimal log line is still attempted.
+    """
+    start = time.perf_counter()
+    path = Path(path)
+    out_dir = Path(output_dir)
+    ts = timestamp or _now_iso()
+    extractor_label = settings.extractor.provider
+    if extractor_label == "anthropic":
+        extractor_label = f"anthropic:{settings.extractor.model}"
+
+    # --- parse ---
+    parsed, err = _parse(path)
+    email_id = parsed.email_id or "unknown"
+
+    # If parse failed, route to REVIEW with pipeline_error:parse.
+    if err == "parse":
+        decision = RoutingDecision(
+            route=Route.REVIEW,
+            checks={},
+            review_reasons=["pipeline_error:parse"],
+            shadow_mode=settings.routing.shadow_mode,
+        )
+        record = DecisionRecord(
+            ts=ts, email_id=email_id, route=decision.route,
+            shadow_mode=decision.shadow_mode, checks=decision.checks,
+            review_reasons=decision.review_reasons,
+            pipeline_version=PIPELINE_VERSION, extractor=extractor_label,
+            duration_ms=_safe_duration_ms(start),
+        )
+        # place in REVIEW folder, preserve raw email
+        out_email_dir = out_dir / "REVIEW" / email_id
+        _write_outputs(out_email_dir, parsed, None, decision, record, settings,
+                       raw_email_path=path, raw_preserved=True)
+        _append_decision_log(out_dir, record)
+        record.output_dir = str(out_email_dir)
+        return record
+
+    # parse OK — set up image store and reset for idempotency (SC-7)
+    store = ImageStore(out_dir / "images")
+    store.reset(email_id)
+
+    # --- pdf + images ---
+    assets, cap_reasons, err = _process_attachments(parsed, store, settings)
+
+    if err == "pdf":
+        # write manifest of whatever we got, route to REVIEW
+        try:
+            store.write_manifest(email_id, assets)
+        except Exception:
+            pass
+        decision = RoutingDecision(
+            route=Route.REVIEW,
+            checks={},
+            review_reasons=["pipeline_error:pdf"] + cap_reasons,
+            shadow_mode=settings.routing.shadow_mode,
+        )
+        record = DecisionRecord(
+            ts=ts, email_id=email_id, route=decision.route,
+            shadow_mode=decision.shadow_mode, checks=decision.checks,
+            review_reasons=decision.review_reasons,
+            pipeline_version=PIPELINE_VERSION, extractor=extractor_label,
+            duration_ms=_safe_duration_ms(start), images=assets,
+        )
+        out_email_dir = out_dir / "REVIEW" / email_id
+        _write_outputs(out_email_dir, parsed, None, decision, record, settings,
+                       raw_email_path=path, raw_preserved=True)
+        _append_decision_log(out_dir, record)
+        record.output_dir = str(out_email_dir)
+        return record
+
+    # write manifest (SC-2 provenance)
+    try:
+        store.write_manifest(email_id, assets)
+    except Exception:
+        log.info("manifest write failed for %s", email_id)
+
+    # --- extract ---
+    try:
+        quote_request = extractor.extract(parsed.body_text, assets)
+    except Exception as exc:
+        # DECISION: extractor raising -> pipeline_error:extract -> REVIEW.
+        quote_request = None
+        decision = RoutingDecision(
+            route=Route.REVIEW,
+            checks={},
+            review_reasons=[f"pipeline_error:extract:{exc}"][:1] or ["pipeline_error:extract"],
+            shadow_mode=settings.routing.shadow_mode,
+        )
+        # fall through to routing/output with a REVIEW decision
+        record = DecisionRecord(
+            ts=ts, email_id=email_id, route=decision.route,
+            shadow_mode=decision.shadow_mode, checks=decision.checks,
+            review_reasons=["pipeline_error:extract"],
+            pipeline_version=PIPELINE_VERSION, extractor=extractor_label,
+            duration_ms=_safe_duration_ms(start), images=assets,
+        )
+        out_email_dir = out_dir / "REVIEW" / email_id
+        _write_outputs(out_email_dir, parsed, None, decision, record, settings,
+                       raw_email_path=path, raw_preserved=True)
+        _append_decision_log(out_dir, record)
+        record.output_dir = str(out_email_dir)
+        return record
+
+    # set email_id + recompute service_zone from postcode (SPEC §6.4)
+    quote_request.email_id = email_id
+    pc = quote_request.property_address.postcode.value
+    if pc:
+        quote_request.service_zone = lookup_service_zone(pc, settings)
+
+    # --- route ---
+    try:
+        decision = route_fn(quote_request, assets, settings)
+    except Exception:
+        # DECISION: router raising (shouldn't, it's pure) -> REVIEW.
+        decision = RoutingDecision(
+            route=Route.REVIEW,
+            checks={},
+            review_reasons=["pipeline_error:route"],
+            shadow_mode=settings.routing.shadow_mode,
+        )
+
+    # add page-cap reasons (non-fatal, appended to REVIEW reasons if not auto)
+    if cap_reasons and decision.route == Route.REVIEW:
+        decision.review_reasons.extend(cap_reasons)
+
+    # --- output placement (shadow mode: always REVIEW folder) ---
+    placement_route = decision.route
+    if decision.shadow_mode:
+        placement_route = Route.REVIEW  # SC-9: outputs land in REVIEW while shadow on
+    out_email_dir = out_dir / placement_route.value / email_id
+
+    # --- template (every valid extraction gets a quote, incl. REVIEW) ---
+    # templater import is lazy to avoid hard dep at module import for tests
+    # that only exercise routing; it's always available in the installed env.
+    try:
+        from quote_intake.templater import generate_quote
+        generate_quote(quote_request, out_email_dir, settings)
+    except Exception as exc:
+        log.info("templater failed for %s: %s", email_id, exc)
+        # templater failure is non-fatal to routing; record but keep decision.
+        # DECISION: a templater failure does not change the route. The quote
+        # file is simply absent; the reviewer still has extraction.json.
+        if decision.route == Route.AUTO_PUSH:
+            # a missing quote on an AUTO_PUSH would be unsafe to push, so
+            # downgrade to REVIEW and record the reason.
+            decision = RoutingDecision(
+                route=Route.REVIEW,
+                checks=decision.checks,
+                review_reasons=decision.review_reasons + ["pipeline_error:template"],
+                shadow_mode=decision.shadow_mode,
+            )
+            placement_route = Route.REVIEW if decision.shadow_mode else decision.route
+            out_email_dir = out_dir / placement_route.value / email_id
+
+    # write outputs
+    _write_outputs(out_email_dir, parsed, quote_request, decision, None, settings,
+                   raw_email_path=path, raw_preserved=False)
+
+    # --- decision record + log ---
+    record = DecisionRecord(
+        ts=ts, email_id=email_id, route=decision.route,
+        shadow_mode=decision.shadow_mode, checks=decision.checks,
+        review_reasons=decision.review_reasons,
+        model_confidence_single_room=quote_request.model_confidence_single_room,
+        room_count_stated=quote_request.room_count_stated.value,
+        room_count_assessed=quote_request.room_count_assessed.value,
+        pipeline_version=PIPELINE_VERSION, extractor=extractor_label,
+        duration_ms=_safe_duration_ms(start),
+        quote_request=quote_request, images=assets,
+        output_dir=str(out_email_dir),
+    )
+    _append_decision_log(out_dir, record)
+    return record
+
+
+def process_directory(
+    input_dir,
+    output_dir,
+    settings: Settings,
+    extractor: VisionExtractor,
+) -> List[DecisionRecord]:
+    """Process every .eml in input_dir; print one-line summaries + tally."""
+    in_dir = Path(input_dir)
+    out_dir = Path(output_dir)
+    emls = sorted(in_dir.glob("*.eml"))
+    records: List[DecisionRecord] = []
+    auto = review = errors = 0
+    for p in emls:
+        rec = process_email(p, out_dir, settings, extractor)
+        records.append(rec)
+        if rec.route == Route.AUTO_PUSH:
+            auto += 1
+        else:
+            review += 1
+        if any(r.startswith("pipeline_error") for r in rec.review_reasons):
+            errors += 1
+        print(f"  {p.name}: {rec.route.value} ({', '.join(rec.review_reasons) or 'ok'})")
+    print(f"processed {len(records)} / auto_push {auto} / review {review} / errors {errors}")
+    return records

@@ -1,9 +1,10 @@
 {
-  "email_id": "31714c10b662017b",
-  "expected_image_count": 1,
+  "body_text": "Hi, I own 22 Acacia Rd, St Lucia QLD 4067. Mould in the bedroom, one room. Photos attached as HEIC from my iPhone. Need it done ASAP. 0433 222 111.\n",
+  "email_id": "b31a106843169351",
+  "expected_image_count": 2,
   "expected_review_reasons": [],
   "expected_route": "AUTO_PUSH",
-  "name": "g02_pm_with_tenant",
+  "name": "g04_heic_photos",
   "quote_request": {
     "company": {
       "address": {
@@ -12,23 +13,34 @@
         "value": null
       },
       "name": {
-        "evidence": "Acme",
-        "source": "email_body",
-        "value": "Acme Property Management"
+        "evidence": "",
+        "source": "absent",
+        "value": null
       }
     },
-    "email_id": "31714c10b662017b",
+    "email_id": "b31a106843169351",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.93,
+    "model_confidence_single_room": 0.94,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "room1.heic",
           "source": "photo",
-          "value": "bathroom"
+          "value": "bedroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      },
+      {
+        "image_hash": "h2",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "room1b.heic",
+          "source": "photo",
+          "value": "bedroom"
         },
         "severity_guess": "unknown",
         "shot_type": "unknown"
@@ -41,9 +53,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4068",
+        "evidence": "4067",
         "source": "email_body",
-        "value": "4068"
+        "value": "4067"
       },
       "state": {
         "evidence": "QLD",
@@ -51,14 +63,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "5 Gumleaf Way",
+        "evidence": "22 Acacia Rd",
         "source": "email_body",
-        "value": "5 Gumleaf Way"
+        "value": "22 Acacia Rd"
       },
       "suburb": {
-        "evidence": "Indooroopilly",
+        "evidence": "St Lucia",
         "source": "email_body",
-        "value": "Indooroopilly"
+        "value": "St Lucia"
       },
       "unit": {
         "evidence": "",
@@ -68,67 +80,49 @@
     },
     "requester": {
       "email": {
-        "evidence": "pm@acme.com.au",
+        "evidence": "mary@home.com.au",
         "source": "email_body",
-        "value": "pm@acme.com.au"
+        "value": "mary@home.com.au"
       },
       "name": {
-        "evidence": "Sarah PM",
+        "evidence": "Mary Owner",
         "source": "email_body",
-        "value": "Sarah PM"
+        "value": "Mary Owner"
       },
       "phone": {
-        "evidence": "ev",
-        "source": "absent",
-        "value": "0412 000 000"
+        "evidence": "0433 222 111",
+        "source": "email_body",
+        "value": "0433 222 111"
       }
     },
     "requester_type": {
-      "evidence": "property manager",
+      "evidence": "I own",
       "source": "email_body",
-      "value": "property_manager"
+      "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "one bedroom",
       "source": "photo",
       "value": 1
     },
     "room_count_stated": {
-      "evidence": "bathroom only",
+      "evidence": "one room",
       "source": "email_body",
       "value": 1
     },
     "rooms_claimed": [
       {
-        "evidence": "bathroom",
+        "evidence": "bedroom",
         "source": "email_body",
-        "value": "bathroom"
+        "value": "bedroom"
       }
     ],
-    "secondary_contacts": [
-      {
-        "email": {
-          "evidence": "bob.tenant@email.com",
-          "source": "email_body",
-          "value": "bob.tenant@email.com"
-        },
-        "name": {
-          "evidence": "Mr Bob Tenant",
-          "source": "email_body",
-          "value": "Mr Bob Tenant"
-        },
-        "phone": {
-          "evidence": "0488 999 000",
-          "source": "email_body",
-          "value": "0488 999 000"
-        }
-      }
-    ],
+    "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "this week",
+      "evidence": "ASAP",
       "source": "email_body",
-      "value": "this_week"
+      "value": "asap"
     }
   }
 }

@@ -1,14 +1,14 @@
 {
-  "email_id": "40e4ff292c545e98",
-  "expected_checks": {
-    "pipeline_error": "pdf"
-  },
-  "expected_image_count": 0,
+  "body_text": "Hi, owner at 33 Cascade St, Bardon QLD 4065. After the leak upstairs we got mould in the bathroom, one room. 0488 999 000, quinn@x.com.au. ASAP.\n",
+  "email_id": "4e8b0e0b74b7d7b2",
+  "expected_image_count": 1,
   "expected_review_reasons": [
-    "pipeline_error:pdf"
+    "escalation_water_damage",
+    "escalation_spreading_language",
+    "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a08_corrupt_pdf",
+  "name": "a03_water_damage",
   "quote_request": {
     "company": {
       "address": {
@@ -22,11 +22,26 @@
         "value": null
       }
     },
-    "email_id": "40e4ff292c545e98",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.0,
-    "notes": "corrupt PDF; pipeline_error expected",
-    "photo_assessment": [],
+    "email_id": "4e8b0e0b74b7d7b2",
+    "escalation_signals": [
+      "water_damage",
+      "spreading_language"
+    ],
+    "model_confidence_single_room": 0.55,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
     "pre_1980": {
       "evidence": "",
       "source": "absent",
@@ -34,9 +49,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4053",
+        "evidence": "4065",
         "source": "email_body",
-        "value": "4053"
+        "value": "4065"
       },
       "state": {
         "evidence": "QLD",
@@ -44,14 +59,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "8 Ridge Rd",
+        "evidence": "33 Cascade St",
         "source": "email_body",
-        "value": "8 Ridge Rd"
+        "value": "33 Cascade St"
       },
       "suburb": {
-        "evidence": "Stafford",
+        "evidence": "Bardon",
         "source": "email_body",
-        "value": "Stafford"
+        "value": "Bardon"
       },
       "unit": {
         "evidence": "",
@@ -61,19 +76,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "vince@x.com.au",
+        "evidence": "quinn@x.com.au",
         "source": "email_body",
-        "value": "vince@x.com.au"
+        "value": "quinn@x.com.au"
       },
       "name": {
-        "evidence": "Vince Owner",
+        "evidence": "Quinn Owner",
         "source": "email_body",
-        "value": "Vince Owner"
+        "value": "Quinn Owner"
       },
       "phone": {
-        "evidence": "0444 555 666",
+        "evidence": "0488 999 000",
         "source": "email_body",
-        "value": "0444 555 666"
+        "value": "0488 999 000"
       }
     },
     "requester_type": {
@@ -82,9 +97,9 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "ev",
-      "source": "absent",
-      "value": null
+      "evidence": "one bathroom visible",
+      "source": "photo",
+      "value": 1
     },
     "room_count_stated": {
       "evidence": "one room",

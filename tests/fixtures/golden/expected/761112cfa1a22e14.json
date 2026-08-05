@@ -1,9 +1,14 @@
 {
-  "email_id": "6b9ae3b6e4345f6d",
-  "expected_image_count": 3,
-  "expected_review_reasons": [],
-  "expected_route": "AUTO_PUSH",
-  "name": "g01_clean_bathroom_owner",
+  "body_text": "Hi, owner at 1 Jacaranda St, Toowong QLD 4066. Just mould in the bathroom, one room. 0411 222 333, helen@x.com.au. ASAP please.\n",
+  "email_id": "761112cfa1a22e14",
+  "expected_image_count": 2,
+  "expected_review_reasons": [
+    "room_count_ambiguous",
+    "photo_room_mismatch",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "g07_text_one_photos_two",
   "quote_request": {
     "company": {
       "address": {
@@ -17,27 +22,16 @@
         "value": null
       }
     },
-    "email_id": "6b9ae3b6e4345f6d",
+    "email_id": "761112cfa1a22e14",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.96,
+    "model_confidence_single_room": 0.4,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath1.png",
-          "source": "photo",
-          "value": "bathroom"
-        },
-        "severity_guess": "moderate",
-        "shot_type": "unknown"
-      },
-      {
-        "image_hash": "h2",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "bath2.png",
+          "evidence": "p1.png",
           "source": "photo",
           "value": "bathroom"
         },
@@ -45,12 +39,12 @@
         "shot_type": "unknown"
       },
       {
-        "image_hash": "h3",
+        "image_hash": "h2",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath3.png",
+          "evidence": "p2.png",
           "source": "photo",
-          "value": "bathroom"
+          "value": "bedroom"
         },
         "severity_guess": "unknown",
         "shot_type": "unknown"
@@ -73,9 +67,9 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "12 Main St",
+        "evidence": "1 Jacaranda St",
         "source": "email_body",
-        "value": "12 Main St"
+        "value": "1 Jacaranda St"
       },
       "suburb": {
         "evidence": "Toowong",
@@ -90,33 +84,33 @@
     },
     "requester": {
       "email": {
-        "evidence": "jane@example.com.au",
+        "evidence": "helen@x.com.au",
         "source": "email_body",
-        "value": "jane@example.com.au"
+        "value": "helen@x.com.au"
       },
       "name": {
-        "evidence": "Jane Smith",
+        "evidence": "Helen Owner",
         "source": "email_body",
-        "value": "Jane Smith"
+        "value": "Helen Owner"
       },
       "phone": {
-        "evidence": "0412 345 678",
+        "evidence": "0411 222 333",
         "source": "email_body",
-        "value": "0412 345 678"
+        "value": "0411 222 333"
       }
     },
     "requester_type": {
-      "evidence": "I'm the owner",
+      "evidence": "owner at",
       "source": "email_body",
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "single bathroom across 3 photos",
+      "evidence": "two distinct rooms in photos",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "Just the one room",
+      "evidence": "one room",
       "source": "email_body",
       "value": 1
     },

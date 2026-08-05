@@ -64,12 +64,22 @@ def write_fixture(directory: Path, name: str, raw: bytes,
                   expected_route: str,
                   expected_review_reasons: list[str],
                   expected_image_count: int,
-                  *, expected_checks: dict | None = None) -> str:
-    """Write <name>.eml + expected/<email_id>.json; return email_id."""
+                  *, expected_checks: dict | None = None,
+                  body_text: str | None = None) -> str:
+    """Write <name>.eml + expected/<email_id>.json; return email_id.
+
+    body_text defaults to the email_parser's body for this .eml, so the
+    FakeExtractor can resolve emails that have no images via a body index.
+    """
     email_id = hashlib.sha256(raw).hexdigest()[:16]
     quote_request.email_id = email_id
     directory.mkdir(parents=True, exist_ok=True)
     (directory / f"{name}.eml").write_bytes(raw)
+    if body_text is None:
+        # parse the freshly-written .eml to get its canonical body_text
+        from quote_intake.email_parser import parse_eml
+        parsed = parse_eml(directory / f"{name}.eml")
+        body_text = parsed.body_text
     exp_dir = directory / "expected"
     exp_dir.mkdir(exist_ok=True)
     # remove any stale expected file for this email_id (idempotent rebuild)
@@ -79,6 +89,7 @@ def write_fixture(directory: Path, name: str, raw: bytes,
     payload = {
         "email_id": email_id,
         "name": name,
+        "body_text": body_text,
         "quote_request": quote_request.model_dump(mode="json"),
         "expected_route": expected_route,
         "expected_review_reasons": expected_review_reasons,
@@ -314,7 +325,7 @@ def build_golden():
         model_confidence_single_room=0.90,
     )
     write_fixture(GOLDEN_DIR, "g05_scanned_pdf", raw, q,
-                  "AUTO_PUSH", [], expected_image_count=1)  # 1 rendered page
+                  "AUTO_PUSH", [], expected_image_count=2)  # rendered page + embedded image
 
     # 6. Two rooms stated -> REVIEW (room_count_not_one)
     raw = build_eml(

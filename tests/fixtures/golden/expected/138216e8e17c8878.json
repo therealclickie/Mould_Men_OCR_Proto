@@ -1,11 +1,15 @@
 {
-  "email_id": "80ed27327b019191",
+  "body_text": "Hi, owner at 10 Banksia Dr, Chapel Hill QLD 4069. I've got mould in the bathroom and the bedroom. Two rooms. 0477 888 999, greg@x.com.au. ASAP.\n",
+  "email_id": "138216e8e17c8878",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "requester_not_authorised"
+    "room_count_not_one",
+    "room_count_ambiguous",
+    "photo_room_mismatch",
+    "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g08_tenant_submitting",
+  "name": "g06_two_rooms_stated",
   "quote_request": {
     "company": {
       "address": {
@@ -19,9 +23,9 @@
         "value": null
       }
     },
-    "email_id": "80ed27327b019191",
+    "email_id": "138216e8e17c8878",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.92,
+    "model_confidence_single_room": 0.3,
     "notes": "",
     "photo_assessment": [
       {
@@ -43,9 +47,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4103",
+        "evidence": "4069",
         "source": "email_body",
-        "value": "4103"
+        "value": "4069"
       },
       "state": {
         "evidence": "QLD",
@@ -53,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "15 Coral St",
+        "evidence": "10 Banksia Dr",
         "source": "email_body",
-        "value": "15 Coral St"
+        "value": "10 Banksia Dr"
       },
       "suburb": {
-        "evidence": "Annerley",
+        "evidence": "Chapel Hill",
         "source": "email_body",
-        "value": "Annerley"
+        "value": "Chapel Hill"
       },
       "unit": {
         "evidence": "",
@@ -70,49 +74,54 @@
     },
     "requester": {
       "email": {
-        "evidence": "ivan@tenant.com.au",
+        "evidence": "greg@x.com.au",
         "source": "email_body",
-        "value": "ivan@tenant.com.au"
+        "value": "greg@x.com.au"
       },
       "name": {
-        "evidence": "Ivan Tenant",
+        "evidence": "Greg Owner",
         "source": "email_body",
-        "value": "Ivan Tenant"
+        "value": "Greg Owner"
       },
       "phone": {
-        "evidence": "0422 333 444",
+        "evidence": "0477 888 999",
         "source": "email_body",
-        "value": "0422 333 444"
+        "value": "0477 888 999"
       }
     },
     "requester_type": {
-      "evidence": "I rent at",
+      "evidence": "owner at",
       "source": "email_body",
-      "value": "tenant"
+      "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "two rooms",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "Two rooms",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
+      },
+      {
+        "evidence": "bedroom",
+        "source": "email_body",
+        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "This week",
+      "evidence": "ASAP",
       "source": "email_body",
-      "value": "this_week"
+      "value": "asap"
     }
   }
 }

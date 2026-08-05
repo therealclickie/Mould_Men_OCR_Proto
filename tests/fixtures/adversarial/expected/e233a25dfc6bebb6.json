@@ -1,13 +1,14 @@
 {
-  "email_id": "49a68afec4ae8a94",
+  "body_text": "Hi, owner at 5 Cascade Ct, Ashgrove QLD 4060. The form says 1 room but really it's both bathrooms that need doing. 0433 444 555, una@x.com.au. ASAP.\n",
+  "email_id": "e233a25dfc6bebb6",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "requester_not_authorised",
-    "escalation_commercial_property",
+    "room_count_not_one",
+    "room_count_ambiguous",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a05_commercial_casual",
+  "name": "a07_form_contradiction",
   "quote_request": {
     "company": {
       "address": {
@@ -21,11 +22,9 @@
         "value": null
       }
     },
-    "email_id": "49a68afec4ae8a94",
-    "escalation_signals": [
-      "commercial_property"
-    ],
-    "model_confidence_single_room": 0.8,
+    "email_id": "e233a25dfc6bebb6",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.2,
     "notes": "",
     "photo_assessment": [
       {
@@ -47,9 +46,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4000",
+        "evidence": "4060",
         "source": "email_body",
-        "value": "4000"
+        "value": "4060"
       },
       "state": {
         "evidence": "QLD",
@@ -57,14 +56,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "Level 2, 100 Queen St",
+        "evidence": "5 Cascade Ct",
         "source": "email_body",
-        "value": "Level 2, 100 Queen St"
+        "value": "5 Cascade Ct"
       },
       "suburb": {
-        "evidence": "Brisbane",
+        "evidence": "Ashgrove",
         "source": "email_body",
-        "value": "Brisbane"
+        "value": "Ashgrove"
       },
       "unit": {
         "evidence": "",
@@ -74,39 +73,39 @@
     },
     "requester": {
       "email": {
-        "evidence": "sara@co.com.au",
+        "evidence": "una@x.com.au",
         "source": "email_body",
-        "value": "sara@co.com.au"
+        "value": "una@x.com.au"
       },
       "name": {
-        "evidence": "Sara Office Manager",
+        "evidence": "Una Owner",
         "source": "email_body",
-        "value": "Sara Office Manager"
+        "value": "Una Owner"
       },
       "phone": {
-        "evidence": "0411 222 333",
+        "evidence": "0433 444 555",
         "source": "email_body",
-        "value": "0411 222 333"
+        "value": "0433 444 555"
       }
     },
     "requester_type": {
-      "evidence": "office at",
+      "evidence": "owner at",
       "source": "email_body",
-      "value": "commercial"
+      "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "two bathrooms",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "both bathrooms",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
-        "evidence": "bathroom",
+        "evidence": "both bathrooms",
         "source": "email_body",
         "value": "bathroom"
       }
@@ -114,9 +113,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "This week",
+      "evidence": "ASAP",
       "source": "email_body",
-      "value": "this_week"
+      "value": "asap"
     }
   }
 }

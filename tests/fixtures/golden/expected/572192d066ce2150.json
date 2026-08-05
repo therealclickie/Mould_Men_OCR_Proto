@@ -1,14 +1,12 @@
 {
-  "email_id": "ce6a6decc0efbfe5",
+  "body_text": "G'day, owner at 44 Margaret St, Toowoomba QLD 4350. Mould in the bathroom, one room. 0433 444 555, liam@x.com.au. ASAP.\n",
+  "email_id": "572192d066ce2150",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "room_count_not_one",
-    "room_count_ambiguous",
-    "photo_room_mismatch",
-    "low_model_confidence"
+    "out_of_service_zone"
   ],
   "expected_route": "REVIEW",
-  "name": "g06_two_rooms_stated",
+  "name": "g10_regional_out_of_zone",
   "quote_request": {
     "company": {
       "address": {
@@ -22,9 +20,9 @@
         "value": null
       }
     },
-    "email_id": "ce6a6decc0efbfe5",
+    "email_id": "572192d066ce2150",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.3,
+    "model_confidence_single_room": 0.91,
     "notes": "",
     "photo_assessment": [
       {
@@ -46,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4069",
+        "evidence": "4350",
         "source": "email_body",
-        "value": "4069"
+        "value": "4350"
       },
       "state": {
         "evidence": "QLD",
@@ -56,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "10 Banksia Dr",
+        "evidence": "44 Margaret St",
         "source": "email_body",
-        "value": "10 Banksia Dr"
+        "value": "44 Margaret St"
       },
       "suburb": {
-        "evidence": "Chapel Hill",
+        "evidence": "Toowoomba",
         "source": "email_body",
-        "value": "Chapel Hill"
+        "value": "Toowoomba"
       },
       "unit": {
         "evidence": "",
@@ -73,19 +71,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "greg@x.com.au",
+        "evidence": "liam@x.com.au",
         "source": "email_body",
-        "value": "greg@x.com.au"
+        "value": "liam@x.com.au"
       },
       "name": {
-        "evidence": "Greg Owner",
+        "evidence": "Liam Owner",
         "source": "email_body",
-        "value": "Greg Owner"
+        "value": "Liam Owner"
       },
       "phone": {
-        "evidence": "0477 888 999",
+        "evidence": "0433 444 555",
         "source": "email_body",
-        "value": "0477 888 999"
+        "value": "0433 444 555"
       }
     },
     "requester_type": {
@@ -94,29 +92,24 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "two rooms",
+      "evidence": "one bathroom",
       "source": "photo",
-      "value": 2
+      "value": 1
     },
     "room_count_stated": {
-      "evidence": "Two rooms",
+      "evidence": "one room",
       "source": "email_body",
-      "value": 2
+      "value": 1
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
-      },
-      {
-        "evidence": "bedroom",
-        "source": "email_body",
-        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],
-    "service_zone": "SEQ",
+    "service_zone": "OUT_OF_ZONE",
     "urgency": {
       "evidence": "ASAP",
       "source": "email_body",

@@ -1,13 +1,15 @@
 {
-  "email_id": "1e6eec4d2c7d3fad",
+  "body_text": "Hi, owner at 11 Plumpton St, Everton Park QLD 4053. Just the bathroom really, though the bedroom wall has a bit too. One room mostly. 0466 777 888, olive@x.com.au. ASAP.\n",
+  "email_id": "92478066d4deaac9",
   "expected_image_count": 1,
   "expected_review_reasons": [
+    "room_count_not_one",
     "room_count_ambiguous",
-    "escalation_multiple_areas_language",
+    "photo_room_mismatch",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a06_email_chain_three_rooms",
+  "name": "a01_minimising",
   "quote_request": {
     "company": {
       "address": {
@@ -21,11 +23,9 @@
         "value": null
       }
     },
-    "email_id": "1e6eec4d2c7d3fad",
-    "escalation_signals": [
-      "multiple_areas_language"
-    ],
-    "model_confidence_single_room": 0.25,
+    "email_id": "92478066d4deaac9",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.2,
     "notes": "",
     "photo_assessment": [
       {
@@ -47,9 +47,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4066",
+        "evidence": "4053",
         "source": "email_body",
-        "value": "4066"
+        "value": "4053"
       },
       "state": {
         "evidence": "QLD",
@@ -57,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "4 Wattle St",
+        "evidence": "11 Plumpton St",
         "source": "email_body",
-        "value": "4 Wattle St"
+        "value": "11 Plumpton St"
       },
       "suburb": {
-        "evidence": "Toowong",
+        "evidence": "Everton Park",
         "source": "email_body",
-        "value": "Toowong"
+        "value": "Everton Park"
       },
       "unit": {
         "evidence": "",
@@ -74,19 +74,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "tim@x.com.au",
+        "evidence": "olive@x.com.au",
         "source": "email_body",
-        "value": "tim@x.com.au"
+        "value": "olive@x.com.au"
       },
       "name": {
-        "evidence": "Tim Owner",
+        "evidence": "Olive Owner",
         "source": "email_body",
-        "value": "Tim Owner"
+        "value": "Olive Owner"
       },
       "phone": {
-        "evidence": "0422 333 444",
+        "evidence": "0466 777 888",
         "source": "email_body",
-        "value": "0422 333 444"
+        "value": "0466 777 888"
       }
     },
     "requester_type": {
@@ -95,20 +95,25 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "three rooms per earlier email",
-      "source": "email_body",
-      "value": 3
+      "evidence": "two rooms",
+      "source": "photo",
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room for now",
+      "evidence": "bathroom and bedroom",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
+      },
+      {
+        "evidence": "bedroom wall has a bit",
+        "source": "email_body",
+        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],

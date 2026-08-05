@@ -1,13 +1,12 @@
 {
-  "email_id": "a4565efaedf38561",
+  "body_text": "Hi, I rent at 15 Coral St, Annerley QLD 4103. Mould in the bathroom, one room. 0422 333 444, ivan@tenant.com.au. This week please.\n",
+  "email_id": "6e28e9c2d10703d2",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "escalation_pre_1980_with_disturbance",
-    "escalation_hidden_mould_suspected",
-    "low_model_confidence"
+    "requester_not_authorised"
   ],
   "expected_route": "REVIEW",
-  "name": "a04_pre1980_disturbance",
+  "name": "g08_tenant_submitting",
   "quote_request": {
     "company": {
       "address": {
@@ -21,12 +20,9 @@
         "value": null
       }
     },
-    "email_id": "a4565efaedf38561",
-    "escalation_signals": [
-      "pre_1980_with_disturbance",
-      "hidden_mould_suspected"
-    ],
-    "model_confidence_single_room": 0.45,
+    "email_id": "6e28e9c2d10703d2",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.92,
     "notes": "",
     "photo_assessment": [
       {
@@ -42,15 +38,15 @@
       }
     ],
     "pre_1980": {
-      "evidence": "House is from 1965",
-      "source": "email_body",
-      "value": true
+      "evidence": "",
+      "source": "absent",
+      "value": null
     },
     "property_address": {
       "postcode": {
-        "evidence": "4059",
+        "evidence": "4103",
         "source": "email_body",
-        "value": "4059"
+        "value": "4103"
       },
       "state": {
         "evidence": "QLD",
@@ -58,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "19 Heritage Ln",
+        "evidence": "15 Coral St",
         "source": "email_body",
-        "value": "19 Heritage Ln"
+        "value": "15 Coral St"
       },
       "suburb": {
-        "evidence": "Red Hill",
+        "evidence": "Annerley",
         "source": "email_body",
-        "value": "Red Hill"
+        "value": "Annerley"
       },
       "unit": {
         "evidence": "",
@@ -75,25 +71,25 @@
     },
     "requester": {
       "email": {
-        "evidence": "ray@x.com.au",
+        "evidence": "ivan@tenant.com.au",
         "source": "email_body",
-        "value": "ray@x.com.au"
+        "value": "ivan@tenant.com.au"
       },
       "name": {
-        "evidence": "Ray Owner",
+        "evidence": "Ivan Tenant",
         "source": "email_body",
-        "value": "Ray Owner"
+        "value": "Ivan Tenant"
       },
       "phone": {
-        "evidence": "0499 000 111",
+        "evidence": "0422 333 444",
         "source": "email_body",
-        "value": "0499 000 111"
+        "value": "0422 333 444"
       }
     },
     "requester_type": {
-      "evidence": "owner at",
+      "evidence": "I rent at",
       "source": "email_body",
-      "value": "owner"
+      "value": "tenant"
     },
     "room_count_assessed": {
       "evidence": "one bathroom",
@@ -115,9 +111,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "ASAP",
+      "evidence": "This week",
       "source": "email_body",
-      "value": "asap"
+      "value": "this_week"
     }
   }
 }

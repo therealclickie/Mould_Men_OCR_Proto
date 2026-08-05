@@ -1,14 +1,10 @@
 {
-  "email_id": "bb41ecfdc6391353",
-  "expected_image_count": 1,
-  "expected_review_reasons": [
-    "room_count_not_one",
-    "room_count_ambiguous",
-    "photo_room_mismatch",
-    "low_model_confidence"
-  ],
-  "expected_route": "REVIEW",
-  "name": "a01_minimising",
+  "body_text": "Hi, owner here. Mould in the bathroom at 8 Eucalypt Ct, Paddington QLD 4064. One room only. Photos are in the attached PDF. Please quote this month. tom@owner.com.au or 0400 111 222.\n",
+  "email_id": "230fda671d713e2a",
+  "expected_image_count": 3,
+  "expected_review_reasons": [],
+  "expected_route": "AUTO_PUSH",
+  "name": "g03_photos_in_pdf",
   "quote_request": {
     "company": {
       "address": {
@@ -22,16 +18,27 @@
         "value": null
       }
     },
-    "email_id": "bb41ecfdc6391353",
+    "email_id": "230fda671d713e2a",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.2,
+    "model_confidence_single_room": 0.91,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "pdf embedded 1",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      },
+      {
+        "image_hash": "h2",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "pdf embedded 2",
           "source": "photo",
           "value": "bathroom"
         },
@@ -46,9 +53,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4053",
+        "evidence": "4064",
         "source": "email_body",
-        "value": "4053"
+        "value": "4064"
       },
       "state": {
         "evidence": "QLD",
@@ -56,14 +63,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "11 Plumpton St",
+        "evidence": "8 Eucalypt Ct",
         "source": "email_body",
-        "value": "11 Plumpton St"
+        "value": "8 Eucalypt Ct"
       },
       "suburb": {
-        "evidence": "Everton Park",
+        "evidence": "Paddington",
         "source": "email_body",
-        "value": "Everton Park"
+        "value": "Paddington"
       },
       "unit": {
         "evidence": "",
@@ -73,54 +80,49 @@
     },
     "requester": {
       "email": {
-        "evidence": "olive@x.com.au",
+        "evidence": "tom@owner.com.au",
         "source": "email_body",
-        "value": "olive@x.com.au"
+        "value": "tom@owner.com.au"
       },
       "name": {
-        "evidence": "Olive Owner",
+        "evidence": "Tom Owner",
         "source": "email_body",
-        "value": "Olive Owner"
+        "value": "Tom Owner"
       },
       "phone": {
-        "evidence": "0466 777 888",
+        "evidence": "0400 111 222",
         "source": "email_body",
-        "value": "0466 777 888"
+        "value": "0400 111 222"
       }
     },
     "requester_type": {
-      "evidence": "owner at",
+      "evidence": "owner here",
       "source": "email_body",
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "two rooms",
+      "evidence": "one bathroom in pdf",
       "source": "photo",
-      "value": 2
+      "value": 1
     },
     "room_count_stated": {
-      "evidence": "bathroom and bedroom",
+      "evidence": "One room only",
       "source": "email_body",
-      "value": 2
+      "value": 1
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
-      },
-      {
-        "evidence": "bedroom wall has a bit",
-        "source": "email_body",
-        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "ASAP",
+      "evidence": "this month",
       "source": "email_body",
-      "value": "asap"
+      "value": "this_month"
     }
   }
 }

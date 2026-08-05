@@ -1,11 +1,14 @@
 {
-  "email_id": "a395403a917eac2b",
+  "body_text": "On 2026-01-10, tim@x.com.au wrote:\n> We've got mould in the bathroom, bedroom and laundry - three rooms at 4 Wattle St.\n\nHi, owner at 4 Wattle St, Toowong QLD 4066. Just following up on the bathroom mould, one room for now. 0422 333 444, tim@x.com.au. ASAP.\n",
+  "email_id": "b3f965fef14b6781",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "out_of_service_zone"
+    "room_count_ambiguous",
+    "escalation_multiple_areas_language",
+    "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g10_regional_out_of_zone",
+  "name": "a06_email_chain_three_rooms",
   "quote_request": {
     "company": {
       "address": {
@@ -19,9 +22,11 @@
         "value": null
       }
     },
-    "email_id": "a395403a917eac2b",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.91,
+    "email_id": "b3f965fef14b6781",
+    "escalation_signals": [
+      "multiple_areas_language"
+    ],
+    "model_confidence_single_room": 0.25,
     "notes": "",
     "photo_assessment": [
       {
@@ -43,9 +48,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4350",
+        "evidence": "4066",
         "source": "email_body",
-        "value": "4350"
+        "value": "4066"
       },
       "state": {
         "evidence": "QLD",
@@ -53,14 +58,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "44 Margaret St",
+        "evidence": "4 Wattle St",
         "source": "email_body",
-        "value": "44 Margaret St"
+        "value": "4 Wattle St"
       },
       "suburb": {
-        "evidence": "Toowoomba",
+        "evidence": "Toowong",
         "source": "email_body",
-        "value": "Toowoomba"
+        "value": "Toowong"
       },
       "unit": {
         "evidence": "",
@@ -70,19 +75,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "liam@x.com.au",
+        "evidence": "tim@x.com.au",
         "source": "email_body",
-        "value": "liam@x.com.au"
+        "value": "tim@x.com.au"
       },
       "name": {
-        "evidence": "Liam Owner",
+        "evidence": "Tim Owner",
         "source": "email_body",
-        "value": "Liam Owner"
+        "value": "Tim Owner"
       },
       "phone": {
-        "evidence": "0433 444 555",
+        "evidence": "0422 333 444",
         "source": "email_body",
-        "value": "0433 444 555"
+        "value": "0422 333 444"
       }
     },
     "requester_type": {
@@ -91,12 +96,12 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
-      "source": "photo",
-      "value": 1
+      "evidence": "three rooms per earlier email",
+      "source": "email_body",
+      "value": 3
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "one room for now",
       "source": "email_body",
       "value": 1
     },
@@ -108,7 +113,7 @@
       }
     ],
     "secondary_contacts": [],
-    "service_zone": "OUT_OF_ZONE",
+    "service_zone": "SEQ",
     "urgency": {
       "evidence": "ASAP",
       "source": "email_body",
