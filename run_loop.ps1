@@ -22,6 +22,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$PSNativeCommandUseErrorActionPreference = $false   # git stderr must not terminate the script
 Set-Location $RepoPath
 
 # ---- Pre-flight -------------------------------------------------------------
@@ -64,9 +65,10 @@ if (git status --porcelain .gitignore) {
 # Work on a branch; human merges to main in the morning
 Write-Host "Branching from:" -ForegroundColor Cyan
 git log --oneline -3
-git rev-parse --verify overnight-build 2>$null
-if ($LASTEXITCODE -ne 0) { git branch overnight-build }
-git checkout overnight-build
+$branchListing = (git branch --list overnight-build | Out-String).Trim()
+if ($branchListing -eq "") { git branch overnight-build | Out-Null }
+git checkout overnight-build 2>&1 | Out-Null
+Write-Host "On branch: $((git rev-parse --abbrev-ref HEAD).Trim())" -ForegroundColor Cyan
 
 function Clear-ModelEnv {
     foreach ($v in "ANTHROPIC_API_KEY","ANTHROPIC_BASE_URL","ANTHROPIC_AUTH_TOKEN",
