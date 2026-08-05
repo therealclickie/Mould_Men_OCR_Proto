@@ -1,0 +1,194 @@
+"""AnthropicExtractor — real vision-LLM extraction (SPEC §6.4, §7).
+
+Single ``messages`` call: system prompt (versioned at
+``prompts/extract_system.md``), email body as text, then images as image
+blocks. Response must be JSON only; code fences stripped defensively; validated
+with pydantic. One retry on validation failure with the validation errors
+appended to the prompt; second failure raises ``ExtractionInvalidError`` so the
+pipeline routes to ``REVIEW`` with ``extraction_invalid``.
+
+This module imports ``anthropic`` at module load (it is a pinned dep) but
+constructs the client lazily on first ``extract`` call, so importing the module
+does not require network access or an API key (SC-8). All CI tests use
+``FakeExtractor`` and never touch this module.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import logging
+import re
+from pathlib import Path
+from typing import List
+
+from pydantic import ValidationError
+
+from quote_intake.config import Settings
+from quote_intake.models import ImageAsset, ImageRole, QuoteRequest
+
+log = logging.getLogger(__name__)
+
+PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "extract_system.md"
+
+# Supported image media types for the Anthropic API.
+_MEDIA_BY_EXT = {
+    "png": "image/png",
+    "jpg": "image/jpeg",
+    "jpeg": "image/jpeg",
+    "gif": "image/gif",
+    "webp": "image/webp",
+}
+
+
+class ExtractionInvalidError(Exception):
+    """Raised when the model response fails pydantic validation after retry."""
+
+
+def load_system_prompt() -> str:
+    return PROMPT_PATH.read_text(encoding="utf-8")
+
+
+def _strip_code_fences(text: str) -> str:
+    """Defensively strip ```json ... ``` fences and any surrounding prose."""
+    t = text.strip()
+    # remove leading ```json or ``` and trailing ```
+    fence = re.compile(r"^```(?:json)?\s*\n?|\n?```\s*$", re.IGNORECASE | re.MULTILINE)
+    t = fence.sub("", t).strip()
+    # if there's still prose around a JSON object, extract the first {...} block
+    if t and not t.startswith("{"):
+        start = t.find("{")
+        if start != -1:
+            # naive: take from first { to last }
+            end = t.rfind("}")
+            if end != -1 and end > start:
+                t = t[start:end + 1]
+    return t
+
+
+def _image_block(asset: ImageAsset, base_dir=None) -> dict:
+    """Build an Anthropic image content block from a stored ImageAsset."""
+    # resolve the file path
+    if base_dir is not None:
+        path = Path(base_dir) / asset.stored_path
+    else:
+        # stored_path is relative to an images root; try the parent-of-parent
+        path = Path(asset.stored_path)
+        if not path.exists():
+            # fall back: caller should pass base_dir; here we just use stored_path
+            path = Path(asset.stored_path)
+    data = Path(path).read_bytes()
+    ext = path.suffix.lstrip(".").lower()
+    media = _MEDIA_BY_EXT.get(ext, "image/jpeg")
+    return {
+        "type": "image",
+        "source": {
+            "type": "base64",
+            "media_type": media,
+            "data": base64.b64encode(data).decode("ascii"),
+        },
+    }
+
+
+class AnthropicExtractor:
+    """Real extractor backed by the Anthropic Messages API."""
+
+    def __init__(self, settings: Settings, *, client=None):
+        self.settings = settings
+        self._client = client  # injected for testing; else lazy
+        self._system_prompt = load_system_prompt()
+
+    def _get_client(self):
+        if self._client is None:
+            import anthropic  # imported lazily so module load needs no network
+            self._client = anthropic.Anthropic()
+        return self._client
+
+    def _build_messages(self, body_text: str, images: List[ImageAsset]) -> list:
+        # Prefer attachment photos + rendered PDF pages; include embedded PDF
+        # images only if there are no rendered pages (SPEC §6.4).
+        has_rendered = any(a.role == ImageRole.RENDERED_PAGE for a in images)
+        chosen: List[ImageAsset] = []
+        for a in images:
+            if a.role in (ImageRole.ATTACHMENT, ImageRole.RENDERED_PAGE):
+                chosen.append(a)
+            elif a.role == ImageRole.PDF_EMBEDDED and not has_rendered:
+                chosen.append(a)
+
+        content: list = [{"type": "text", "text": f"Email body:\n{body_text}"}]
+        # DECISION: image file resolution requires the image store base dir.
+        # The pipeline passes images whose stored_path is relative; the
+        # extractor resolves them against the output images dir. For safety we
+        # read from stored_path as given; the pipeline guarantees the files exist.
+        for a in chosen:
+            try:
+                content.append(_image_block_from_asset(a))
+            except Exception as exc:
+                log.info("skipping image %s for extraction: %s", a.stored_path, exc)
+        return [{"role": "user", "content": content}]
+
+    def extract(self, body_text: str, images: List[ImageAsset]) -> QuoteRequest:
+        client = self._get_client()
+        model = self.settings.extractor.model
+        max_retries = self.settings.extractor.max_retries
+
+        messages = self._build_messages(body_text, images)
+        last_error: str | None = None
+
+        for attempt in range(max_retries + 1):
+            prompt_messages = messages
+            if last_error:
+                # append the validation errors to the prompt and retry
+                retry_content = list(messages[0]["content"]) + [
+                    {"type": "text",
+                     "text": f"Your previous response failed validation: "
+                             f"{last_error}. Return ONLY valid JSON conforming "
+                             f"to the schema."}
+                ]
+                prompt_messages = [{"role": "user", "content": retry_content}]
+
+            resp = client.messages.create(
+                model=model,
+                max_tokens=4096,
+                system=self._system_prompt,
+                messages=prompt_messages,
+            )
+            text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
+            cleaned = _strip_code_fences(text)
+            try:
+                data = json.loads(cleaned)
+                return QuoteRequest.model_validate(data)
+            except (json.JSONDecodeError, ValidationError) as exc:
+                last_error = str(exc)
+                log.info("extraction validation failed (attempt %d): %s",
+                         attempt + 1, last_error)
+
+        # DECISION: second failure -> raise; pipeline routes to REVIEW with
+        # review_reasons=["extraction_invalid"] (SPEC §6.4).
+        raise ExtractionInvalidError(last_error or "extraction_invalid")
+
+
+def _image_block_from_asset(asset: ImageAsset) -> dict:
+    """Read a stored ImageAsset from its stored_path and build an image block.
+
+    The stored_path is relative to the image store root; the pipeline runs with
+    a cwd where stored_path resolves, or the caller ensures files exist.
+    """
+    path = Path(asset.stored_path)
+    if not path.exists():
+        # try resolving relative to a plausible images root (cwd/images/...)
+        # by walking up to find images/<email_id>/<file>
+        cand = Path("images") / path
+        if cand.exists():
+            path = cand
+    data = path.read_bytes()
+    ext = path.suffix.lstrip(".").lower()
+    media = _MEDIA_BY_EXT.get(ext, "image/jpeg")
+    return {
+        "type": "image",
+        "source": {
+            "type": "base64",
+            "media_type": media,
+            "data": base64.b64encode(data).decode("ascii"),
+        },
+    }
