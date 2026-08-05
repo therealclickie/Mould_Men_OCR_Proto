@@ -41,55 +41,71 @@ class FakeExtractor:
     correctness from model variance (SC-4).
     """
 
-    def __init__(self, fixtures_map: dict[str, QuoteRequest]):
+    def __init__(self, fixtures_map: dict[str, QuoteRequest],
+                 body_index: dict[str, str] | None = None):
         self._map = fixtures_map
+        # body_text hash -> email_id, so emails with no images still resolve.
+        self._body_index = body_index or {}
 
     @classmethod
     def from_dir(cls, fixtures_dir) -> "FakeExtractor":
         """Build a FakeExtractor from a directory containing ``expected/*.json``.
 
         Each expected JSON is ``{"quote_request": {...}, "expected_route": ...,
-        "expected_review_reasons": [...]}``. The quote_request is loaded into a
-        QuoteRequest keyed by its ``email_id``.
+        "expected_review_reasons": [...], "body_text": "..."}``. The
+        quote_request is loaded into a QuoteRequest keyed by its ``email_id``;
+        a body_text -> email_id index is built so emails with no images still
+        resolve (the extract protocol takes body_text + images only).
         """
         d = Path(fixtures_dir)
         m: dict[str, QuoteRequest] = {}
+        body_index: dict[str, str] = {}
         expected_dir = d / "expected"
         if expected_dir.exists():
             for jf in expected_dir.glob("*.json"):
                 data = json.loads(jf.read_text(encoding="utf-8"))
                 qr = QuoteRequest.model_validate(data["quote_request"])
                 m[qr.email_id] = qr
-        return cls(m)
+                bt = data.get("body_text", "")
+                if bt:
+                    body_index[_body_key(bt)] = qr.email_id
+        return cls(m, body_index)
 
     @classmethod
     def combined(cls, *dirs) -> "FakeExtractor":
         """Load fixtures from multiple directories (golden + adversarial)."""
         m: dict[str, QuoteRequest] = {}
+        body_index: dict[str, str] = {}
         for d in dirs:
             ex = cls.from_dir(d)
             m.update(ex._map)
-        return cls(m)
+            body_index.update(ex._body_index)
+        return cls(m, body_index)
 
     def extract(self, body_text: str, images: List[ImageAsset]) -> QuoteRequest:
-        # The fake needs to know which email this is. Images carry the email_id
-        # implicitly via stored_path, but the cleanest contract is: the pipeline
-        # sets email_id on the request it builds. To keep the protocol pure
-        # (body_text, images), we infer email_id from the first image's
-        # stored_path (images/<email_id>/...).
+        # The fake needs to know which email this is. The protocol is pure
+        # (body_text, images), so: prefer email_id from the first image's
+        # stored_path (images/<email_id>/...); fall back to a body_text index
+        # for emails with no images (e.g. "no photos" fixtures).
         email_id = ""
         if images:
-            # stored_path like "images/<email_id>/<hash>.<ext>"
             parts = images[0].stored_path.split("/")
             if len(parts) >= 2:
                 email_id = parts[1]
+        if not email_id and body_text:
+            email_id = self._body_index.get(_body_key(body_text), "")
         if email_id and email_id in self._map:
             qr = self._map[email_id]
-            # ensure service_zone is recomputed by the pipeline, not baked in
             return qr
         # DECISION: unknown email_id -> return an empty QuoteRequest marked
         # with email_id; the router routes it to REVIEW via the rubric.
         return QuoteRequest(email_id=email_id)
+
+
+def _body_key(body_text: str) -> str:
+    """Stable key for body_text matching (strip + collapse whitespace)."""
+    import re
+    return re.sub(r"\s+", " ", body_text or "").strip()
 
 
 def make_extractor(settings: Settings, fixtures_dirs=None) -> VisionExtractor:

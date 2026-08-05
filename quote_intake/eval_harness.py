@@ -235,7 +235,7 @@ def _render_markdown(j: dict) -> str:
     lines.append("|---|---|---|---|---|---|")
     for r in j["rows"]:
         lines.append(f"| {r['name']} | {r['set']} | {r['expected_route']} | "
-                     f"{r['actual_route']} | {'✓' if r['route_match'] else '✗'} | "
+                     f"{r['actual_route']} | {'OK' if r['route_match'] else 'MISS'} | "
                      f"{', '.join(r['review_reasons']) or 'ok'} |")
 
     lines.append("\n## Field accuracy\n")
