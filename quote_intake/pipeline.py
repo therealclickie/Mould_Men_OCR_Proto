@@ -314,9 +314,22 @@ def process_email(
             shadow_mode=settings.routing.shadow_mode,
         )
 
-    # add page-cap reasons (non-fatal, appended to REVIEW reasons if not auto)
-    if cap_reasons and decision.route == Route.REVIEW:
-        decision.review_reasons.extend(cap_reasons)
+    # Page-cap reasons are a hard gate failure, not a decoration (SPEC §6.2,
+    # §4.2/§4.3). A PDF truncated at pdf.max_pages has unexamined pages that
+    # were never rendered and never shown to the model — those pages could
+    # contain the second room. The cap must therefore force REVIEW regardless
+    # of C1-C8, and the reason must always appear in decision.json and
+    # decisions.jsonl (never silently dropped on AUTO_PUSH). Reviewer finding 1.
+    if cap_reasons:
+        if decision.route == Route.AUTO_PUSH:
+            decision = RoutingDecision(
+                route=Route.REVIEW,
+                checks=decision.checks,
+                review_reasons=decision.review_reasons + cap_reasons,
+                shadow_mode=decision.shadow_mode,
+            )
+        else:
+            decision.review_reasons.extend(cap_reasons)
 
     # --- output placement (shadow mode: always REVIEW folder) ---
     placement_route = decision.route

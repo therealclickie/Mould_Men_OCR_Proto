@@ -1,14 +1,30 @@
 """Pipeline unit tests: error containment + idempotency (SPEC §13.3)."""
 
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
 
-from quote_intake.config import ExtractorSettings, Settings, load_settings
+from quote_intake.config import ExtractorSettings, PdfSettings, Settings, load_settings
 from quote_intake.extractor import FakeExtractor
-from quote_intake.models import ImageAsset, ImageRole, Route
+from quote_intake.models import (
+    Address,
+    Contact,
+    ExtractedField,
+    ImageAsset,
+    ImageRole,
+    QuoteRequest,
+    RequesterType,
+    RoomType,
+    Route,
+    ServiceZone,
+    Source,
+    Urgency,
+)
 from quote_intake.pipeline import process_email
+from tests.eml_builder import build_eml
+from tests.pdf_builder import multi_page_pdf
 
 GOLDEN = Path(__file__).resolve().parents[1] / "fixtures" / "golden"
 ADV = Path(__file__).resolve().parents[1] / "fixtures" / "adversarial"
@@ -113,3 +129,93 @@ class TestNoErrorAutoPush:
         a08 = _eml(ADV, "a08_corrupt_pdf.eml")
         rec = process_email(a08, tmp_path / "out", cfg, fake_extractor)
         assert rec.route != Route.AUTO_PUSH
+
+
+# --- page-cap forces REVIEW (reviewer finding 1) ---------------------------
+
+
+def _passing_quote_request(email_id: str) -> QuoteRequest:
+    """An extraction that would pass every C1-C8 check on its own."""
+    ef = ExtractedField
+    return QuoteRequest(
+        email_id=email_id,
+        requester_type=ef(value=RequesterType.OWNER, source=Source.EMAIL_BODY,
+                          evidence="I'm the owner"),
+        requester=Contact(
+            name=ef(value="Jane Smith", source=Source.EMAIL_BODY, evidence="Jane Smith"),
+            phone=ef(value="0412 345 678", source=Source.EMAIL_BODY,
+                     evidence="0412 345 678"),
+            email=ef(value="jane@x.com.au", source=Source.EMAIL_BODY,
+                     evidence="jane@x.com.au"),
+        ),
+        property_address=Address(
+            street=ef(value="12 Main St", source=Source.EMAIL_BODY, evidence="12 Main St"),
+            suburb=ef(value="Toowong", source=Source.EMAIL_BODY, evidence="Toowong"),
+            state=ef(value="QLD", source=Source.EMAIL_BODY, evidence="QLD"),
+            postcode=ef(value="4066", source=Source.EMAIL_BODY, evidence="4066"),
+        ),
+        service_zone=ServiceZone.SEQ,
+        rooms_claimed=[ef(value=RoomType.BATHROOM, source=Source.EMAIL_BODY,
+                          evidence="bathroom")],
+        room_count_stated=ef(value=1, source=Source.EMAIL_BODY, evidence="one bathroom"),
+        room_count_assessed=ef(value=1, source=Source.PHOTO, evidence="one room seen"),
+        escalation_signals=[],
+        urgency=ef(value=Urgency.ASAP, source=Source.EMAIL_BODY, evidence="urgent"),
+        model_confidence_single_room=0.95,
+    )
+
+
+class TestPageCapForcesReview:
+    """A PDF truncated at pdf.max_pages has unexamined pages that were never
+    shown to the model. The cap must force REVIEW regardless of C1-C8 and the
+    reason must never be silently dropped on AUTO_PUSH (SPEC §6.2, §4.2/§4.3;
+    reviewer finding 1)."""
+
+    def test_cap_forces_review_with_passing_extraction(self, tmp_path):
+        cfg = load_settings()
+        cfg.extractor = ExtractorSettings(provider="fake")
+        cfg.pdf = PdfSettings(render_dpi=72, max_pages=2, min_embedded_px=64)
+
+        raw = build_eml(
+            subject="Mould quote",
+            from_addr="jane@x.com.au",
+            body_text="I'm the owner. Mould in the bathroom, just the one room. "
+                      "Photos in the attached PDF. 0412 345 678, jane@x.com.au. ASAP.",
+            attachments=[("report.pdf", "application/pdf", multi_page_pdf(4))],
+        )
+        eml = tmp_path / "capped.eml"
+        eml.write_bytes(raw)
+        email_id = hashlib.sha256(raw).hexdigest()[:16]
+
+        fake = FakeExtractor({email_id: _passing_quote_request(email_id)})
+        rec = process_email(eml, tmp_path / "out", cfg, fake)
+
+        # The extraction passes C1-C8 on its own, but the cap must override.
+        assert rec.route == Route.REVIEW, (
+            f"page-cap must force REVIEW, got {rec.route}")
+        assert "pdf_page_cap_exceeded" in rec.review_reasons
+        # the reason is recorded in decision.json too, not just the log line
+        decision = json.loads((Path(rec.output_dir) / "decision.json").read_text())
+        assert "pdf_page_cap_exceeded" in decision["review_reasons"]
+
+    def test_cap_reason_always_present_even_if_router_says_auto(self, tmp_path):
+        """The old code dropped cap_reasons when route==AUTO_PUSH; verify it now
+        flips the route and keeps the reason."""
+        cfg = load_settings()
+        cfg.extractor = ExtractorSettings(provider="fake")
+        cfg.pdf = PdfSettings(render_dpi=72, max_pages=1, min_embedded_px=64)
+
+        raw = build_eml(
+            subject="Mould quote",
+            from_addr="jane@x.com.au",
+            body_text="Owner, one bathroom, photo in PDF, 0412 345 678, jane@x.com.au, ASAP.",
+            attachments=[("report.pdf", "application/pdf", multi_page_pdf(3))],
+        )
+        eml = tmp_path / "capped2.eml"
+        eml.write_bytes(raw)
+        email_id = hashlib.sha256(raw).hexdigest()[:16]
+
+        fake = FakeExtractor({email_id: _passing_quote_request(email_id)})
+        rec = process_email(eml, tmp_path / "out", cfg, fake)
+        assert rec.route == Route.REVIEW
+        assert "pdf_page_cap_exceeded" in rec.review_reasons
