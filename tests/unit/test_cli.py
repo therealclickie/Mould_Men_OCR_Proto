@@ -1,6 +1,7 @@
 """Tests for the CLI and eval harness (offline, fake extractor)."""
 
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,51 @@ from quote_intake.eval_harness import run_eval
 ROOT = Path(__file__).resolve().parents[2]
 GOLDEN = ROOT / "tests" / "fixtures" / "golden"
 ADV = ROOT / "tests" / "fixtures" / "adversarial"
+
+
+# --- build-system / installability (reviewer finding 6) -------------------
+
+
+class TestBuildSystem:
+    """Without a [build-system] table, uv treats the project as virtual: the
+    quote_intake package is never installed and the `quote-intake` script entry
+    point is never created, so `uv run quote-intake` and `uv run pytest` fail
+    with ModuleNotFoundError. The suite only passed via `python -m pytest`."""
+
+    def test_pyproject_has_build_system(self):
+        text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        assert "[build-system]" in text, (
+            "pyproject.toml must declare a [build-system] so the package "
+            "installs and the quote-intake script is generated (finding 6)")
+
+    def test_quote_intake_script_entry_point_registered(self):
+        # The installed distribution must expose the quote-intake console script.
+        # importlib.metadata reads the installed dist metadata (uv sync installs
+        # the package once [build-system] is present).
+        try:
+            from importlib.metadata import entry_points
+        except ImportError:  # pragma: no cover - py<3.10
+            from importlib_metadata import entry_points  # type: ignore
+        eps = entry_points()
+        scripts = eps.select(group="console_scripts") if hasattr(eps, "select") \
+            else eps.get("console_scripts", [])
+        names = {ep.name for ep in scripts}
+        assert "quote-intake" in names, (
+            "quote-intake console script not registered; package not installed "
+            "(finding 6: missing [build-system])")
+
+    def test_package_importable_without_cwd_on_path(self):
+        # If the package is properly installed, importing it must not depend on
+        # the cwd being the repo root. Simulate by importing from a clean cwd.
+        import subprocess
+        result = subprocess.run(
+            [sys.executable, "-c", "import quote_intake; print(quote_intake.__name__)"],
+            cwd=str(ROOT / "tests"),  # a dir that is NOT the package root
+            capture_output=True, text=True, timeout=30,
+        )
+        assert result.returncode == 0, (
+            f"quote_intake not importable outside the repo root: {result.stderr}"
+            " (finding 6: missing [build-system] -> package not installed)")
 
 
 # --- CLI run ---------------------------------------------------------------
