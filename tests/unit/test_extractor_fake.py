@@ -50,3 +50,21 @@ def test_make_extractor_unknown_provider_defaults_fake():
     s = Settings(extractor=ExtractorSettings(provider="weird"))
     ex = make_extractor(s)
     assert isinstance(ex, FakeExtractor)
+
+
+def test_make_extractor_unknown_provider_with_fixtures_is_usable():
+    """reviewer finding 9: with fixtures_dirs provided, the unknown-provider
+    branch previously passed a FakeExtractor *instance* as the fixtures_map, so
+    the first lookup raised TypeError. It must build a combined map instead."""
+    s = Settings(extractor=ExtractorSettings(provider="weird"))
+    ex = make_extractor(s, fixtures_dirs=[GOLDEN, ADV])
+    assert isinstance(ex, FakeExtractor)
+    # it must actually be usable, not a TypeError bomb
+    exps = list((GOLDEN / "expected").glob("*.json"))
+    data = json.loads(exps[0].read_text(encoding="utf-8"))
+    email_id = data["email_id"]
+    from quote_intake.models import ImageAsset, ImageRole
+    imgs = [ImageAsset(hash="h", role=ImageRole.ATTACHMENT,
+                       stored_path=f"images/{email_id}/h.png")]
+    qr = ex.extract("body", imgs)
+    assert qr.email_id == email_id

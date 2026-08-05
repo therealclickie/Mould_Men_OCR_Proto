@@ -1,5 +1,7 @@
 """Unit tests for quote_intake.models."""
 
+import pytest
+
 from quote_intake.models import (
     Address,
     Contact,
@@ -130,6 +132,44 @@ class TestQuoteRequest:
         assert rt.escalation_signals == [EscalationSignal.SUBFLOOR_OR_CAVITY]
         assert rt.room_count_stated.value == 1
         assert rt.model_confidence_single_room == 0.9
+
+
+class TestRangeValidation:
+    """reviewer finding 10: model_confidence_single_room must be 0–1 and room
+    counts non-negative (SPEC §6.4 — schema-validated extraction)."""
+
+    def test_confidence_above_one_rejected(self):
+
+        with pytest.raises(Exception):
+            QuoteRequest(model_confidence_single_room=1.5)
+
+    def test_confidence_below_zero_rejected(self):
+
+        with pytest.raises(Exception):
+            QuoteRequest(model_confidence_single_room=-0.1)
+
+    def test_confidence_at_bounds_accepted(self):
+        assert QuoteRequest(model_confidence_single_room=0.0).model_confidence_single_room == 0.0
+        assert QuoteRequest(model_confidence_single_room=1.0).model_confidence_single_room == 1.0
+
+    def test_negative_room_count_stated_rejected(self):
+
+        with pytest.raises(Exception):
+            QuoteRequest(room_count_stated=make_ef(-1, Source.EMAIL_BODY, "x"))
+
+    def test_negative_room_count_assessed_rejected(self):
+
+        with pytest.raises(Exception):
+            QuoteRequest(room_count_assessed=make_ef(-2, Source.PHOTO, "x"))
+
+    def test_null_room_counts_accepted(self):
+        # absent/null counts must still validate (they are legitimately unknown)
+        q = QuoteRequest(
+            room_count_stated=ExtractedField(value=None, source=Source.ABSENT),
+            room_count_assessed=ExtractedField(value=None, source=Source.ABSENT),
+        )
+        assert q.room_count_stated.value is None
+        assert q.room_count_assessed.value is None
 
 
 # --- RoutingDecision / DecisionRecord --------------------------------------

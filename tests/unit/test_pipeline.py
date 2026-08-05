@@ -119,6 +119,56 @@ class TestRaisingExtractor:
         assert "pipeline_error:extract" in log
 
 
+# --- extract-failure reason codes (reviewer finding 8) --------------------
+
+
+class ExtractionInvalidError(Exception):
+    """Mirrors quote_intake.anthropic_extractor.ExtractionInvalidError by name
+    so the pipeline's type-name check routes it to extraction_invalid."""
+
+
+class TestExtractFailureReasonCodes:
+    def test_validation_failure_emits_extraction_invalid(self, tmp_path, cfg):
+        """SPEC §6.4: a validation failure after retry -> extraction_invalid,
+        not the generic pipeline_error:extract (reviewer finding 8)."""
+        g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
+
+        class InvalidExtractor:
+            def extract(self, body_text, images):
+                raise ExtractionInvalidError("schema mismatch")
+
+        rec = process_email(g01, tmp_path / "out", cfg, InvalidExtractor())
+        assert rec.route == Route.REVIEW
+        assert "extraction_invalid" in rec.review_reasons
+        assert "pipeline_error:extract" not in rec.review_reasons
+
+    def test_other_exception_emits_pipeline_error_extract(self, tmp_path, cfg):
+        g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
+
+        class BoomExtractor:
+            def extract(self, body_text, images):
+                raise RuntimeError("network down")
+
+        rec = process_email(g01, tmp_path / "out", cfg, BoomExtractor())
+        assert rec.route == Route.REVIEW
+        assert "pipeline_error:extract" in rec.review_reasons
+
+    def test_decision_json_and_log_line_agree(self, tmp_path, cfg):
+        """decision.json and decisions.jsonl must carry the same reason for the
+        same decision (reviewer finding 8: they previously disagreed)."""
+        g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
+
+        class InvalidExtractor:
+            def extract(self, body_text, images):
+                raise ExtractionInvalidError("bad")
+
+        rec = process_email(g01, tmp_path / "out", cfg, InvalidExtractor())
+        decision = json.loads((Path(rec.output_dir) / "decision.json").read_text())
+        log_line = (tmp_path / "out" / "decisions.jsonl").read_text().strip().splitlines()[-1]
+        log_reasons = json.loads(log_line)["review_reasons"]
+        assert decision["review_reasons"] == log_reasons == ["extraction_invalid"]
+
+
 # --- safety: no error -> AUTO_PUSH -----------------------------------------
 
 

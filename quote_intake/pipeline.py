@@ -305,19 +305,29 @@ def process_email(
     try:
         quote_request = extractor.extract(parsed.body_text, assets)
     except Exception as exc:
-        # DECISION: extractor raising -> pipeline_error:extract -> REVIEW.
+        # DECISION: extractor raising -> REVIEW. Per SPEC §6.4 a validation
+        # failure after retry is reason "extraction_invalid"; any other
+        # extractor exception is "pipeline_error:extract". The same reason is
+        # written to both decision.json and decisions.jsonl so the two
+        # artefacts agree (reviewer finding 8).
+        extract_reason = (
+            "extraction_invalid"
+            if type(exc).__name__ == "ExtractionInvalidError"
+            else "pipeline_error:extract"
+        )
+        log.info("extract failed for %s: %s", email_id, exc)
         quote_request = None
         decision = RoutingDecision(
             route=Route.REVIEW,
             checks={},
-            review_reasons=[f"pipeline_error:extract:{exc}"][:1] or ["pipeline_error:extract"],
+            review_reasons=[extract_reason],
             shadow_mode=settings.routing.shadow_mode,
         )
         # fall through to routing/output with a REVIEW decision
         record = DecisionRecord(
             ts=ts, email_id=email_id, route=decision.route,
             shadow_mode=decision.shadow_mode, checks=decision.checks,
-            review_reasons=["pipeline_error:extract"],
+            review_reasons=[extract_reason],
             pipeline_version=PIPELINE_VERSION, extractor=extractor_label,
             duration_ms=_safe_duration_ms(start), images=assets,
         )

@@ -9,7 +9,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Generic, List, Optional, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 T = TypeVar("T")
 
@@ -194,8 +194,21 @@ class QuoteRequest(BaseModel):
     room_count_assessed: ExtractedField[int] = Field(default_factory=_ef)
     escalation_signals: List[EscalationSignal] = Field(default_factory=list)
     urgency: ExtractedField[Urgency] = Field(default_factory=_ef)
-    model_confidence_single_room: float = 0.0
+    # SPEC §6.4: float 0–1. Range-validated so a live model returning 1.5 or a
+    # negative value cannot pass through (reviewer finding 10).
+    model_confidence_single_room: float = Field(default=0.0, ge=0.0, le=1.0)
     notes: str = ""
+
+    @model_validator(mode="after")
+    def _validate_room_counts_non_negative(self) -> "QuoteRequest":
+        """Room counts must be non-negative when present (reviewer finding 10)."""
+        for fld, label in (
+            (self.room_count_stated, "room_count_stated"),
+            (self.room_count_assessed, "room_count_assessed"),
+        ):
+            if fld.value is not None and isinstance(fld.value, int) and fld.value < 0:
+                raise ValueError(f"{label} must be >= 0, got {fld.value}")
+        return self
 
 
 # --- Image & email structures ---------------------------------------------

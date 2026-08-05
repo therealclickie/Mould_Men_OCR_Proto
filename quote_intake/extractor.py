@@ -137,4 +137,9 @@ def make_extractor(settings: Settings, fixtures_dirs=None) -> VisionExtractor:
         from quote_intake.anthropic_extractor import AnthropicExtractor
         return AnthropicExtractor(settings)
     # DECISION: unknown provider -> fake (safe default, routes to REVIEW).
-    return FakeExtractor({} if fixtures_dirs is None else FakeExtractor.combined(*fixtures_dirs))
+    # (reviewer finding 9: the previous form passed a FakeExtractor *instance* as
+    # the fixtures_map when fixtures_dirs was provided, so the first lookup
+    # raised TypeError. Build the combined map instead.)
+    if fixtures_dirs is None:
+        return FakeExtractor({})
+    return FakeExtractor.combined(*fixtures_dirs)
