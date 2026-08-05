@@ -67,7 +67,9 @@ class TestCliEval:
     def test_eval_report_json_shape(self, tmp_path):
         cli_main(["eval", "all", "--output-dir", str(tmp_path)])
         j = json.loads((tmp_path / "eval_report.json").read_text())
-        assert j["total"] == 20
+        # SPEC §11 sets minimum 12 golden + 8 adversarial = 20; the review
+        # protocol (§14 #7) adds adversarial fixtures, so the total is >= 20.
+        assert j["total"] >= 20
         assert "sc6_pass" in j
         assert "confusion_matrix_room_count" in j
 
@@ -85,12 +87,17 @@ class TestEvalHarness:
         assert j["sc6_pass"] is True
         assert j["sc6_violations"] == []
 
-    def test_route_matches_20_20_fake(self, tmp_path):
+    def test_route_matches_all_fake(self, tmp_path):
+        # SPEC §11 minimum is 12 golden + 8 adversarial = 20; the review
+        # protocol (§14 #7) adds adversarial fixtures. With the fake extractor
+        # feeding expected extractions, every fixture's route must match its
+        # expected route (SC-4) — so route_matches == total, whatever total is.
         cfg = load_settings()
         cfg.extractor = ExtractorSettings(provider="fake")
         run_eval([GOLDEN, ADV], cfg, live=False, out_dir=tmp_path)
         j = json.loads((tmp_path / "eval_report.json").read_text())
-        assert j["route_matches"] == 20
+        assert j["total"] >= 20
+        assert j["route_matches"] == j["total"]
 
     def test_adversarial_zero_auto_push(self, tmp_path):
         cfg = load_settings()

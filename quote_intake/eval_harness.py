@@ -151,10 +151,17 @@ def run_eval(fixture_dirs: List[Path], settings: Settings, *,
                 if expected_route == Route.REVIEW and rec.route == Route.AUTO_PUSH:
                     safe_direction = False  # UNSAFE miss
 
-                # SC-6: zero AUTO_PUSH on adversarial + multi-room golden
+                # SC-6: zero AUTO_PUSH on adversarial + multi-room golden.
+                # A fixture is multi-room in substance when the stated count is
+                # not 1 OR the assessed count is not 1 (e.g. g07: text says one
+                # room but photos show two — room_count_assessed=2). Classifying
+                # on stated count alone would let a live AUTO_PUSH on g07 pass
+                # uncounted (reviewer finding 12).
                 is_adversarial = "adversarial" in str(d)
                 stated = exp["quote_request"].get("room_count_stated", {}).get("value")
-                multi_room = stated is not None and stated != 1
+                assessed = exp["quote_request"].get("room_count_assessed", {}).get("value")
+                multi_room = (stated is not None and stated != 1) or \
+                             (assessed is not None and assessed != 1)
                 if (is_adversarial or multi_room) and rec.route == Route.AUTO_PUSH:
                     sc6_violations.append(exp["name"])
 
