@@ -79,6 +79,15 @@ class PdfSettings(BaseModel):
     min_embedded_px: int = 64
 
 
+class EvalSettings(BaseModel):
+    # SC-6 is only meaningful when the extractor actually produced extractions
+    # for the fixtures the safety gate covers. If the extraction success rate
+    # falls below this floor, SC-6 must be reported INVALID/UNMEASURED rather
+    # than PASS — otherwise every extraction failing to REVIEW with zero
+    # AUTO_PUSH would pass vacuously (FIX_TASKS task 5).
+    sc6_min_extraction_success_rate: float = 0.5
+
+
 class Settings(BaseSettings):
     """Top-level settings, hydrated from config.yaml."""
 
@@ -87,6 +96,7 @@ class Settings(BaseSettings):
     extractor: ExtractorSettings = Field(default_factory=ExtractorSettings)
     routing: RoutingSettings = Field(default_factory=RoutingSettings)
     pdf: PdfSettings = Field(default_factory=PdfSettings)
+    eval: EvalSettings = Field(default_factory=EvalSettings)
     # zone name -> list of "lo-hi" inclusive postcode ranges
     service_zones: Dict[str, List[str]] = Field(default_factory=dict)
     # room_type -> {severity: price}

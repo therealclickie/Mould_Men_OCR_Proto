@@ -15,6 +15,12 @@ pdf:
   max_pages: 15
   min_embedded_px: 64
 
+eval:
+  # SC-6 is only meaningful when the extractor produced extractions for the
+  # fixtures the safety gate covers. Below this success-rate floor the report
+  # must state SC-6 as INVALID/UNMEASURED, not PASS (FIX_TASKS task 5).
+  sc6_min_extraction_success_rate: 0.5
+
 # STUB ranges — verify with Mouldmen before any live use (Open item §15.2).
 # Each entry is a list of inclusive "lo-hi" postcode ranges.
 service_zones:

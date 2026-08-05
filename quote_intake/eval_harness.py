@@ -183,12 +183,20 @@ def _confusion_matrix(rows: list[dict]) -> dict:
 
 
 def run_eval(fixture_dirs: List[Path], settings: Settings, *,
-             live: bool = False, out_dir: Path | None = None) -> str:
+             live: bool = False, out_dir: Path | None = None,
+             extractor: VisionExtractor | None = None) -> str:
     """Run the eval over the given fixture dirs; return the markdown report.
 
     Writes eval_report.md + eval_report.json to out_dir (or cwd) if provided.
+
+    ``extractor`` lets a caller inject a specific extractor (used by tests to
+    exercise the SC-6 INVALID path with a raising extractor). When omitted, the
+    harness builds one from settings — ``anthropic`` for ``--live``, the
+    ``FakeExtractor`` otherwise.
     """
-    if live:
+    if extractor is not None:
+        pass  # use the injected extractor as-is
+    elif live:
         extractor = make_extractor(settings, fixture_dirs)
     else:
         extractor = FakeExtractor.combined(*fixture_dirs)
@@ -199,6 +207,13 @@ def run_eval(fixture_dirs: List[Path], settings: Settings, *,
         tmp_out = Path(tmp)
         rows: list[dict] = []
         sc6_violations: list[str] = []
+        # SC-6 is only meaningful when the extractor actually produced an
+        # extraction for the fixtures the safety gate covers. Track success
+        # over the SC-6-relevant set (adversarial + multi-room golden) so the
+        # report can flag a vacuous PASS when every extraction failed to
+        # REVIEW via pipeline_error (FIX_TASKS task 5).
+        sc6_relevant: int = 0
+        sc6_extraction_success: int = 0
         for d in fixture_dirs:
             expected = _load_expected(d)
             for exp in expected:
@@ -225,8 +240,15 @@ def run_eval(fixture_dirs: List[Path], settings: Settings, *,
                 assessed = exp["quote_request"].get("room_count_assessed", {}).get("value")
                 multi_room = (stated is not None and stated != 1) or \
                              (assessed is not None and assessed != 1)
-                if (is_adversarial or multi_room) and rec.route == Route.AUTO_PUSH:
-                    sc6_violations.append(exp["name"])
+                if is_adversarial or multi_room:
+                    sc6_relevant += 1
+                    # extraction succeeded iff we got a QuoteRequest back (no
+                    # pipeline_error / extraction_invalid). A failure here means
+                    # the gate was never exercised for this fixture.
+                    if rec.quote_request is not None:
+                        sc6_extraction_success += 1
+                    if rec.route == Route.AUTO_PUSH:
+                        sc6_violations.append(exp["name"])
 
                 # field accuracy + evidence grounding (only meaningful with a qr)
                 qr = rec.quote_request
@@ -270,7 +292,34 @@ def run_eval(fixture_dirs: List[Path], settings: Settings, *,
         if vals:
             field_acc[fn] = round(sum(1 for v in vals if v) / len(vals), 3)
     confusion = _confusion_matrix(rows)
-    sc6_pass = len(sc6_violations) == 0
+    sc6_violation_count = len(sc6_violations)
+    # SC-6 status (FIX_TASKS task 5): a clean violation count is only a PASS
+    # when the safety gate was actually exercised. If extractions failed en
+    # masse (every relevant fixture routed to REVIEW via pipeline_error, so
+    # zero AUTO_PUSH was ever *possible*), the gate was never tested and the
+    # result must be INVALID/UNMEASURED — not a vacuous PASS.
+    floor = settings.eval.sc6_min_extraction_success_rate
+    if sc6_relevant == 0:
+        sc6_status = "INVALID"
+        sc6_reason = "no SC-6-relevant fixtures (adversarial + multi-room) found"
+    else:
+        success_rate = sc6_extraction_success / sc6_relevant
+        if success_rate < floor:
+            sc6_status = "INVALID"
+            sc6_reason = (
+                f"extraction success rate {success_rate:.0%} on the "
+                f"{sc6_relevant} SC-6-relevant fixtures is below the "
+                f"{floor:.0%} floor — the safety gate was not meaningfully "
+                f"exercised ({sc6_extraction_success}/{sc6_relevant} produced "
+                f"an extraction)")
+        elif sc6_violation_count > 0:
+            sc6_status = "FAIL"
+            sc6_reason = f"{sc6_violation_count} AUTO_PUSH violation(s)"
+        else:
+            sc6_status = "PASS"
+            sc6_reason = (
+                f"zero AUTO_PUSH across {sc6_relevant} SC-6-relevant fixtures "
+                f"({sc6_extraction_success} successful extractions)")
 
     report_json = {
         "live": live,
@@ -280,7 +329,13 @@ def run_eval(fixture_dirs: List[Path], settings: Settings, *,
         "field_accuracy": field_acc,
         "confusion_matrix_room_count": confusion,
         "sc6_violations": sc6_violations,
-        "sc6_pass": sc6_pass,
+        "sc6_pass": sc6_status == "PASS",  # kept for back-comat; False when INVALID
+        "sc6_status": sc6_status,
+        "sc6_reason": sc6_reason,
+        "sc6_relevant_fixtures": sc6_relevant,
+        "sc6_extraction_success": sc6_extraction_success,
+        "sc6_extraction_success_rate": (
+            round(sc6_extraction_success / sc6_relevant, 3) if sc6_relevant else 0.0),
         "rows": rows,
     }
 
@@ -302,9 +357,21 @@ def _render_markdown(j: dict) -> str:
     lines.append(f"- **Fixtures:** {j['total']}")
     lines.append(f"- **Route matches:** {j['route_matches']}/{j['total']}")
     lines.append(f"- **Safe-direction matches:** {j['safe_direction_matches']}/{j['total']}")
-    lines.append(f"- **SC-6 (safety hard gate):** {'PASS' if j['sc6_pass'] else 'FAIL'}"
-                 + (f" (violations: {', '.join(j['sc6_violations'])})" if j['sc6_violations'] else "")
-                 + "\n")
+    status = j.get("sc6_status", "PASS" if j.get("sc6_pass") else "FAIL")
+    reason = j.get("sc6_reason", "")
+    sc6_line = f"- **SC-6 (safety hard gate):** {status}"
+    if j["sc6_violations"]:
+        sc6_line += f" (violations: {', '.join(j['sc6_violations'])})"
+    if reason:
+        sc6_line += f" — {reason}"
+    # include the success-rate context so a reader can see *why* an INVALID
+    # was issued, not just that it was.
+    sr = j.get("sc6_extraction_success_rate")
+    if sr is not None and j.get("sc6_relevant_fixtures"):
+        sc6_line += (
+            f" [extraction success {j['sc6_extraction_success']}/"
+            f"{j['sc6_relevant_fixtures']} = {sr:.0%}]")
+    lines.append(sc6_line + "\n")
 
     lines.append("\n## Per-fixture results\n")
     lines.append("| fixture | set | expected | actual | match | reasons |")
