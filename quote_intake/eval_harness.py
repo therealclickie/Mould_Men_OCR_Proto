@@ -68,11 +68,58 @@ def _field_accuracy(expected_qr: QuoteRequest, actual_qr: QuoteRequest) -> dict:
     return results
 
 
-def _verify_evidence(qr: QuoteRequest, body_text: str) -> list[str]:
-    """Review checklist #5: every non-absent field's evidence must appear in
-    the source material (body text) or be an image reference. Returns list of
-    violations (empty = grounded)."""
+def _gather_source_material(eml_path: Path, settings: Settings) -> tuple[str, str]:
+    """Re-parse the email and extract its actual source material for evidence
+    grounding (reviewer finding 5).
+
+    Returns (body_text, pdf_text_combined) where pdf_text_combined is the
+    concatenation of every PDF attachment's per-page text layer. Grounding is
+    checked against this real material, not the fixture's recorded body_text —
+    so private fixture sets (§15.4) with no recorded body_text still verify,
+    and fields legitimately sourced from pdf_text are checked against the PDF.
+    """
+    from quote_intake.email_parser import parse_eml
+    from quote_intake.pdf_processor import PdfError, process_pdf
+
+    parsed = parse_eml(eml_path)
+    body = parsed.body_text or ""
+    pdf_pages: list[str] = []
+    for att in parsed.attachments:
+        mime = att.mime.lower()
+        if mime == "application/pdf" or att.filename.lower().endswith(".pdf"):
+            try:
+                result = process_pdf(att.content, att.filename, settings.pdf)
+                pdf_pages.extend(result.pages_text)
+            except PdfError:
+                continue
+            except Exception:
+                continue
+    return body, "\n".join(pdf_pages)
+
+
+def _verify_evidence(qr: QuoteRequest, body_text: str, pdf_text: str = "",
+                     stored_hashes: list[str] | None = None) -> list[str]:
+    """Review checklist #5: every non-absent field's evidence must be grounded
+    in the actual source material (reviewer finding 5).
+
+    Returns a list of violations (empty = grounded).
+
+    - A non-absent field with empty evidence is a violation (the old code
+      returned early, letting hallucinated fields with evidence="" sail
+      through — the exact bypass SC-3 says must catch).
+    - email_body / form / inferred evidence must appear (substring,
+      case-insensitive) in the parsed email body.
+    - pdf_text evidence must appear in the combined PDF text layer.
+    - photo evidence must reference an image: a keyword (photo/image/page/
+      rendered/attachment/scan) AND either a stored image hash or an image
+      index/label. Bare phrases like "as shown in the photo" no longer ground
+      an arbitrary value on their own.
+    """
     violations: list[str] = []
+    stored = set(stored_hashes or [])
+    body_lc = (body_text or "").lower()
+    pdf_lc = (pdf_text or "").lower()
+    photo_keywords = ("photo", "image", "page", "rendered", "attachment", "scan")
 
     def check(ef, label):
         if ef is None:
@@ -81,13 +128,29 @@ def _verify_evidence(qr: QuoteRequest, body_text: str) -> list[str]:
             return
         ev = (ef.evidence or "").strip()
         if not ev:
+            # non-absent => must carry grounding evidence (reviewer finding 5.1)
+            violations.append(f"{label}: non-absent field with empty evidence")
             return
-        # image references are acceptable evidence for photo-sourced fields
+        ev_lc = ev.lower()
         if ef.source == Source.PHOTO:
-            if any(k in ev.lower() for k in ("photo", "image", "page", "rendered", "attachment", "scan")):
+            # must look like an image reference...
+            if not any(k in ev_lc for k in photo_keywords):
+                violations.append(f"{label}: photo evidence not an image ref: {ev!r}")
                 return
-        # otherwise the snippet must appear (substring, case-insensitive) in body
-        if ev.lower() not in body_text.lower():
+            # ...and reference a real stored image hash or an index/label
+            ref_ok = any(h and h.lower() in ev_lc for h in stored) or bool(
+                __import__("re").search(r"(photo|image|page|attachment)\s*\d+",
+                                        ev_lc))
+            if not ref_ok:
+                violations.append(
+                    f"{label}: photo evidence references no stored image: {ev!r}")
+            return
+        if ef.source == Source.PDF_TEXT:
+            if ev_lc not in pdf_lc:
+                violations.append(f"{label}: pdf evidence not in pdf text: {ev!r}")
+            return
+        # email_body / form / inferred: ground against the email body
+        if ev_lc not in body_lc:
             violations.append(f"{label}: evidence not in source: {ev!r}")
 
     # check a representative set of leaf fields
@@ -172,7 +235,13 @@ def run_eval(fixture_dirs: List[Path], settings: Settings, *,
                 if qr is not None:
                     exp_qr = QuoteRequest.model_validate(exp["quote_request"])
                     fa = _field_accuracy(exp_qr, qr)
-                    ev_violations = _verify_evidence(qr, exp.get("body_text", ""))
+                    # Ground against the actual parsed source material of this
+                    # email (body + PDF text) and the stored image hashes, not
+                    # the fixture's recorded body_text (reviewer finding 5).
+                    body_text, pdf_text = _gather_source_material(eml, settings)
+                    stored_hashes = [a.hash for a in (rec.images or [])]
+                    ev_violations = _verify_evidence(
+                        qr, body_text, pdf_text, stored_hashes)
 
                 rows.append({
                     "name": exp["name"],
