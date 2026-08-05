@@ -1,7 +1,7 @@
 [project]
 name = "quote-intake"
 version = "0.1.0"
-description = "Add your description here"
+description = "Mouldmen quote intake prototype"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -19,3 +19,11 @@ dev = [
     "pytest>=9.1.1",
     "pytest-watch>=4.2.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[project.scripts]
+quote-intake = "quote_intake.cli:main"
