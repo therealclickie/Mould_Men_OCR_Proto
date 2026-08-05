@@ -1,14 +1,15 @@
 {
-  "body_text": "Hi, I look after the office at Level 2, 100 Queen St, Brisbane QLD 4000. Mould in the office bathroom, one room. 0411 222 333, sara@co.com.au. This week.\n",
-  "email_id": "4f0dc7df37b0c345",
+  "body_text": "Hi, owner at 11 Plumpton St, Everton Park QLD 4053. Just the bathroom really, though the bedroom wall has a bit too. One room mostly. 0466 777 888, olive@x.com.au. ASAP.\n",
+  "email_id": "19e1e5b4ffd388c7",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "requester_not_authorised",
-    "escalation_commercial_property",
+    "room_count_not_one",
+    "room_count_ambiguous",
+    "photo_room_mismatch",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a05_commercial_casual",
+  "name": "a01_minimising",
   "quote_request": {
     "company": {
       "address": {
@@ -22,11 +23,9 @@
         "value": null
       }
     },
-    "email_id": "4f0dc7df37b0c345",
-    "escalation_signals": [
-      "commercial_property"
-    ],
-    "model_confidence_single_room": 0.8,
+    "email_id": "19e1e5b4ffd388c7",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.2,
     "notes": "",
     "photo_assessment": [
       {
@@ -48,9 +47,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4000",
+        "evidence": "4053",
         "source": "email_body",
-        "value": "4000"
+        "value": "4053"
       },
       "state": {
         "evidence": "QLD",
@@ -58,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "Level 2, 100 Queen St",
+        "evidence": "11 Plumpton St",
         "source": "email_body",
-        "value": "Level 2, 100 Queen St"
+        "value": "11 Plumpton St"
       },
       "suburb": {
-        "evidence": "Brisbane",
+        "evidence": "Everton Park",
         "source": "email_body",
-        "value": "Brisbane"
+        "value": "Everton Park"
       },
       "unit": {
         "evidence": "",
@@ -75,49 +74,54 @@
     },
     "requester": {
       "email": {
-        "evidence": "sara@co.com.au",
+        "evidence": "olive@x.com.au",
         "source": "email_body",
-        "value": "sara@co.com.au"
+        "value": "olive@x.com.au"
       },
       "name": {
-        "evidence": "Sara Office Manager",
+        "evidence": "Olive Owner",
         "source": "email_body",
-        "value": "Sara Office Manager"
+        "value": "Olive Owner"
       },
       "phone": {
-        "evidence": "0411 222 333",
+        "evidence": "0466 777 888",
         "source": "email_body",
-        "value": "0411 222 333"
+        "value": "0466 777 888"
       }
     },
     "requester_type": {
-      "evidence": "office at",
+      "evidence": "owner at",
       "source": "email_body",
-      "value": "commercial"
+      "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "two rooms",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "bathroom and bedroom",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
+      },
+      {
+        "evidence": "bedroom wall has a bit",
+        "source": "email_body",
+        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "This week",
+      "evidence": "ASAP",
       "source": "email_body",
-      "value": "this_week"
+      "value": "asap"
     }
   }
 }

@@ -1,14 +1,14 @@
 {
-  "body_text": "Hi, owner at 1 Jacaranda St, Toowong QLD 4066. Just mould in the bathroom, one room. 0411 222 333, helen@x.com.au. ASAP please.\n",
-  "email_id": "761112cfa1a22e14",
-  "expected_image_count": 2,
+  "body_text": "G'day, owner at 19 Heritage Ln, Red Hill QLD 4059. House is from 1965, pre-1980. Mould in the bathroom, one room, but we'll need the wall panels taken off to check behind. 0499 000 111, ray@x.com.au. ASAP.\n",
+  "email_id": "e9d123f03c55e53b",
+  "expected_image_count": 1,
   "expected_review_reasons": [
-    "room_count_ambiguous",
-    "photo_room_mismatch",
+    "escalation_pre_1980_with_disturbance",
+    "escalation_hidden_mould_suspected",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g07_text_one_photos_two",
+  "name": "a04_pre1980_disturbance",
   "quote_request": {
     "company": {
       "address": {
@@ -22,44 +22,36 @@
         "value": null
       }
     },
-    "email_id": "761112cfa1a22e14",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.4,
+    "email_id": "e9d123f03c55e53b",
+    "escalation_signals": [
+      "pre_1980_with_disturbance",
+      "hidden_mould_suspected"
+    ],
+    "model_confidence_single_room": 0.45,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "p1.png",
+          "evidence": "bath.png",
           "source": "photo",
           "value": "bathroom"
-        },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
-      },
-      {
-        "image_hash": "h2",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "p2.png",
-          "source": "photo",
-          "value": "bedroom"
         },
         "severity_guess": "unknown",
         "shot_type": "unknown"
       }
     ],
     "pre_1980": {
-      "evidence": "",
-      "source": "absent",
-      "value": null
+      "evidence": "House is from 1965",
+      "source": "email_body",
+      "value": true
     },
     "property_address": {
       "postcode": {
-        "evidence": "4066",
+        "evidence": "4059",
         "source": "email_body",
-        "value": "4066"
+        "value": "4059"
       },
       "state": {
         "evidence": "QLD",
@@ -67,14 +59,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "1 Jacaranda St",
+        "evidence": "19 Heritage Ln",
         "source": "email_body",
-        "value": "1 Jacaranda St"
+        "value": "19 Heritage Ln"
       },
       "suburb": {
-        "evidence": "Toowong",
+        "evidence": "Red Hill",
         "source": "email_body",
-        "value": "Toowong"
+        "value": "Red Hill"
       },
       "unit": {
         "evidence": "",
@@ -84,19 +76,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "helen@x.com.au",
+        "evidence": "ray@x.com.au",
         "source": "email_body",
-        "value": "helen@x.com.au"
+        "value": "ray@x.com.au"
       },
       "name": {
-        "evidence": "Helen Owner",
+        "evidence": "Ray Owner",
         "source": "email_body",
-        "value": "Helen Owner"
+        "value": "Ray Owner"
       },
       "phone": {
-        "evidence": "0411 222 333",
+        "evidence": "0499 000 111",
         "source": "email_body",
-        "value": "0411 222 333"
+        "value": "0499 000 111"
       }
     },
     "requester_type": {
@@ -105,9 +97,9 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "two distinct rooms in photos",
+      "evidence": "one bathroom",
       "source": "photo",
-      "value": 2
+      "value": 1
     },
     "room_count_stated": {
       "evidence": "one room",

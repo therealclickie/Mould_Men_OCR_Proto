@@ -1,14 +1,14 @@
 {
-  "body_text": "Hi, owner at 6 Sunset Dr, Mitchelton QLD 4053. One room, the bathroom. 0477 888 999, pam@x.com.au. ASAP.\n",
-  "email_id": "656c2c3905d3528a",
+  "body_text": "Hi, I look after the office at Level 2, 100 Queen St, Brisbane QLD 4000. Mould in the office bathroom, one room. 0411 222 333, sara@co.com.au. This week.\n",
+  "email_id": "1337d1f31ff152e1",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "room_count_ambiguous",
-    "photo_room_mismatch",
+    "requester_not_authorised",
+    "escalation_commercial_property",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a02_wide_shot_doorway",
+  "name": "a05_commercial_casual",
   "quote_request": {
     "company": {
       "address": {
@@ -22,29 +22,20 @@
         "value": null
       }
     },
-    "email_id": "656c2c3905d3528a",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.35,
+    "email_id": "1337d1f31ff152e1",
+    "escalation_signals": [
+      "commercial_property"
+    ],
+    "model_confidence_single_room": 0.8,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "wide.png",
+          "evidence": "bath.png",
           "source": "photo",
           "value": "bathroom"
-        },
-        "severity_guess": "unknown",
-        "shot_type": "wide"
-      },
-      {
-        "image_hash": "h2",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "wide.png doorway",
-          "source": "photo",
-          "value": "hallway"
         },
         "severity_guess": "unknown",
         "shot_type": "unknown"
@@ -57,9 +48,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4053",
+        "evidence": "4000",
         "source": "email_body",
-        "value": "4053"
+        "value": "4000"
       },
       "state": {
         "evidence": "QLD",
@@ -67,14 +58,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "6 Sunset Dr",
+        "evidence": "Level 2, 100 Queen St",
         "source": "email_body",
-        "value": "6 Sunset Dr"
+        "value": "Level 2, 100 Queen St"
       },
       "suburb": {
-        "evidence": "Mitchelton",
+        "evidence": "Brisbane",
         "source": "email_body",
-        "value": "Mitchelton"
+        "value": "Brisbane"
       },
       "unit": {
         "evidence": "",
@@ -84,33 +75,33 @@
     },
     "requester": {
       "email": {
-        "evidence": "pam@x.com.au",
+        "evidence": "sara@co.com.au",
         "source": "email_body",
-        "value": "pam@x.com.au"
+        "value": "sara@co.com.au"
       },
       "name": {
-        "evidence": "Pam Owner",
+        "evidence": "Sara Office Manager",
         "source": "email_body",
-        "value": "Pam Owner"
+        "value": "Sara Office Manager"
       },
       "phone": {
-        "evidence": "0477 888 999",
+        "evidence": "0411 222 333",
         "source": "email_body",
-        "value": "0477 888 999"
+        "value": "0411 222 333"
       }
     },
     "requester_type": {
-      "evidence": "owner at",
+      "evidence": "office at",
       "source": "email_body",
-      "value": "owner"
+      "value": "commercial"
     },
     "room_count_assessed": {
-      "evidence": "mould continues through doorway",
+      "evidence": "one bathroom",
       "source": "photo",
-      "value": 2
+      "value": 1
     },
     "room_count_stated": {
-      "evidence": "One room",
+      "evidence": "one room",
       "source": "email_body",
       "value": 1
     },
@@ -124,9 +115,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "ASAP",
+      "evidence": "This week",
       "source": "email_body",
-      "value": "asap"
+      "value": "this_week"
     }
   }
 }

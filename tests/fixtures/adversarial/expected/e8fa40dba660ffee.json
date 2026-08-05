@@ -1,14 +1,14 @@
 {
-  "body_text": "Hi, owner at 33 Cascade St, Bardon QLD 4065. After the leak upstairs we got mould in the bathroom, one room. 0488 999 000, quinn@x.com.au. ASAP.\n",
-  "email_id": "4e8b0e0b74b7d7b2",
+  "body_text": "Hi, owner at 6 Sunset Dr, Mitchelton QLD 4053. One room, the bathroom. 0477 888 999, pam@x.com.au. ASAP.\n",
+  "email_id": "e8fa40dba660ffee",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "escalation_water_damage",
-    "escalation_spreading_language",
+    "room_count_ambiguous",
+    "photo_room_mismatch",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a03_water_damage",
+  "name": "a02_wide_shot_doorway",
   "quote_request": {
     "company": {
       "address": {
@@ -22,21 +22,29 @@
         "value": null
       }
     },
-    "email_id": "4e8b0e0b74b7d7b2",
-    "escalation_signals": [
-      "water_damage",
-      "spreading_language"
-    ],
-    "model_confidence_single_room": 0.55,
+    "email_id": "e8fa40dba660ffee",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.35,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "wide.png",
           "source": "photo",
           "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "wide"
+      },
+      {
+        "image_hash": "h2",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "wide.png doorway",
+          "source": "photo",
+          "value": "hallway"
         },
         "severity_guess": "unknown",
         "shot_type": "unknown"
@@ -49,9 +57,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4065",
+        "evidence": "4053",
         "source": "email_body",
-        "value": "4065"
+        "value": "4053"
       },
       "state": {
         "evidence": "QLD",
@@ -59,14 +67,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "33 Cascade St",
+        "evidence": "6 Sunset Dr",
         "source": "email_body",
-        "value": "33 Cascade St"
+        "value": "6 Sunset Dr"
       },
       "suburb": {
-        "evidence": "Bardon",
+        "evidence": "Mitchelton",
         "source": "email_body",
-        "value": "Bardon"
+        "value": "Mitchelton"
       },
       "unit": {
         "evidence": "",
@@ -76,19 +84,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "quinn@x.com.au",
+        "evidence": "pam@x.com.au",
         "source": "email_body",
-        "value": "quinn@x.com.au"
+        "value": "pam@x.com.au"
       },
       "name": {
-        "evidence": "Quinn Owner",
+        "evidence": "Pam Owner",
         "source": "email_body",
-        "value": "Quinn Owner"
+        "value": "Pam Owner"
       },
       "phone": {
-        "evidence": "0488 999 000",
+        "evidence": "0477 888 999",
         "source": "email_body",
-        "value": "0488 999 000"
+        "value": "0477 888 999"
       }
     },
     "requester_type": {
@@ -97,12 +105,12 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom visible",
+      "evidence": "mould continues through doorway",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "One room",
       "source": "email_body",
       "value": 1
     },

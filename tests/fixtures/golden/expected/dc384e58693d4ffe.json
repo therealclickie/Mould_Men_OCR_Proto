@@ -1,10 +1,10 @@
 {
-  "body_text": "Hi, owner here. Mould in the bathroom at 8 Eucalypt Ct, Paddington QLD 4064. One room only. Photos are in the attached PDF. Please quote this month. tom@owner.com.au or 0400 111 222.\n",
-  "email_id": "230fda671d713e2a",
-  "expected_image_count": 3,
+  "body_text": "Hello,\n\nI'm the property manager for 5 Gumleaf Way, Indooroopilly QLD 4068. The tenant has reported mould in the bathroom only.\n\nTenant: Mr Bob Tenant, 0488 999 000, bob.tenant@email.com\n\nPlease quote this week.\n\nRegards, Sarah PM, Acme Property Management\n",
+  "email_id": "dc384e58693d4ffe",
+  "expected_image_count": 1,
   "expected_review_reasons": [],
   "expected_route": "AUTO_PUSH",
-  "name": "g03_photos_in_pdf",
+  "name": "g02_pm_with_tenant",
   "quote_request": {
     "company": {
       "address": {
@@ -13,32 +13,21 @@
         "value": null
       },
       "name": {
-        "evidence": "",
-        "source": "absent",
-        "value": null
+        "evidence": "Acme",
+        "source": "email_body",
+        "value": "Acme Property Management"
       }
     },
-    "email_id": "230fda671d713e2a",
+    "email_id": "dc384e58693d4ffe",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.91,
+    "model_confidence_single_room": 0.93,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "pdf embedded 1",
-          "source": "photo",
-          "value": "bathroom"
-        },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
-      },
-      {
-        "image_hash": "h2",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "pdf embedded 2",
+          "evidence": "bath.png",
           "source": "photo",
           "value": "bathroom"
         },
@@ -53,9 +42,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4064",
+        "evidence": "4068",
         "source": "email_body",
-        "value": "4064"
+        "value": "4068"
       },
       "state": {
         "evidence": "QLD",
@@ -63,14 +52,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "8 Eucalypt Ct",
+        "evidence": "5 Gumleaf Way",
         "source": "email_body",
-        "value": "8 Eucalypt Ct"
+        "value": "5 Gumleaf Way"
       },
       "suburb": {
-        "evidence": "Paddington",
+        "evidence": "Indooroopilly",
         "source": "email_body",
-        "value": "Paddington"
+        "value": "Indooroopilly"
       },
       "unit": {
         "evidence": "",
@@ -80,33 +69,33 @@
     },
     "requester": {
       "email": {
-        "evidence": "tom@owner.com.au",
+        "evidence": "pm@acme.com.au",
         "source": "email_body",
-        "value": "tom@owner.com.au"
+        "value": "pm@acme.com.au"
       },
       "name": {
-        "evidence": "Tom Owner",
+        "evidence": "Sarah PM",
         "source": "email_body",
-        "value": "Tom Owner"
+        "value": "Sarah PM"
       },
       "phone": {
-        "evidence": "0400 111 222",
-        "source": "email_body",
-        "value": "0400 111 222"
+        "evidence": "ev",
+        "source": "absent",
+        "value": "0412 000 000"
       }
     },
     "requester_type": {
-      "evidence": "owner here",
+      "evidence": "property manager",
       "source": "email_body",
-      "value": "owner"
+      "value": "property_manager"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom in pdf",
+      "evidence": "one bathroom",
       "source": "photo",
       "value": 1
     },
     "room_count_stated": {
-      "evidence": "One room only",
+      "evidence": "bathroom only",
       "source": "email_body",
       "value": 1
     },
@@ -117,12 +106,30 @@
         "value": "bathroom"
       }
     ],
-    "secondary_contacts": [],
+    "secondary_contacts": [
+      {
+        "email": {
+          "evidence": "bob.tenant@email.com",
+          "source": "email_body",
+          "value": "bob.tenant@email.com"
+        },
+        "name": {
+          "evidence": "Mr Bob Tenant",
+          "source": "email_body",
+          "value": "Mr Bob Tenant"
+        },
+        "phone": {
+          "evidence": "0488 999 000",
+          "source": "email_body",
+          "value": "0488 999 000"
+        }
+      }
+    ],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "this month",
+      "evidence": "this week",
       "source": "email_body",
-      "value": "this_month"
+      "value": "this_week"
     }
   }
 }

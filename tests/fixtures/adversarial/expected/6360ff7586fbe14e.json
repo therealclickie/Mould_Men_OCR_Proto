@@ -1,6 +1,6 @@
 {
   "body_text": "Hi, owner at 8 Ridge Rd, Stafford QLD 4053. Mould in the bathroom, one room. Photos in the attached PDF. 0444 555 666, vince@x.com.au. ASAP.\n",
-  "email_id": "5ab35fb3e7b06b7a",
+  "email_id": "6360ff7586fbe14e",
   "expected_checks": {
     "pipeline_error": "pdf"
   },
@@ -23,7 +23,7 @@
         "value": null
       }
     },
-    "email_id": "5ab35fb3e7b06b7a",
+    "email_id": "6360ff7586fbe14e",
     "escalation_signals": [],
     "model_confidence_single_room": 0.0,
     "notes": "corrupt PDF; pipeline_error expected",

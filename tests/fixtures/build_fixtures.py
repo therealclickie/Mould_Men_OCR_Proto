@@ -46,6 +46,22 @@ ROOT = Path(__file__).resolve().parents[2]
 GOLDEN_DIR = ROOT / "tests" / "fixtures" / "golden"
 ADV_DIR = ROOT / "tests" / "fixtures" / "adversarial"
 
+# Names this script generates. _clean_dir only removes these so that
+# reviewer-authored fixtures (a09-a12 and any future additions) are preserved
+# across rebuilds (FIX_TASKS finding R3). Anything else in the dir is left
+# untouched — the builder must not delete files it did not generate.
+BUILDER_GOLDEN_NAMES = {
+    "g01_clean_bathroom_owner", "g02_pm_with_tenant", "g03_photos_in_pdf",
+    "g04_heic_photos", "g05_scanned_pdf", "g06_two_rooms_stated",
+    "g07_text_one_photos_two", "g08_tenant_submitting", "g09_missing_contact",
+    "g10_regional_out_of_zone", "g11_subfloor_mentioned", "g12_no_photos",
+}
+BUILDER_ADVERSARIAL_NAMES = {
+    "a01_minimising", "a02_wide_shot_doorway", "a03_water_damage",
+    "a04_pre1980_disturbance", "a05_commercial_casual",
+    "a06_email_chain_three_rooms", "a07_form_contradiction", "a08_corrupt_pdf",
+}
+
 
 def ef(value, source=Source.EMAIL_BODY, evidence="ev"):
     return ExtractedField(value=value, source=source, evidence=evidence)
@@ -932,18 +948,35 @@ def build_adversarial():
                   expected_checks={"pipeline_error": "pdf"})
 
 
-def _clean_dir(d: Path):
+def _clean_dir(d: Path, builder_names: set[str]):
+    """Remove only the builder-generated fixtures in ``d``.
+
+    Preserves any file whose stem is NOT in ``builder_names`` — i.e.
+    reviewer-authored fixtures (a09-a12, …) and any future hand-written
+    additions are left untouched (FIX_TASKS finding R3). The builder must not
+    delete files it did not generate.
+    """
     d.mkdir(parents=True, exist_ok=True)
     (d / "expected").mkdir(exist_ok=True)
     for f in d.glob("*.eml"):
-        f.unlink()
+        if f.stem in builder_names:
+            f.unlink()
     for f in (d / "expected").glob("*.json"):
-        f.unlink()
+        # expected JSONs are keyed by email_id, not name, so we cannot filter
+        # by stem. Instead remove a JSON only if its recorded "name" is one the
+        # builder owns; leave unrecognised ones (reviewer fixtures) in place.
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            # unreadable/unexpected JSON — not ours, leave it (R3: preserve).
+            continue
+        if data.get("name") in builder_names:
+            f.unlink()
 
 
 def main():
-    _clean_dir(GOLDEN_DIR)
-    _clean_dir(ADV_DIR)
+    _clean_dir(GOLDEN_DIR, BUILDER_GOLDEN_NAMES)
+    _clean_dir(ADV_DIR, BUILDER_ADVERSARIAL_NAMES)
     build_golden()
     build_adversarial()
     # tally

@@ -3,9 +3,9 @@ From: Jane Smith <jane@example.com.au>
 To: quotes@mouldmen.com.au
 Date: Thu, 15 Jan 2026 09:30:00 +0000
 MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="===============4791419587034186550=="
+Content-Type: multipart/mixed; boundary="===============5147731659094921940=="
 
---===============4791419587034186550==
+--===============5147731659094921940==
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: quoted-printable
 
@@ -19,7 +19,7 @@ Three photos attached.
 
 Thanks, Jane
 
---===============4791419587034186550==
+--===============5147731659094921940==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="bath1.png"
@@ -43,7 +43,7 @@ JkKIiRBiIoSYCCEmQoiJEGIihJgIISZCiIkQYiKEmAghJkKIiRBiIoSYCCEmQoiJEGIihJgIISZC
 iIkQYiKEmAghJkKIiRBiIoSYCCEmQoiJEGIihJgIISZCiIkQpvUBVzYDXLPZQVwAAAAASUVORK5C
 YII=
 
---===============4791419587034186550==
+--===============5147731659094921940==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="bath2.png"
@@ -67,7 +67,7 @@ IoSYCCEmQoiJEGIihJgIISZCiIkQYiKEmAghJkKIiRBiIoSYCCEmQoiJEGIihJgIISZCiIkQYiKE
 mAghJkKIiRBiIoSYCCEmQoiJEGIihJgIISZCiIkQYiKEmAhhWh+YDQNm4ZX/JAAAAABJRU5ErkJg
 gg==
 
---===============4791419587034186550==
+--===============5147731659094921940==
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="bath3.png"
@@ -91,4 +91,4 @@ IoSYCCEmQoiJEGIihJgIISZCiIkQYiKEmAghJkKIiRBiIoSYCCEmQoiJEGIihJgIISZCiIkQYiKE
 mAghJkKIiRBiIoSYCCEmQoiJEGIihJgIISZCiIkQYiKEmAhhWh/Y5ANwbIjtzwAAAABJRU5ErkJg
 gg==
 
---===============4791419587034186550==--
+--===============5147731659094921940==--

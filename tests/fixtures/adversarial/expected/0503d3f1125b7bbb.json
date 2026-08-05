@@ -1,10 +1,14 @@
 {
-  "body_text": "G'day, owner of 3 Wattle St, Red Hill QLD 4059. One bathroom with mould. Scanned the room report (PDF, no text just images). Please quote ASAP. Frank, 0455 666 777, frank@bigpond.com.au\n",
-  "email_id": "226ed82ca6bbfa50",
-  "expected_image_count": 2,
-  "expected_review_reasons": [],
-  "expected_route": "AUTO_PUSH",
-  "name": "g05_scanned_pdf",
+  "body_text": "Hi, owner at 33 Cascade St, Bardon QLD 4065. After the leak upstairs we got mould in the bathroom, one room. 0488 999 000, quinn@x.com.au. ASAP.\n",
+  "email_id": "0503d3f1125b7bbb",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "escalation_water_damage",
+    "escalation_spreading_language",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a03_water_damage",
   "quote_request": {
     "company": {
       "address": {
@@ -18,16 +22,19 @@
         "value": null
       }
     },
-    "email_id": "226ed82ca6bbfa50",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.9,
+    "email_id": "0503d3f1125b7bbb",
+    "escalation_signals": [
+      "water_damage",
+      "spreading_language"
+    ],
+    "model_confidence_single_room": 0.55,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "scan page 1",
+          "evidence": "bath.png",
           "source": "photo",
           "value": "bathroom"
         },
@@ -42,9 +49,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4059",
+        "evidence": "4065",
         "source": "email_body",
-        "value": "4059"
+        "value": "4065"
       },
       "state": {
         "evidence": "QLD",
@@ -52,14 +59,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "3 Wattle St",
+        "evidence": "33 Cascade St",
         "source": "email_body",
-        "value": "3 Wattle St"
+        "value": "33 Cascade St"
       },
       "suburb": {
-        "evidence": "Red Hill",
+        "evidence": "Bardon",
         "source": "email_body",
-        "value": "Red Hill"
+        "value": "Bardon"
       },
       "unit": {
         "evidence": "",
@@ -69,33 +76,33 @@
     },
     "requester": {
       "email": {
-        "evidence": "frank@bigpond.com.au",
+        "evidence": "quinn@x.com.au",
         "source": "email_body",
-        "value": "frank@bigpond.com.au"
+        "value": "quinn@x.com.au"
       },
       "name": {
-        "evidence": "Frank Owner",
+        "evidence": "Quinn Owner",
         "source": "email_body",
-        "value": "Frank Owner"
+        "value": "Quinn Owner"
       },
       "phone": {
-        "evidence": "0455 666 777",
+        "evidence": "0488 999 000",
         "source": "email_body",
-        "value": "0455 666 777"
+        "value": "0488 999 000"
       }
     },
     "requester_type": {
-      "evidence": "owner of",
+      "evidence": "owner at",
       "source": "email_body",
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom in scan",
+      "evidence": "one bathroom visible",
       "source": "photo",
       "value": 1
     },
     "room_count_stated": {
-      "evidence": "One bathroom",
+      "evidence": "one room",
       "source": "email_body",
       "value": 1
     },

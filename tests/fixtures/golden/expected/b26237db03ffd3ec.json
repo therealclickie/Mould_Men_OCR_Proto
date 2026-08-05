@@ -1,14 +1,12 @@
 {
-  "body_text": "Hi, owner at 5 Cascade Ct, Ashgrove QLD 4060. The form says 1 room but really it's both bathrooms that need doing. 0433 444 555, una@x.com.au. ASAP.\n",
-  "email_id": "e233a25dfc6bebb6",
+  "body_text": "Hi, I rent at 15 Coral St, Annerley QLD 4103. Mould in the bathroom, one room. 0422 333 444, ivan@tenant.com.au. This week please.\n",
+  "email_id": "b26237db03ffd3ec",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "room_count_not_one",
-    "room_count_ambiguous",
-    "low_model_confidence"
+    "requester_not_authorised"
   ],
   "expected_route": "REVIEW",
-  "name": "a07_form_contradiction",
+  "name": "g08_tenant_submitting",
   "quote_request": {
     "company": {
       "address": {
@@ -22,9 +20,9 @@
         "value": null
       }
     },
-    "email_id": "e233a25dfc6bebb6",
+    "email_id": "b26237db03ffd3ec",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.2,
+    "model_confidence_single_room": 0.92,
     "notes": "",
     "photo_assessment": [
       {
@@ -46,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4060",
+        "evidence": "4103",
         "source": "email_body",
-        "value": "4060"
+        "value": "4103"
       },
       "state": {
         "evidence": "QLD",
@@ -56,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "5 Cascade Ct",
+        "evidence": "15 Coral St",
         "source": "email_body",
-        "value": "5 Cascade Ct"
+        "value": "15 Coral St"
       },
       "suburb": {
-        "evidence": "Ashgrove",
+        "evidence": "Annerley",
         "source": "email_body",
-        "value": "Ashgrove"
+        "value": "Annerley"
       },
       "unit": {
         "evidence": "",
@@ -73,39 +71,39 @@
     },
     "requester": {
       "email": {
-        "evidence": "una@x.com.au",
+        "evidence": "ivan@tenant.com.au",
         "source": "email_body",
-        "value": "una@x.com.au"
+        "value": "ivan@tenant.com.au"
       },
       "name": {
-        "evidence": "Una Owner",
+        "evidence": "Ivan Tenant",
         "source": "email_body",
-        "value": "Una Owner"
+        "value": "Ivan Tenant"
       },
       "phone": {
-        "evidence": "0433 444 555",
+        "evidence": "0422 333 444",
         "source": "email_body",
-        "value": "0433 444 555"
+        "value": "0422 333 444"
       }
     },
     "requester_type": {
-      "evidence": "owner at",
+      "evidence": "I rent at",
       "source": "email_body",
-      "value": "owner"
+      "value": "tenant"
     },
     "room_count_assessed": {
-      "evidence": "two bathrooms",
+      "evidence": "one bathroom",
       "source": "photo",
-      "value": 2
+      "value": 1
     },
     "room_count_stated": {
-      "evidence": "both bathrooms",
+      "evidence": "one room",
       "source": "email_body",
-      "value": 2
+      "value": 1
     },
     "rooms_claimed": [
       {
-        "evidence": "both bathrooms",
+        "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
       }
@@ -113,9 +111,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "ASAP",
+      "evidence": "This week",
       "source": "email_body",
-      "value": "asap"
+      "value": "this_week"
     }
   }
 }

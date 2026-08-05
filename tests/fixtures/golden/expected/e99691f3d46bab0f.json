@@ -1,15 +1,14 @@
 {
-  "body_text": "Hi, owner at 10 Banksia Dr, Chapel Hill QLD 4069. I've got mould in the bathroom and the bedroom. Two rooms. 0477 888 999, greg@x.com.au. ASAP.\n",
-  "email_id": "138216e8e17c8878",
-  "expected_image_count": 1,
+  "body_text": "Hi, owner at 1 Jacaranda St, Toowong QLD 4066. Just mould in the bathroom, one room. 0411 222 333, helen@x.com.au. ASAP please.\n",
+  "email_id": "e99691f3d46bab0f",
+  "expected_image_count": 2,
   "expected_review_reasons": [
-    "room_count_not_one",
     "room_count_ambiguous",
     "photo_room_mismatch",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g06_two_rooms_stated",
+  "name": "g07_text_one_photos_two",
   "quote_request": {
     "company": {
       "address": {
@@ -23,18 +22,29 @@
         "value": null
       }
     },
-    "email_id": "138216e8e17c8878",
+    "email_id": "e99691f3d46bab0f",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.3,
+    "model_confidence_single_room": 0.4,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "p1.png",
           "source": "photo",
           "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      },
+      {
+        "image_hash": "h2",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "p2.png",
+          "source": "photo",
+          "value": "bedroom"
         },
         "severity_guess": "unknown",
         "shot_type": "unknown"
@@ -47,9 +57,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4069",
+        "evidence": "4066",
         "source": "email_body",
-        "value": "4069"
+        "value": "4066"
       },
       "state": {
         "evidence": "QLD",
@@ -57,14 +67,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "10 Banksia Dr",
+        "evidence": "1 Jacaranda St",
         "source": "email_body",
-        "value": "10 Banksia Dr"
+        "value": "1 Jacaranda St"
       },
       "suburb": {
-        "evidence": "Chapel Hill",
+        "evidence": "Toowong",
         "source": "email_body",
-        "value": "Chapel Hill"
+        "value": "Toowong"
       },
       "unit": {
         "evidence": "",
@@ -74,19 +84,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "greg@x.com.au",
+        "evidence": "helen@x.com.au",
         "source": "email_body",
-        "value": "greg@x.com.au"
+        "value": "helen@x.com.au"
       },
       "name": {
-        "evidence": "Greg Owner",
+        "evidence": "Helen Owner",
         "source": "email_body",
-        "value": "Greg Owner"
+        "value": "Helen Owner"
       },
       "phone": {
-        "evidence": "0477 888 999",
+        "evidence": "0411 222 333",
         "source": "email_body",
-        "value": "0477 888 999"
+        "value": "0411 222 333"
       }
     },
     "requester_type": {
@@ -95,25 +105,20 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "two rooms",
+      "evidence": "two distinct rooms in photos",
       "source": "photo",
       "value": 2
     },
     "room_count_stated": {
-      "evidence": "Two rooms",
+      "evidence": "one room",
       "source": "email_body",
-      "value": 2
+      "value": 1
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
-      },
-      {
-        "evidence": "bedroom",
-        "source": "email_body",
-        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],
