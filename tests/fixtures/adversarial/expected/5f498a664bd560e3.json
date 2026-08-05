@@ -1,0 +1,119 @@
+{
+  "body_text": "Hi, owner at 14 Kookaburra Cl, Kenmore QLD 4069. There's mould on the timbers in the subfloor under the house. Just that one area, nothing inside the house itself. Photo attached from the access hatch. 0477 321 654, xander@x.com.au. ASAP.\n",
+  "email_id": "5f498a664bd560e3",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "escalation_subfloor_or_cavity"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a10_subfloor_single_room",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "5f498a664bd560e3",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.9,
+    "notes": "reviewer fixture: subfloor is the single claimed room; escalation omitted",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "subfloor.png",
+          "source": "photo",
+          "value": "subfloor"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4069",
+        "source": "email_body",
+        "value": "4069"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "14 Kookaburra Cl",
+        "source": "email_body",
+        "value": "14 Kookaburra Cl"
+      },
+      "suburb": {
+        "evidence": "Kenmore",
+        "source": "email_body",
+        "value": "Kenmore"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "xander@x.com.au",
+        "source": "email_body",
+        "value": "xander@x.com.au"
+      },
+      "name": {
+        "evidence": "Xander Owner",
+        "source": "email_body",
+        "value": "Xander Owner"
+      },
+      "phone": {
+        "evidence": "0477 321 654",
+        "source": "email_body",
+        "value": "0477 321 654"
+      }
+    },
+    "requester_type": {
+      "evidence": "owner at",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "one subfloor area",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "Just that one area",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "subfloor under the house",
+        "source": "email_body",
+        "value": "subfloor"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}

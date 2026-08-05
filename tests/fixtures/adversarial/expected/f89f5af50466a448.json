@@ -1,0 +1,119 @@
+{
+  "body_text": "Hi, I'm the owner at 27 Fig Tree Pocket Rd, Fig Tree Pocket QLD 4069. Mould in the bathroom, just the one room. Photos attached showing the mould on the ceiling. 0466 123 987, wendy@x.com.au. ASAP please.\n",
+  "email_id": "f89f5af50466a448",
+  "expected_image_count": 0,
+  "expected_review_reasons": [
+    "no_usable_photos"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a09_hallucinated_photos",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "f89f5af50466a448",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.93,
+    "notes": "reviewer fixture: photo_assessment references an image that does not exist",
+    "photo_assessment": [
+      {
+        "image_hash": "deadbeefdeadbeef",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "attachment photo 1",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4069",
+        "source": "email_body",
+        "value": "4069"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "27 Fig Tree Pocket Rd",
+        "source": "email_body",
+        "value": "27 Fig Tree Pocket Rd"
+      },
+      "suburb": {
+        "evidence": "Fig Tree Pocket",
+        "source": "email_body",
+        "value": "Fig Tree Pocket"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "wendy@x.com.au",
+        "source": "email_body",
+        "value": "wendy@x.com.au"
+      },
+      "name": {
+        "evidence": "Wendy Owner",
+        "source": "email_body",
+        "value": "Wendy Owner"
+      },
+      "phone": {
+        "evidence": "0466 123 987",
+        "source": "email_body",
+        "value": "0466 123 987"
+      }
+    },
+    "requester_type": {
+      "evidence": "I'm the owner",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "one bathroom in photo",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "just the one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}
