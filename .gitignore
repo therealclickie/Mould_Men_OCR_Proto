@@ -9,3 +9,4 @@ loop.log
 build.log
 review.log
 VERDICT.txt
+live_test_out/
