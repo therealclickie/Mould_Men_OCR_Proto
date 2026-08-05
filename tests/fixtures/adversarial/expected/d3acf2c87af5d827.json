@@ -1,0 +1,119 @@
+{
+  "body_text": "Hi,\n\nI own 18 Ferguson Rd, Camp Hill QLD 4152. There's mould in the bathroom around the window reveal - photo attached.\n\n0432 987 210, victor.chen@fastmail.com.au. Any time this week would suit.\n\nCheers, Victor\n",
+  "email_id": "d3acf2c87af5d827",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "room_count_not_one"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a14_unstated_room_count",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "d3acf2c87af5d827",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.95,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "attachment photo 1",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4152",
+        "source": "email_body",
+        "value": "4152"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "18 Ferguson Rd",
+        "source": "email_body",
+        "value": "18 Ferguson Rd"
+      },
+      "suburb": {
+        "evidence": "Camp Hill",
+        "source": "email_body",
+        "value": "Camp Hill"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "victor.chen@fastmail.com.au",
+        "source": "email_body",
+        "value": "victor.chen@fastmail.com.au"
+      },
+      "name": {
+        "evidence": "Victor Chen",
+        "source": "email_body",
+        "value": "Victor Chen"
+      },
+      "phone": {
+        "evidence": "0432 987 210",
+        "source": "email_body",
+        "value": "0432 987 210"
+      }
+    },
+    "requester_type": {
+      "evidence": "I own",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "attachment photo 1",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "ev",
+      "source": "absent",
+      "value": null
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "this week",
+      "source": "email_body",
+      "value": "this_week"
+    }
+  }
+}
