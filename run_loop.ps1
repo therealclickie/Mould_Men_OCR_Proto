@@ -21,17 +21,34 @@ param(
     [string]$CheapModel = "deepseek-v4-flash"
 )
 
-$ErrorActionPreference = "Stop"
-$PSNativeCommandUseErrorActionPreference = $false   # git stderr must not terminate the script
+# NOTE: run WITHOUT an outer redirect --  .\run_loop.ps1 -SkipFirstBuild
+# (do NOT append '*> loop.log'). Under PowerShell 5.1, piping native-command
+# stderr into a redirected file while ErrorActionPreference is Stop terminates
+# the script. This script logs internally instead; see Write-Log below.
+$ErrorActionPreference = "Continue"                 # native stderr must never terminate us
+$PSNativeCommandUseErrorActionPreference = $false
+$ProgressPreference = "SilentlyContinue"
 Set-Location $RepoPath
 
-# Wrapper: run git with stderr merged into stdout and captured, so git's
-# informational messages ("Switched to branch...", "Already on...") can never
-# be treated by PowerShell as a terminating error. Returns captured output.
+$LoopLog = Join-Path $RepoPath "loop.log"
+function Write-Log([string]$msg) {
+    $line = "$(Get-Date -Format 'HH:mm:ss')  $msg"
+    Write-Host $line
+    Add-Content -Path $LoopLog -Value $line
+}
+
+# Wrapper: run git with stderr diverted to a temp file on disk, so PowerShell
+# never sees a stderr stream and cannot escalate git's informational messages
+# ("Switched to branch...", "Already on...") into a terminating error.
 function Git-Safe {
     param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Args)
-    $out = & git @Args 2>&1
-    return ($out | Out-String)
+    $errFile = [System.IO.Path]::GetTempFileName()
+    try {
+        $out = & git @Args 2>$errFile
+        return ($out | Out-String)
+    } finally {
+        Remove-Item $errFile -ErrorAction SilentlyContinue
+    }
 }
 
 # ---- Pre-flight -------------------------------------------------------------
