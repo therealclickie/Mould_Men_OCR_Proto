@@ -187,3 +187,100 @@ def test_preferred_images_attachments_and_rendered(tmp_path):
     ex.extract("body", [])
     content = captured["messages"][0]["content"]
     assert all(c.get("type") == "text" for c in content)
+
+
+# --- image delivery to the model (reviewer finding 7) ---------------------
+
+
+def _png_bytes():
+    from PIL import Image
+    import io
+    buf = io.BytesIO()
+    Image.new("RGB", (8, 8), (10, 20, 30)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+class TestImageDelivery:
+    def test_image_resolves_via_images_base_dir_not_cwd(self, tmp_path, monkeypatch):
+        """The eval harness writes artefacts to a TemporaryDirectory; the old
+        code resolved stored_path against the process cwd and silently skipped
+        every image (FileNotFoundError caught at INFO). The extractor must now
+        resolve via images_base_dir so the model actually sees the photos
+        (reviewer finding 7.1)."""
+        # put the image store in a tempdir that is NOT the cwd
+        out = tmp_path / "out"
+        store = out / "images"
+        (store / "eid7").mkdir(parents=True)
+        png = _png_bytes()
+        (store / "eid7" / "face.png").write_bytes(png)
+
+        captured = {}
+
+        class M:
+            def create(self, **k):
+                captured["messages"] = k.get("messages")
+                return FakeResponse(json.dumps({"email_id": "eid7"}))
+
+        class C:
+            def __init__(self): self.messages = M()
+        ex = AnthropicExtractor(_settings(), client=C())
+        # stored_path is "images/<email_id>/<file>", relative to the output dir
+        ex.images_base_dir = out
+        # run from a cwd where the image does NOT exist under images/...
+        other = tmp_path / "elsewhere"
+        other.mkdir()
+        monkeypatch.chdir(other)
+        asset = ImageAsset(hash="face", role=ImageRole.ATTACHMENT,
+                           stored_path="images/eid7/face.png", width=8, height=8)
+        ex.extract("body", [asset])
+        content = captured["messages"][0]["content"]
+        types = [c.get("type") for c in content]
+        assert "image" in types, (
+            "image was silently skipped — stored_path did not resolve via "
+            "images_base_dir (finding 7.1)")
+
+    def test_image_identifier_interleaved_before_each_image(self, tmp_path):
+        """Each image must be preceded by a text block naming its hash so the
+        model can emit correct photo_assessment.image_hash values (reviewer
+        finding 7.2). Bare base64 blocks with no identifier won't do."""
+        store = tmp_path / "images"
+        (store / "eid7").mkdir(parents=True)
+        png = _png_bytes()
+        (store / "eid7" / "h1.png").write_bytes(png)
+        captured = {}
+
+        class M:
+            def create(self, **k):
+                captured["messages"] = k.get("messages")
+                return FakeResponse(json.dumps({"email_id": "eid7"}))
+
+        class C:
+            def __init__(self): self.messages = M()
+        ex = AnthropicExtractor(_settings(), client=C())
+        # stored_path is "images/<email_id>/<file>", relative to the output dir
+        ex.images_base_dir = tmp_path
+        asset = ImageAsset(hash="h1", role=ImageRole.ATTACHMENT,
+                           stored_path="images/eid7/h1.png", width=8, height=8,
+                           source_file="photo1.jpg")
+        ex.extract("body", [asset])
+        content = captured["messages"][0]["content"]
+        # find the image block and the text block immediately before it
+        idx = next(i for i, c in enumerate(content) if c.get("type") == "image")
+        assert idx > 0
+        label = content[idx - 1]
+        assert label.get("type") == "text"
+        assert "h1" in label["text"], (
+            "image block must be preceded by an identifier naming the hash "
+            "(finding 7.2)")
+        assert "Image" in label["text"]
+
+    def test_prompt_embeds_concrete_schema(self):
+        """The system prompt must embed the concrete QuoteRequest JSON schema,
+        not just name fields (reviewer finding 7)."""
+        p = load_system_prompt()
+        assert "QuoteRequest schema" in p
+        # representative fields a model needs to see explicitly
+        for needle in ("requester_type", "property_address", "rooms_claimed",
+                       "photo_assessment", "escalation_signals",
+                       "model_confidence_single_room", "room_count_assessed"):
+            assert needle in p, f"prompt missing schema field {needle!r}"

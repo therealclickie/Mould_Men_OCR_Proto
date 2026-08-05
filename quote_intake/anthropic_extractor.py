@@ -66,18 +66,35 @@ def _strip_code_fences(text: str) -> str:
     return t
 
 
-def _image_block(asset: ImageAsset, base_dir=None) -> dict:
-    """Build an Anthropic image content block from a stored ImageAsset."""
-    # resolve the file path
+def _resolve_image_path(asset: ImageAsset, base_dir: Path | None) -> Path:
+    """Resolve a stored ImageAsset's path (reviewer finding 7).
+
+    ``stored_path`` is ``images/<email_id>/<file>``, relative to the output
+    directory. The pipeline sets ``AnthropicExtractor.images_base_dir`` to that
+    output dir, so resolution does not depend on the process cwd — critical for
+    the eval harness, which writes artefacts to a TemporaryDirectory and would
+    otherwise have every image raise FileNotFoundError and be silently skipped.
+
+    Falls back, in order, to: the literal stored_path, then ``<cwd>/...`` (for
+    runs where cwd happens to be the output dir).
+    """
+    candidates: list[Path] = []
     if base_dir is not None:
-        path = Path(base_dir) / asset.stored_path
-    else:
-        # stored_path is relative to an images root; try the parent-of-parent
-        path = Path(asset.stored_path)
-        if not path.exists():
-            # fall back: caller should pass base_dir; here we just use stored_path
-            path = Path(asset.stored_path)
-    data = Path(path).read_bytes()
+        candidates.append(Path(base_dir) / asset.stored_path)
+    candidates.append(Path(asset.stored_path))
+    candidates.append(Path("images") / asset.stored_path)
+    for c in candidates:
+        if c.exists():
+            return c
+    # return the most-likely candidate so the caller's read_bytes raises a
+    # descriptive FileNotFoundError rather than a silent wrong-file read
+    return candidates[0] if candidates else Path(asset.stored_path)
+
+
+def _image_block_from_asset(asset: ImageAsset, base_dir: Path | None = None) -> dict:
+    """Read a stored ImageAsset and build an Anthropic image content block."""
+    path = _resolve_image_path(asset, base_dir)
+    data = path.read_bytes()
     ext = path.suffix.lstrip(".").lower()
     media = _MEDIA_BY_EXT.get(ext, "image/jpeg")
     return {
@@ -97,6 +114,11 @@ class AnthropicExtractor:
         self.settings = settings
         self._client = client  # injected for testing; else lazy
         self._system_prompt = load_system_prompt()
+        # The image store base dir (out_dir/images). The pipeline sets this
+        # before calling extract so stored_path (relative to that root) resolves
+        # regardless of the process cwd (reviewer finding 7). None => fall back
+        # to cwd-relative resolution.
+        self.images_base_dir: Path | None = None
 
     def _get_client(self):
         if self._client is None:
@@ -116,13 +138,17 @@ class AnthropicExtractor:
                 chosen.append(a)
 
         content: list = [{"type": "text", "text": f"Email body:\n{body_text}"}]
-        # DECISION: image file resolution requires the image store base dir.
-        # The pipeline passes images whose stored_path is relative; the
-        # extractor resolves them against the output images dir. For safety we
-        # read from stored_path as given; the pipeline guarantees the files exist.
+        # Interleave a text identifier before each image block so the model can
+        # emit the correct image_hash in photo_assessment (reviewer finding 7.2).
+        # Without this the prompt demands hashes the model is never given, so
+        # live photo_assessment entries can never be tied back to stored assets.
         for a in chosen:
+            label = (f"Image {a.hash} (role={a.role.value}, "
+                     f"source_file={a.source_file or 'n/a'}"
+                     + (f", page={a.page}" if a.page is not None else "") + "):")
+            content.append({"type": "text", "text": label})
             try:
-                content.append(_image_block_from_asset(a))
+                content.append(_image_block_from_asset(a, self.images_base_dir))
             except Exception as exc:
                 log.info("skipping image %s for extraction: %s", a.stored_path, exc)
         return [{"role": "user", "content": content}]
@@ -166,29 +192,3 @@ class AnthropicExtractor:
         # DECISION: second failure -> raise; pipeline routes to REVIEW with
         # review_reasons=["extraction_invalid"] (SPEC §6.4).
         raise ExtractionInvalidError(last_error or "extraction_invalid")
-
-
-def _image_block_from_asset(asset: ImageAsset) -> dict:
-    """Read a stored ImageAsset from its stored_path and build an image block.
-
-    The stored_path is relative to the image store root; the pipeline runs with
-    a cwd where stored_path resolves, or the caller ensures files exist.
-    """
-    path = Path(asset.stored_path)
-    if not path.exists():
-        # try resolving relative to a plausible images root (cwd/images/...)
-        # by walking up to find images/<email_id>/<file>
-        cand = Path("images") / path
-        if cand.exists():
-            path = cand
-    data = path.read_bytes()
-    ext = path.suffix.lstrip(".").lower()
-    media = _MEDIA_BY_EXT.get(ext, "image/jpeg")
-    return {
-        "type": "image",
-        "source": {
-            "type": "base64",
-            "media_type": media,
-            "data": base64.b64encode(data).decode("ascii"),
-        },
-    }

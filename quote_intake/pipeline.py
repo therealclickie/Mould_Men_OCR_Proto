@@ -296,6 +296,12 @@ def process_email(
         log.info("manifest write failed for %s", email_id)
 
     # --- extract ---
+    # Give the extractor the output dir so it can resolve stored_path
+    # (stored_path is "images/<email_id>/<file>", relative to out_dir) regardless
+    # of cwd (reviewer finding 7). The FakeExtractor ignores this; the
+    # AnthropicExtractor uses it to read image bytes.
+    if hasattr(extractor, "images_base_dir"):
+        extractor.images_base_dir = out_dir  # type: ignore[attr-defined]
     try:
         quote_request = extractor.extract(parsed.body_text, assets)
     except Exception as exc:
