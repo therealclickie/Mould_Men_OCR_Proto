@@ -1,5 +1,7 @@
 """Unit tests for quote_intake.config (settings + service_zone lookup)."""
 
+import os
+
 import pytest
 
 from quote_intake.config import (
@@ -68,6 +70,69 @@ class TestSettings:
         s = load_settings(str(tmp_path / "nonexistent.yaml"))
         assert s.routing.shadow_mode is True
         assert s.gst_rate == 0.10
+
+
+# --- .env loading (FIX_TASKS task 3) ---------------------------------------
+
+
+class TestDotenvLoading:
+    def test_load_dotenv_sets_env_from_file(self, tmp_path, monkeypatch):
+        # a .env in the repo root is loaded; absent env var gets set from file
+        from quote_intake import config as cfgmod
+
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        dotenv = tmp_path / ".env"
+        dotenv.write_text("ANTHROPIC_API_KEY=sk-test-from-file\n", encoding="utf-8")
+        # force the module to look at our tmp_path as the repo root
+        monkeypatch.setattr(cfgmod, "_repo_root", lambda: tmp_path)
+        cfgmod._DOTENV_LOADED = False
+        cfgmod.load_dotenv()
+        assert os.environ.get("ANTHROPIC_API_KEY") == "sk-test-from-file"
+
+    def test_load_dotenv_does_not_override_existing_env(self, tmp_path, monkeypatch):
+        # an explicit shell export must win over the .env file
+        from quote_intake import config as cfgmod
+
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-from-shell")
+        dotenv = tmp_path / ".env"
+        dotenv.write_text("ANTHROPIC_API_KEY=sk-from-file\n", encoding="utf-8")
+        monkeypatch.setattr(cfgmod, "_repo_root", lambda: tmp_path)
+        cfgmod._DOTENV_LOADED = False
+        cfgmod.load_dotenv()
+        assert os.environ.get("ANTHROPIC_API_KEY") == "sk-from-shell"
+
+    def test_load_dotenv_missing_file_is_noop(self, tmp_path, monkeypatch):
+        # SC-8: no .env and no exported key -> nothing set, no error
+        from quote_intake import config as cfgmod
+
+        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+        monkeypatch.setattr(cfgmod, "_repo_root", lambda: tmp_path)
+        cfgmod._DOTENV_LOADED = False
+        cfgmod.load_dotenv()  # must not raise
+        assert os.environ.get("ANTHROPIC_API_KEY") is None
+
+    def test_load_dotenv_is_idempotent(self, tmp_path, monkeypatch):
+        from quote_intake import config as cfgmod
+
+        calls = {"n": 0}
+        dotenv = tmp_path / ".env"
+        dotenv.write_text("X=1\n", encoding="utf-8")
+        monkeypatch.setattr(cfgmod, "_repo_root", lambda: tmp_path)
+
+        import builtins
+        real_import = builtins.__import__
+
+        def counting_import(name, *a, **k):
+            if name == "dotenv":
+                calls["n"] += 1
+            return real_import(name, *a, **k)
+
+        monkeypatch.setattr(builtins, "__import__", counting_import)
+        cfgmod._DOTENV_LOADED = False
+        cfgmod.load_dotenv()
+        first = calls["n"]
+        cfgmod.load_dotenv()  # cached; should not re-import dotenv
+        assert calls["n"] == first
 
 
 # --- Service zone lookup ---------------------------------------------------

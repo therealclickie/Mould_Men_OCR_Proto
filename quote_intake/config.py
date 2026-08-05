@@ -21,6 +21,43 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from quote_intake.models import ServiceZone
 
+# --- .env loading (FIX_TASKS task 3) ---------------------------------------
+# The pipeline must not depend on a session environment variable: load
+# ANTHROPIC_API_KEY (and any other vars) from a .env file in the repo root if
+# present. python-dotenv's load_dotenv only sets env vars that are not already
+# defined, so an explicit export still wins. SC-8 still holds: with no .env and
+# no exported key, nothing is set and the offline suite stays green.
+
+_DOTENV_LOADED = False
+
+
+def _repo_root() -> Path:
+    """Repo root = parent of the quote_intake package directory."""
+    return Path(__file__).resolve().parent.parent
+
+
+def load_dotenv(force: bool = False) -> None:
+    """Load variables from a .env file at the repo root into os.environ.
+
+    Idempotent across ``load_settings`` calls unless ``force=True``. Existing
+    environment variables are NOT overridden (dotenv default), so an explicit
+    shell export takes precedence over the file. Missing .env is a no-op — the
+    offline CI suite has no .env and no key, and remains green (SC-8).
+    """
+    global _DOTENV_LOADED
+    if _DOTENV_LOADED and not force:
+        return
+    env_path = _repo_root() / ".env"
+    if env_path.exists():
+        try:
+            from dotenv import load_dotenv as _ld
+            _ld(env_path, override=False)
+        except Exception:
+            # dotenv is a soft dep at runtime; if it's somehow absent, fall
+            # back to a no-op so config loading never fails for lack of it.
+            pass
+    _DOTENV_LOADED = True
+
 
 # --- Sub-settings models ---------------------------------------------------
 
@@ -80,6 +117,7 @@ def find_config_path(explicit: Optional[str] = None) -> Path:
 
 def load_settings(explicit_path: Optional[str] = None) -> Settings:
     """Load Settings from config.yaml (or env-overridden path)."""
+    load_dotenv()
     path = find_config_path(explicit_path)
     data: dict = {}
     if path.exists():
