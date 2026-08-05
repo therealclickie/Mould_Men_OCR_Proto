@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from quote_intake.config import load_settings
-from quote_intake.models import QuoteRequest, Route
+from quote_intake.models import ImageAsset, ImageRole, QuoteRequest, Route
 from quote_intake.router import route
 
 GOLDEN = Path(__file__).resolve().parent / "fixtures" / "golden"
@@ -29,6 +29,34 @@ golden_expected = _load_expected(GOLDEN)
 adv_expected = _load_expected(ADV)
 
 
+def _synthetic_images(data) -> list[ImageAsset]:
+    """Build synthetic stored ImageAssets matching a fixture's
+    photo_assessment hashes, so C3 can cross-check against stored images
+    (reviewer finding 2).
+
+    One stored image is synthesised per distinct photo_assessment hash, so each
+    mould-visible assessment is grounded and the rubric (room-guess agreement,
+    hash cross-check) is exercised faithfully. The one exception is
+    expected_image_count == 0: that marks a fixture where no image was actually
+    stored (e.g. a09's hallucinated photos), so no synthetic images are
+    provided and C3 must fail via the no-images path.
+    """
+    expected_image_count = data.get("expected_image_count")
+    photos = data["quote_request"].get("photo_assessment", [])
+    if expected_image_count is not None and expected_image_count == 0:
+        return []
+    seen: set[str] = set()
+    images: list[ImageAsset] = []
+    for p in photos:
+        h = p.get("image_hash", "")
+        if not h or h in seen:
+            continue
+        seen.add(h)
+        images.append(ImageAsset(hash=h, role=ImageRole.ATTACHMENT,
+                                 stored_path=f"images/x/{h}.png"))
+    return images
+
+
 def _assert_routing(data, set_label):
     qr = QuoteRequest.model_validate(data["quote_request"])
     cfg = load_settings()
@@ -37,7 +65,8 @@ def _assert_routing(data, set_label):
     from quote_intake.config import lookup_service_zone
     pc = qr.property_address.postcode.value
     qr.service_zone = lookup_service_zone(pc, cfg) if pc else qr.service_zone
-    decision = route(qr, [], cfg)
+    images = _synthetic_images(data)
+    decision = route(qr, images, cfg)
     expected_route = Route(data["expected_route"])
     assert decision.route == expected_route, (
         f"{set_label} {data.get('name')}: route {decision.route} != {expected_route}")
@@ -64,11 +93,15 @@ def test_adversarial_fixture_routing(stem, data):
 
 
 def test_golden_fixture_count():
-    assert len(golden_expected) == 12
+    # SPEC §11 sets a minimum of 12 golden; the review protocol (§14 #7) may
+    # add more. Assert >= so reviewer-added fixtures don't break the count.
+    assert len(golden_expected) >= 12
 
 
 def test_adversarial_fixture_count():
-    assert len(adv_expected) == 8
+    # SPEC §11 sets a minimum of 8 adversarial; the reviewer must add at least
+    # two more (§14 #7). Assert >= so those additions don't break the count.
+    assert len(adv_expected) >= 8
 
 
 def test_golden_expected_mix_5_auto_7_review():

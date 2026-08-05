@@ -95,7 +95,19 @@ class FakeExtractor:
         if not email_id and body_text:
             email_id = self._body_index.get(_body_key(body_text), "")
         if email_id and email_id in self._map:
-            qr = self._map[email_id]
+            qr = self._map[email_id].model_copy(deep=True)
+            # Ground the fixture's symbolic photo_assessment hashes against the
+            # actually-stored images so the router's C3 cross-check (reviewer
+            # finding 2) is meaningful: a mould-visible assessment must
+            # reference a real stored image. Fixture JSONs use placeholder
+            # hashes (h1, h2, ...); rewrite them to real stored hashes
+            # positionally, cycling through stored hashes when there are more
+            # assessments than images. Room guesses / mould flags are preserved
+            # from the fixture so routing expectations stay deterministic.
+            stored_hashes = [a.hash for a in images]
+            if stored_hashes and qr.photo_assessment:
+                for i, pa in enumerate(qr.photo_assessment):
+                    pa.image_hash = stored_hashes[i % len(stored_hashes)]
             return qr
         # DECISION: unknown email_id -> return an empty QuoteRequest marked
         # with email_id; the router routes it to REVIEW via the rubric.

@@ -20,6 +20,7 @@ from quote_intake.models import (
     ImageAsset,
     QuoteRequest,
     RequesterType,
+    RoomType,
     Route,
     RoutingDecision,
     ServiceZone,
@@ -64,14 +65,31 @@ def _check_c2(q: QuoteRequest) -> tuple[bool, List[str]]:
     return False, ["room_count_ambiguous"]
 
 
-def _check_c3(q: QuoteRequest) -> tuple[bool, List[str]]:
-    """Photo consistency.
+def _check_c3(q: QuoteRequest, images: List[ImageAsset]) -> tuple[bool, List[str]]:
+    """Photo consistency (SPEC §8 C3; reviewer finding 2).
 
-    ≥1 photo with mould_visible; all mould-visible photos share one
-    room_type_guess matching the claimed room.
+    ≥1 photo with mould_visible whose image_hash corresponds to an actually
+    stored image; all mould-visible photos share one room_type_guess matching
+    the claimed room.
+
+    The LLM's photo_assessment is an assertion — C3 must cross-check it against
+    the images the pipeline actually stored (SPEC §4.1: confidence is derived,
+    not asserted). A mould-visible assessment that references no stored image
+    is a hallucination and cannot satisfy C3.
     """
     mould_photos = [p for p in q.photo_assessment if p.mould_visible]
     if not mould_photos:
+        return False, ["no_usable_photos"]
+
+    # Cross-check against actually-stored images. The router receives the
+    # stored assets precisely so this is possible (SPEC §6.5 signature).
+    stored_hashes = {a.hash for a in images}
+    if not stored_hashes:
+        # no images stored at all -> any photo_assessment is ungrounded
+        return False, ["no_usable_photos"]
+    grounded = [p for p in mould_photos if p.image_hash in stored_hashes]
+    if not grounded:
+        # mould-visible assessments exist but none map to a real stored image
         return False, ["no_usable_photos"]
 
     # claimed room (only meaningful when exactly one claimed; C1 covers that,
@@ -81,7 +99,7 @@ def _check_c3(q: QuoteRequest) -> tuple[bool, List[str]]:
     claimed_room = q.rooms_claimed[0].value
 
     guesses = set()
-    for p in mould_photos:
+    for p in grounded:
         g = p.room_type_guess.value
         if g is None:
             # DECISION: absent room_type_guess on a mould-visible photo cannot
@@ -96,12 +114,35 @@ def _check_c3(q: QuoteRequest) -> tuple[bool, List[str]]:
     return True, []
 
 
+# Escalation signals the router derives deterministically from fields it already
+# sees, independent of the LLM's escalation_signals list (SPEC §4.1; reviewer
+# finding 3). The model may omit a flag; the rubric must not depend on it
+# remembering. Derived signals are unioned with the model's asserted ones.
+def _derived_escalation_signals(q: QuoteRequest) -> set[EscalationSignal]:
+    derived: set[EscalationSignal] = set()
+    # subfloor/cavity is inherently an escalation (SPEC §8 signal enum, golden
+    # fixture 11). Derive it from any subfloor room claim or photo guess.
+    subfloor = RoomType.SUBFLOOR
+    if any(rc.value == subfloor for rc in q.rooms_claimed):
+        derived.add(EscalationSignal.SUBFLOOR_OR_CAVITY)
+    if any(p.room_type_guess.value == subfloor for p in q.photo_assessment):
+        derived.add(EscalationSignal.SUBFLOOR_OR_CAVITY)
+    return derived
+
+
 def _check_c4(q: QuoteRequest) -> tuple[bool, List[str]]:
-    """No escalation signals."""
-    if not q.escalation_signals:
+    """No escalation signals (SPEC §8 C4; reviewer finding 3).
+
+    Combines the model's asserted escalation_signals with signals the router
+    derives deterministically (e.g. subfloor_or_cavity from a subfloor room
+    claim). Deriving in the router means the gate does not depend on the model
+    remembering to flag an inherent escalation.
+    """
+    signals = set(q.escalation_signals) | _derived_escalation_signals(q)
+    if not signals:
         return True, []
     # one reason per signal: escalation_<signal_value>
-    reasons = [f"escalation_{s.value}" for s in q.escalation_signals]
+    reasons = [f"escalation_{s.value}" for s in signals]
     return False, reasons
 
 
@@ -166,14 +207,21 @@ def route(q: QuoteRequest, images: List[ImageAsset], cfg: Settings) -> RoutingDe
     Returns a RoutingDecision with route = AUTO_PUSH iff every check passes,
     else REVIEW with the accumulated review_reasons. shadow_mode mirrors the
     config flag (default true, SPEC §4).
+
+    ``images`` is the list of ImageAssets the pipeline actually stored; C3
+    cross-checks the LLM's photo_assessment against it (SPEC §4.1, §6.5). A
+    None/empty list means no stored evidence, so C3 cannot pass.
     """
+    # Defensive: tolerate None (some tests construct calls directly). An empty
+    # image set means C3 has nothing to ground photo_assessment against.
+    image_list: List[ImageAsset] = images or []
     checks = {}
     reasons: List[str] = []
 
     for cid, fn in (
         ("C1", lambda: _check_c1(q)),
         ("C2", lambda: _check_c2(q)),
-        ("C3", lambda: _check_c3(q)),
+        ("C3", lambda: _check_c3(q, image_list)),
         ("C4", lambda: _check_c4(q)),
         ("C5", lambda: _check_c5(q)),
         ("C6", lambda: _check_c6(q)),
