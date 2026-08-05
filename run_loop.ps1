@@ -25,6 +25,15 @@ $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $false   # git stderr must not terminate the script
 Set-Location $RepoPath
 
+# Wrapper: run git with stderr merged into stdout and captured, so git's
+# informational messages ("Switched to branch...", "Already on...") can never
+# be treated by PowerShell as a terminating error. Returns captured output.
+function Git-Safe {
+    param([Parameter(ValueFromRemainingArguments=$true)][string[]]$Args)
+    $out = & git @Args 2>&1
+    return ($out | Out-String)
+}
+
 # ---- Pre-flight -------------------------------------------------------------
 if (-not $env:FIREWORKS_API_KEY) { throw "Set `$env:FIREWORKS_API_KEY before running." }
 
@@ -45,10 +54,10 @@ if ($HasApiKey) {
 
 # Refuse to run over a dirty working tree -- uncommitted builder output would
 # be dragged across the branch checkout.
-$dirty = git status --porcelain
+$dirty = (Git-Safe status --porcelain).Trim()
 if ($dirty) {
     Write-Host "Working tree is not clean. Commit or stash first:" -ForegroundColor Red
-    $dirty | ForEach-Object { Write-Host "  $_" }
+    Write-Host $dirty
     throw "Dirty working tree."
 }
 
@@ -57,18 +66,18 @@ foreach ($entry in "build.log","review.log","loop.log","VERDICT.txt") {
     $gi = Get-Content .gitignore -ErrorAction SilentlyContinue
     if ($gi -notcontains $entry) { Add-Content .gitignore $entry }
 }
-if (git status --porcelain .gitignore) {
-    git add .gitignore
-    git commit -m "chore: ignore loop working files" | Out-Null
+if ((Git-Safe status --porcelain .gitignore).Trim()) {
+    Git-Safe add .gitignore | Out-Null
+    Git-Safe commit -m "chore: ignore loop working files" | Out-Null
 }
 
 # Work on a branch; human merges to main in the morning
 Write-Host "Branching from:" -ForegroundColor Cyan
-git log --oneline -3
-$branchListing = (git branch --list overnight-build | Out-String).Trim()
-if ($branchListing -eq "") { git branch overnight-build | Out-Null }
-git checkout overnight-build 2>&1 | Out-Null
-Write-Host "On branch: $((git rev-parse --abbrev-ref HEAD).Trim())" -ForegroundColor Cyan
+Write-Host (Git-Safe log --oneline -3)
+$branchListing = (Git-Safe branch --list overnight-build).Trim()
+if ($branchListing -eq "") { Git-Safe branch overnight-build | Out-Null }
+Git-Safe checkout overnight-build | Out-Null
+Write-Host "On branch: $((Git-Safe rev-parse --abbrev-ref HEAD).Trim())" -ForegroundColor Cyan
 
 function Clear-ModelEnv {
     foreach ($v in "ANTHROPIC_API_KEY","ANTHROPIC_BASE_URL","ANTHROPIC_AUTH_TOKEN",
