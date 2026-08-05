@@ -126,7 +126,26 @@ def _process_attachments(
 # --- output writing --------------------------------------------------------
 
 
+def _reset_output_folders(out_dir: Path, email_id: str) -> None:
+    """Delete-before-write for the email's prior output folder (SPEC §6.3,
+    SC-7; reviewer finding 4).
+
+    Removes ``out/<ROUTE>/<email_id>/`` for *both* routes before a fresh write.
+    This prevents (a) stale files from a previous run lingering next to the new
+    decision (e.g. an old extraction.json surviving a later extract failure),
+    and (b) orphaned folders on a route flip — the same email existing under
+    both AUTO_PUSH/ and REVIEW/. Idempotency of the images tree is handled by
+    ImageStore.reset; this covers the output side.
+    """
+    for route_name in (Route.AUTO_PUSH.value, Route.REVIEW.value):
+        d = out_dir / route_name / email_id
+        if d.exists():
+            shutil.rmtree(d)
+
+
 def _write_outputs(
+    out_dir: Path,
+    email_id: str,
     out_email_dir: Path,
     parsed: ParsedEmail,
     quote_request: Optional[QuoteRequest],
@@ -137,7 +156,12 @@ def _write_outputs(
     raw_email_path: Path,
     raw_preserved: bool,
 ) -> None:
-    """Write extraction.json, decision.json, and the raw email if preserved."""
+    """Write extraction.json, decision.json, and the raw email if preserved.
+
+    The caller is responsible for delete-before-write (_reset_output_folders)
+    before any output (including the templater) is written; this fn only
+    ensures the placement dir exists and writes the per-email artefacts.
+    """
     out_email_dir.mkdir(parents=True, exist_ok=True)
     # extraction.json (only when we have a valid extraction)
     if quote_request is not None and not raw_preserved:
@@ -224,7 +248,8 @@ def process_email(
         )
         # place in REVIEW folder, preserve raw email
         out_email_dir = out_dir / "REVIEW" / email_id
-        _write_outputs(out_email_dir, parsed, None, decision, record, settings,
+        _reset_output_folders(out_dir, email_id)
+        _write_outputs(out_dir, email_id, out_email_dir, parsed, None, decision, record, settings,
                        raw_email_path=path, raw_preserved=True)
         _append_decision_log(out_dir, record)
         record.output_dir = str(out_email_dir)
@@ -257,7 +282,8 @@ def process_email(
             duration_ms=_safe_duration_ms(start), images=assets,
         )
         out_email_dir = out_dir / "REVIEW" / email_id
-        _write_outputs(out_email_dir, parsed, None, decision, record, settings,
+        _reset_output_folders(out_dir, email_id)
+        _write_outputs(out_dir, email_id, out_email_dir, parsed, None, decision, record, settings,
                        raw_email_path=path, raw_preserved=True)
         _append_decision_log(out_dir, record)
         record.output_dir = str(out_email_dir)
@@ -290,7 +316,8 @@ def process_email(
             duration_ms=_safe_duration_ms(start), images=assets,
         )
         out_email_dir = out_dir / "REVIEW" / email_id
-        _write_outputs(out_email_dir, parsed, None, decision, record, settings,
+        _reset_output_folders(out_dir, email_id)
+        _write_outputs(out_dir, email_id, out_email_dir, parsed, None, decision, record, settings,
                        raw_email_path=path, raw_preserved=True)
         _append_decision_log(out_dir, record)
         record.output_dir = str(out_email_dir)
@@ -337,6 +364,13 @@ def process_email(
         placement_route = Route.REVIEW  # SC-9: outputs land in REVIEW while shadow on
     out_email_dir = out_dir / placement_route.value / email_id
 
+    # Delete-before-write for the output folder (SPEC §6.3, SC-7; reviewer
+    # finding 4): clear any prior output for this email under *either* route
+    # before writing anything (including the templater's quote.docx). This
+    # removes stale artefacts from a previous run and orphaned folders on a
+    # route flip (same email under both AUTO_PUSH/ and REVIEW/).
+    _reset_output_folders(out_dir, email_id)
+
     # --- template (every valid extraction gets a quote, incl. REVIEW) ---
     # templater import is lazy to avoid hard dep at module import for tests
     # that only exercise routing; it's always available in the installed env.
@@ -361,7 +395,7 @@ def process_email(
             out_email_dir = out_dir / placement_route.value / email_id
 
     # write outputs
-    _write_outputs(out_email_dir, parsed, quote_request, decision, None, settings,
+    _write_outputs(out_dir, email_id, out_email_dir, parsed, quote_request, decision, None, settings,
                    raw_email_path=path, raw_preserved=False)
 
     # --- decision record + log ---

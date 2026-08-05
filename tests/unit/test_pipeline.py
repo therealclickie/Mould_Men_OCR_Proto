@@ -14,6 +14,7 @@ from quote_intake.models import (
     ExtractedField,
     ImageAsset,
     ImageRole,
+    PhotoAssessment,
     QuoteRequest,
     RequesterType,
     RoomType,
@@ -135,7 +136,11 @@ class TestNoErrorAutoPush:
 
 
 def _passing_quote_request(email_id: str) -> QuoteRequest:
-    """An extraction that would pass every C1-C8 check on its own."""
+    """An extraction that would pass every C1-C8 check on its own.
+
+    Includes one mould-visible bathroom photo_assessment; the FakeExtractor
+    grounds its placeholder hash against a real stored image so C3 passes.
+    """
     ef = ExtractedField
     return QuoteRequest(
         email_id=email_id,
@@ -158,6 +163,14 @@ def _passing_quote_request(email_id: str) -> QuoteRequest:
         rooms_claimed=[ef(value=RoomType.BATHROOM, source=Source.EMAIL_BODY,
                           evidence="bathroom")],
         room_count_stated=ef(value=1, source=Source.EMAIL_BODY, evidence="one bathroom"),
+        photo_assessment=[
+            PhotoAssessment(
+                image_hash="h1",
+                room_type_guess=ef(value=RoomType.BATHROOM, source=Source.PHOTO,
+                                   evidence="photo 1"),
+                mould_visible=True,
+            )
+        ],
         room_count_assessed=ef(value=1, source=Source.PHOTO, evidence="one room seen"),
         escalation_signals=[],
         urgency=ef(value=Urgency.ASAP, source=Source.EMAIL_BODY, evidence="urgent"),
@@ -219,3 +232,108 @@ class TestPageCapForcesReview:
         rec = process_email(eml, tmp_path / "out", cfg, fake)
         assert rec.route == Route.REVIEW
         assert "pdf_page_cap_exceeded" in rec.review_reasons
+
+
+# --- delete-before-write for output folders (reviewer finding 4) ----------
+
+
+def _tenant_review_quote_request(email_id: str) -> QuoteRequest:
+    """An extraction that routes REVIEW via C6 (tenant requester)."""
+    ef = ExtractedField
+    return QuoteRequest(
+        email_id=email_id,
+        requester_type=ef(value=RequesterType.TENANT, source=Source.EMAIL_BODY,
+                          evidence="I rent"),
+        requester=Contact(
+            name=ef(value="Tom Tenant", source=Source.EMAIL_BODY, evidence="Tom Tenant"),
+            phone=ef(value="0412 345 678", source=Source.EMAIL_BODY,
+                     evidence="0412 345 678"),
+            email=ef(value="tom@x.com.au", source=Source.EMAIL_BODY,
+                     evidence="tom@x.com.au"),
+        ),
+        property_address=Address(
+            street=ef(value="12 Main St", source=Source.EMAIL_BODY, evidence="12 Main St"),
+            suburb=ef(value="Toowong", source=Source.EMAIL_BODY, evidence="Toowong"),
+            state=ef(value="QLD", source=Source.EMAIL_BODY, evidence="QLD"),
+            postcode=ef(value="4066", source=Source.EMAIL_BODY, evidence="4066"),
+        ),
+        service_zone=ServiceZone.SEQ,
+        rooms_claimed=[ef(value=RoomType.BATHROOM, source=Source.EMAIL_BODY,
+                          evidence="bathroom")],
+        room_count_stated=ef(value=1, source=Source.EMAIL_BODY, evidence="one bathroom"),
+        room_count_assessed=ef(value=1, source=Source.PHOTO, evidence="one room seen"),
+        escalation_signals=[],
+        urgency=ef(value=Urgency.ASAP, source=Source.EMAIL_BODY, evidence="urgent"),
+        model_confidence_single_room=0.95,
+    )
+
+
+class TestOutputFolderDeleteBeforeWrite:
+    """Reprocessing must delete the email's prior output folder under both
+    routes (SPEC §6.3, SC-7; reviewer finding 4)."""
+
+    def test_stale_extraction_removed_on_failing_rerun(self, tmp_path):
+        """Run successfully (writes extraction.json), then re-run with a raising
+        extractor -> REVIEW with no extraction.json. The stale extraction.json
+        from the first run must not linger next to the new decision."""
+        cfg = load_settings()
+        cfg.extractor = ExtractorSettings(provider="fake")
+        g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
+        out = tmp_path / "out"
+
+        # first run: success -> extraction.json present
+        fake_extractor = FakeExtractor.combined(GOLDEN, ADV)
+        rec1 = process_email(g01, out, cfg, fake_extractor)
+        d1 = Path(rec1.output_dir)
+        assert (d1 / "extraction.json").exists()
+
+        # second run: extractor raises -> REVIEW, raw email preserved, no extraction
+        class BoomExtractor:
+            def extract(self, body_text, images):
+                raise RuntimeError("model exploded")
+
+        rec2 = process_email(g01, out, cfg, BoomExtractor())
+        d2 = Path(rec2.output_dir)
+        assert rec2.route == Route.REVIEW
+        assert "pipeline_error:extract" in rec2.review_reasons
+        # the stale extraction.json from run 1 must be gone
+        assert not (d2 / "extraction.json").exists(), (
+            "stale extraction.json from a prior run survived the re-run")
+        # the raw email is preserved in the review folder
+        assert (d2 / "g01_clean_bathroom_owner.eml").exists()
+
+    def test_orphaned_folder_removed_on_route_flip(self, tmp_path):
+        """With shadow_mode off, an email whose route flips between runs must
+        not leave its prior output folder behind under the other route."""
+        cfg = load_settings()
+        cfg.extractor = ExtractorSettings(provider="fake")
+        cfg.routing.shadow_mode = False  # placement follows the actual route
+
+        g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
+        raw = g01.read_bytes()
+        email_id = hashlib.sha256(raw).hexdigest()[:16]
+        out = tmp_path / "out"
+
+        # run 1: AUTO_PUSH -> outputs under AUTO_PUSH/<email_id>/
+        fake_auto = FakeExtractor({email_id: _passing_quote_request(email_id)})
+        rec1 = process_email(g01, out, cfg, fake_auto)
+        assert rec1.route == Route.AUTO_PUSH
+        auto_dir = out / "AUTO_PUSH" / email_id
+        assert auto_dir.exists()
+        assert (auto_dir / "extraction.json").exists()
+
+        # run 2: REVIEW (tenant) -> outputs under REVIEW/<email_id>/
+        fake_review = FakeExtractor({email_id: _tenant_review_quote_request(email_id)})
+        rec2 = process_email(g01, out, cfg, fake_review)
+        assert rec2.route == Route.REVIEW
+        review_dir = out / "REVIEW" / email_id
+        assert review_dir.exists()
+        # the prior AUTO_PUSH folder must be gone (no orphan on route flip)
+        assert not auto_dir.exists(), (
+            "prior AUTO_PUSH folder orphaned after route flipped to REVIEW")
+        # and the email does not exist under both routes simultaneously
+        routes_with_email = [
+            r for r in ("AUTO_PUSH", "REVIEW")
+            if (out / r / email_id).exists()
+        ]
+        assert routes_with_email == ["REVIEW"]
