@@ -4,3 +4,8 @@ __pycache__/
 *.pyc
 .env
 eval_report.*
+
+loop.log
+build.log
+review.log
+VERDICT.txt
