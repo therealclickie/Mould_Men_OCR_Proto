@@ -102,12 +102,16 @@ def _process_attachments(
                 return assets, cap_reasons, failed_stores, "pdf"
             if result.page_cap_exceeded:
                 cap_reasons.append("pdf_page_cap_exceeded")
-            # rendered pages -> images
+            # rendered pages -> images (page_text_chars lets C3 tell a
+            # photographic scan from a typed page — reviewer finding 4)
             for rp in result.rendered_pages:
+                page_text = (result.pages_text[rp.page - 1]
+                             if rp.page - 1 < len(result.pages_text) else "")
                 try:
                     assets.append(store.store_rendered_page_png(
                         parsed.email_id, rp.png_bytes,
-                        source_file=fname, page=rp.page))
+                        source_file=fname, page=rp.page,
+                        page_text_chars=len("".join(page_text.split()))))
                 except Exception:
                     log.warning("store rendered page failed for %s p%d", fname, rp.page)
                     failed_stores.append(f"rendered_page:{fname}:p{rp.page}")

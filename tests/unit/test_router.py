@@ -238,6 +238,57 @@ class TestC3:
             "(round-4 finding 2 gate hole)")
         assert "photo_room_mismatch" in d.review_reasons
 
+    def test_texty_rendered_page_is_not_a_photo(self, cfg):
+        """Reviewer finding 4 (a17 regression): the rendered page of a typed
+        PDF (quote-request form) is a picture of a document, not a photograph.
+        A mould-visible assessment carried only by it must fail C3 with
+        no_usable_photos, never AUTO_PUSH."""
+        images = [ImageAsset(hash="h1", role=ImageRole.RENDERED_PAGE,
+                             stored_path="images/x/h1.png",
+                             page_text_chars=420)]
+        d = route(_base_q(), images, cfg)
+        assert d.checks["C3"] is False
+        assert d.route == Route.REVIEW
+        assert "no_usable_photos" in d.review_reasons
+
+    def test_scanned_rendered_page_is_a_photo(self, cfg):
+        """The g05 shape: a rendered page whose source page has no text layer
+        is a photographic scan and satisfies C3."""
+        images = [ImageAsset(hash="h1", role=ImageRole.RENDERED_PAGE,
+                             stored_path="images/x/h1.png",
+                             page_text_chars=0)]
+        d = route(_base_q(), images, cfg)
+        assert d.checks["C3"] is True
+        assert d.route == Route.AUTO_PUSH
+
+    def test_rendered_page_unknown_text_layer_not_usable(self, cfg):
+        """An unrecorded text layer cannot prove the page photographic —
+        fail toward REVIEW."""
+        images = [ImageAsset(hash="h1", role=ImageRole.RENDERED_PAGE,
+                             stored_path="images/x/h1.png")]
+        d = route(_base_q(), images, cfg)
+        assert d.checks["C3"] is False
+        assert "no_usable_photos" in d.review_reasons
+
+    def test_form_page_assertion_alongside_real_photo_still_checked(self, cfg):
+        """A form-page mould assertion next to a real photo is not silently
+        dropped: consistency still runs over ALL grounded mould-visible
+        assessments, so the conflicting room guess fails C3."""
+        q = _base_q(photo_assessment=[
+            PhotoAssessment(image_hash="h1", mould_visible=True,
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO)),
+            PhotoAssessment(image_hash="h2", mould_visible=True,
+                            room_type_guess=ef(RoomType.LAUNDRY, Source.PHOTO)),
+        ])
+        images = [
+            _asset("h1"),  # real attachment photo
+            ImageAsset(hash="h2", role=ImageRole.RENDERED_PAGE,
+                       stored_path="images/x/h2.png", page_text_chars=420),
+        ]
+        d = route(q, images, cfg)
+        assert d.checks["C3"] is False
+        assert "photo_room_mismatch" in d.review_reasons
+
     def test_unassessed_given_image_fails_c3(self, cfg):
         """Reviewer finding 3 (a15 regression): grounding must run both ways.
         Two photos were stored and shown to the extractor but only one has a
@@ -269,7 +320,7 @@ class TestC3:
         page is never sent, so its lack of assessment is not a failure."""
         images = [
             ImageAsset(hash="h1", role=ImageRole.RENDERED_PAGE,
-                       stored_path="images/x/h1.png"),
+                       stored_path="images/x/h1.png", page_text_chars=0),
             ImageAsset(hash="h3", role=ImageRole.PDF_EMBEDDED,
                        stored_path="images/x/h3.png"),
         ]

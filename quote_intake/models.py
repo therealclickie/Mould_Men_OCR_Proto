@@ -230,6 +230,12 @@ class ImageAsset(BaseModel):
     format: str = ""  # original format e.g. "jpeg", "png"
     stored_path: str = ""  # relative path under images/<email_id>/
     original_filename: str = ""
+    # Rendered pages only: non-whitespace character count of the source page's
+    # text layer. C3 counts a rendered page as a usable *photograph* only when
+    # this is trivial (a photographic scan, e.g. g05) — never when the page is
+    # a typed document (reviewer finding 4: a form page is not a photo).
+    # None = unrecorded, which cannot prove the page photographic.
+    page_text_chars: Optional[int] = None
 
 
 class Attachment(BaseModel):

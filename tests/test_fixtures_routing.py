@@ -55,7 +55,7 @@ def _synthetic_images(data) -> list[ImageAsset]:
 
     parsed = parse_eml(eml)
     settings = load_settings()
-    entries: list[ImageRole] = []
+    entries: list[tuple[ImageRole, int | None]] = []  # (role, page_text_chars)
     for att in parsed.attachments:
         mime = att.mime.lower()
         if mime == "application/pdf" or att.filename.lower().endswith(".pdf"):
@@ -63,17 +63,23 @@ def _synthetic_images(data) -> list[ImageAsset]:
                 result = process_pdf(att.content, att.filename, settings.pdf)
             except Exception:
                 continue  # corrupt PDF stores nothing (a08)
-            entries.extend(ImageRole.RENDERED_PAGE for _ in result.rendered_pages)
-            entries.extend(ImageRole.PDF_EMBEDDED for _ in result.embedded_images)
+            for rp in result.rendered_pages:
+                text = (result.pages_text[rp.page - 1]
+                        if rp.page - 1 < len(result.pages_text) else "")
+                entries.append((ImageRole.RENDERED_PAGE,
+                                len("".join(text.split()))))
+            entries.extend((ImageRole.PDF_EMBEDDED, None)
+                           for _ in result.embedded_images)
         else:
-            entries.append(ImageRole.ATTACHMENT)
+            entries.append((ImageRole.ATTACHMENT, None))
     hashes = [p.get("image_hash", "") for p in
               data["quote_request"].get("photo_assessment", [])]
     images: list[ImageAsset] = []
-    for i, role in enumerate(entries):
+    for i, (role, chars) in enumerate(entries):
         h = hashes[i] if i < len(hashes) and hashes[i] else f"unassessed{i}"
         images.append(ImageAsset(hash=h, role=role,
-                                 stored_path=f"images/x/{h}.png"))
+                                 stored_path=f"images/x/{h}.png",
+                                 page_text_chars=chars))
     return images
 
 

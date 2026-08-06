@@ -19,6 +19,7 @@ from quote_intake.extractor import select_images_for_extraction
 from quote_intake.models import (
     EscalationSignal,
     ImageAsset,
+    ImageRole,
     QuoteRequest,
     RequesterType,
     RoomType,
@@ -42,6 +43,30 @@ AUTHORISED_REQUESTERS = {
 }
 
 CHECK_IDS = [f"C{i}" for i in range(1, 9)]
+
+# A rendered PDF page counts as a photograph only when its source page is
+# photographic — empty or trivial text layer (reviewer finding 4). 30
+# non-whitespace characters allows a short caption on a scanned photo page
+# while excluding any typed document (a17's quote-request form).
+PHOTOGRAPHIC_PAGE_MAX_TEXT_CHARS = 30
+
+
+def _is_usable_photo_asset(a: ImageAsset) -> bool:
+    """Can this stored image satisfy C3's "≥1 photo" requirement (SPEC §8 C3)?
+
+    Attachment photos and PDF-embedded rasters are photographs by provenance.
+    A rendered page is a photograph only when its source page is a scan
+    (empty/trivial text layer, e.g. golden g05); the rendered page of a typed
+    form is a picture of a document, not of mould (reviewer finding 4 — a17
+    auto-pushed with zero photographs in the submission). An unrecorded text
+    layer (page_text_chars=None) cannot prove the page photographic.
+    """
+    if a.role in (ImageRole.ATTACHMENT, ImageRole.PDF_EMBEDDED):
+        return True
+    if a.role == ImageRole.RENDERED_PAGE:
+        return (a.page_text_chars is not None
+                and a.page_text_chars <= PHOTOGRAPHIC_PAGE_MAX_TEXT_CHARS)
+    return False
 
 
 def _ef_value(field):
@@ -124,6 +149,18 @@ def _check_c3(q: QuoteRequest, images: List[ImageAsset]) -> tuple[bool, List[str
                         if a.hash not in assessed_hashes]
     if unassessed_given:
         return False, ["photo_room_mismatch"]
+
+    # Usable-photo universe (reviewer finding 4): "≥1 photo with
+    # mould_visible" requires at least one grounded mould-visible assessment
+    # on an image that is actually a photograph — attachment or pdf_embedded
+    # always, a rendered page only when its source page is a scan. A
+    # mould-visible assertion carried solely by the render of a typed form
+    # is a picture of a document, not photographic evidence (a17).
+    # Consistency below still runs over ALL grounded mould-visible photos, so
+    # a form-page assertion alongside a real photo is checked, not dropped.
+    usable_hashes = {a.hash for a in images if _is_usable_photo_asset(a)}
+    if not any(p.image_hash in usable_hashes for p in grounded):
+        return False, ["no_usable_photos"]
 
     # claimed room (only meaningful when exactly one claimed; C1 covers that,
     # but C3 is evaluated independently — if rooms_claimed != 1 we cannot match)
