@@ -349,8 +349,18 @@ def process_email(
     # "form". Empty Sender when the header is absent/unparseable.
     sender = Sender(display_name=parsed.from_display_name,
                     email=parsed.from_email)
+    # The Subject header is part of the email the requester wrote — often the
+    # most condensed statement of scope ("bathroom + garage ceiling getting
+    # worse") — so it must reach the extractor (reviewer finding 12: a second
+    # room named only in the subject was structurally invisible, a20). It is
+    # prepended as a labelled line ahead of the body; subject-derived fields
+    # keep source "email_body". FakeExtractor strips the prefix for its
+    # body-index lookup; the eval harness grounds against subject + body.
+    extraction_text = parsed.body_text
+    if parsed.subject:
+        extraction_text = f"Subject: {parsed.subject}\n\n{parsed.body_text}"
     try:
-        quote_request = extractor.extract(parsed.body_text, assets, sender)
+        quote_request = extractor.extract(extraction_text, assets, sender)
     except Exception as exc:
         # DECISION: extractor raising -> REVIEW. Per SPEC §6.4 a validation
         # failure after retry is reason "extraction_invalid"; any other

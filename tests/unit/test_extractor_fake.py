@@ -40,6 +40,22 @@ def test_fake_extractor_unknown_email_returns_empty():
     assert qr.email_id == "unknownid"
 
 
+def test_fake_extractor_body_index_resolves_with_subject_prefix():
+    """Reviewer finding 12: the pipeline prepends "Subject: ...\\n\\n" to the
+    extraction text. Fixture body indexes are keyed by the plain body, so the
+    fake must strip the prefix and still resolve no-image emails (g12)."""
+    fx = FakeExtractor.combined(GOLDEN, ADV)
+    g12 = json.loads(next(
+        f for f in (GOLDEN / "expected").glob("*.json")
+        if json.loads(f.read_text(encoding="utf-8"))["name"] == "g12_no_photos"
+    ).read_text(encoding="utf-8"))
+    prefixed = f"Subject: Mould quote - no photos yet\n\n{g12['body_text']}"
+    qr = fx.extract(prefixed, [])
+    assert qr.email_id == g12["email_id"]
+    # the plain body still resolves too (protocol callers without a subject)
+    assert fx.extract(g12["body_text"], []).email_id == g12["email_id"]
+
+
 def test_make_extractor_fake_no_fixtures():
     s = Settings(extractor=ExtractorSettings(provider="fake"))
     ex = make_extractor(s)

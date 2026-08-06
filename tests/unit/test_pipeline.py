@@ -282,6 +282,48 @@ class TestImageCaptureFailureForcesReview:
         assert "pipeline_error:image_store" in rec.review_reasons
 
 
+# --- Subject reaches the extractor (reviewer finding 12) --------------------
+
+
+class TestSubjectReachesExtractor:
+    """The Subject header must be part of the extraction input — a second
+    room named only in the subject was structurally invisible to every
+    extractor (reviewer finding 12; fixture a20)."""
+
+    def test_subject_prepended_to_extraction_text(self, tmp_path, cfg):
+        # a20's subject names the garage; its body claims a single room.
+        a20 = _eml(ADV, "a20_subject_only_second_room.eml")
+        seen = {}
+
+        class SpyExtractor:
+            def extract(self, body_text, images, sender=None):
+                seen["text"] = body_text
+                raise RuntimeError("spy stops the pipeline here")
+
+        process_email(a20, tmp_path / "out", cfg, SpyExtractor())
+        assert seen["text"].startswith("Subject: ")
+        assert "garage" in seen["text"], (
+            "subject-only evidence never reached the extractor (finding 12)")
+
+    def test_no_subject_leaves_body_untouched(self, tmp_path, cfg):
+        from email.message import EmailMessage
+        msg = EmailMessage()
+        msg["From"] = "a@b.com"  # no Subject header
+        msg.set_content("plain body only")
+        p = tmp_path / "nosubject.eml"
+        p.write_bytes(bytes(msg))
+        seen = {}
+
+        class SpyExtractor:
+            def extract(self, body_text, images, sender=None):
+                seen["text"] = body_text
+                raise RuntimeError("stop")
+
+        process_email(p, tmp_path / "out", cfg, SpyExtractor())
+        assert not seen["text"].startswith("Subject:")
+        assert "plain body only" in seen["text"]
+
+
 # --- page-cap forces REVIEW (reviewer finding 1) ---------------------------
 
 

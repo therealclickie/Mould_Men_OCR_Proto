@@ -127,6 +127,14 @@ class FakeExtractor:
                 email_id = parts[1]
         if not email_id and body_text:
             email_id = self._body_index.get(_body_key(body_text), "")
+            if not email_id:
+                # The pipeline prepends a "Subject: ..." line to the extraction
+                # text (reviewer finding 12); the fixture body index is keyed
+                # by the plain body, so strip the prefix and retry.
+                import re
+                stripped = re.sub(r"^\s*Subject:[^\n]*\n+", "", body_text,
+                                  count=1)
+                email_id = self._body_index.get(_body_key(stripped), "")
         if email_id and email_id in self._map:
             qr = self._map[email_id].model_copy(deep=True)
             # Ground the fixture's symbolic photo_assessment hashes against the

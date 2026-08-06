@@ -149,7 +149,10 @@ class AnthropicExtractor:
             content.append({"type": "text",
                             "text": "From header (sender identity, source=form):\n"
                                     + "; ".join(parts)})
-        content.append({"type": "text", "text": f"Email body:\n{body_text}"})
+        # ``body_text`` arrives from the pipeline with a labelled
+        # "Subject: ..." line ahead of the body when the email has a subject
+        # (reviewer finding 12) — the label below reflects that.
+        content.append({"type": "text", "text": f"Email (subject + body):\n{body_text}"})
         # Interleave a text identifier before each image block so the model can
         # emit the correct image_hash in photo_assessment (reviewer finding 7.2).
         # Without this the prompt demands hashes the model is never given, so

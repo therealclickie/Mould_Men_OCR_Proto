@@ -157,3 +157,49 @@ class TestEvidenceGrounding:
         ))
         v = _verify_evidence(q, BODY, stored_hashes=[])
         assert v == []
+
+
+class TestSubjectInGroundingCorpus:
+    """Reviewer finding 12: the subject is shown to the extractor, so
+    subject-sourced email_body evidence must ground, not false-flag."""
+
+    def test_gather_source_material_includes_subject(self, tmp_path):
+        from quote_intake.config import load_settings
+        from quote_intake.eval_harness import _gather_source_material
+        from tests.eml_builder import build_eml
+
+        raw = build_eml(
+            subject="bathroom + garage ceiling getting worse",
+            from_addr="a@b.com",
+            body_text="It's just the one room.",
+        )
+        p = tmp_path / "subject.eml"
+        p.write_bytes(raw)
+        body, pdf = _gather_source_material(p, load_settings())
+        assert "garage ceiling getting worse" in body
+        assert "just the one room" in body
+
+    def test_subject_sourced_evidence_grounds(self, tmp_path):
+        from quote_intake.config import load_settings
+        from quote_intake.eval_harness import _gather_source_material
+        from quote_intake.models import ExtractedField, RoomType
+        from tests.eml_builder import build_eml
+
+        raw = build_eml(
+            subject="Mould quote - garage ceiling",
+            from_addr="a@b.com",
+            body_text=BODY,
+        )
+        p = tmp_path / "subject2.eml"
+        p.write_bytes(raw)
+        body, _ = _gather_source_material(p, load_settings())
+        q = _qr_with(rooms_claimed=[ExtractedField(
+            value=RoomType.GARAGE, source=Source.EMAIL_BODY,
+            evidence="garage ceiling")])
+        # rooms_claimed is not in the representative check set, so verify via
+        # a checked field carrying subject-only evidence instead
+        q.urgency = ExtractedField(value=q.urgency.value,
+                                   source=Source.EMAIL_BODY,
+                                   evidence="Mould quote - garage ceiling")
+        v = _verify_evidence(q, body)
+        assert v == []
