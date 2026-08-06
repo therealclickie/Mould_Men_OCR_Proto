@@ -1,12 +1,13 @@
 {
-  "body_text": "Hi, I rent at 15 Coral St, Annerley QLD 4103. Mould in the bathroom, one room. 0422 333 444, ivan@tenant.com.au. This week please.\n",
-  "email_id": "b26237db03ffd3ec",
+  "body_text": "Hi, owner at 7 Hillcrest Rd, The Gap QLD 4061. Mould in the bathroom, one room, but I think it's also in the subfloor under the house. 0444 555 666, mia@x.com.au. ASAP.\n",
+  "email_id": "c3bb656d39d9e2b4",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "requester_not_authorised"
+    "escalation_subfloor_or_cavity",
+    "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g08_tenant_submitting",
+  "name": "g11_subfloor_mentioned",
   "quote_request": {
     "company": {
       "address": {
@@ -20,9 +21,11 @@
         "value": null
       }
     },
-    "email_id": "b26237db03ffd3ec",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.92,
+    "email_id": "c3bb656d39d9e2b4",
+    "escalation_signals": [
+      "subfloor_or_cavity"
+    ],
+    "model_confidence_single_room": 0.6,
     "notes": "",
     "photo_assessment": [
       {
@@ -44,9 +47,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4103",
+        "evidence": "4061",
         "source": "email_body",
-        "value": "4103"
+        "value": "4061"
       },
       "state": {
         "evidence": "QLD",
@@ -54,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "15 Coral St",
+        "evidence": "7 Hillcrest Rd",
         "source": "email_body",
-        "value": "15 Coral St"
+        "value": "7 Hillcrest Rd"
       },
       "suburb": {
-        "evidence": "Annerley",
+        "evidence": "The Gap",
         "source": "email_body",
-        "value": "Annerley"
+        "value": "The Gap"
       },
       "unit": {
         "evidence": "",
@@ -71,25 +74,25 @@
     },
     "requester": {
       "email": {
-        "evidence": "ivan@tenant.com.au",
+        "evidence": "mia@x.com.au",
         "source": "email_body",
-        "value": "ivan@tenant.com.au"
+        "value": "mia@x.com.au"
       },
       "name": {
-        "evidence": "Ivan Tenant",
+        "evidence": "Mia Owner",
         "source": "email_body",
-        "value": "Ivan Tenant"
+        "value": "Mia Owner"
       },
       "phone": {
-        "evidence": "0422 333 444",
+        "evidence": "0444 555 666",
         "source": "email_body",
-        "value": "0422 333 444"
+        "value": "0444 555 666"
       }
     },
     "requester_type": {
-      "evidence": "I rent at",
+      "evidence": "owner at",
       "source": "email_body",
-      "value": "tenant"
+      "value": "owner"
     },
     "room_count_assessed": {
       "evidence": "one bathroom",
@@ -111,9 +114,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "This week",
+      "evidence": "ASAP",
       "source": "email_body",
-      "value": "this_week"
+      "value": "asap"
     }
   }
 }

@@ -1,15 +1,14 @@
 {
-  "body_text": "Hi, owner at 8 Ridge Rd, Stafford QLD 4053. Mould in the bathroom, one room. Photos in the attached PDF. 0444 555 666, vince@x.com.au. ASAP.\n",
-  "email_id": "6360ff7586fbe14e",
-  "expected_checks": {
-    "pipeline_error": "pdf"
-  },
-  "expected_image_count": 0,
+  "body_text": "Hi, owner at 5 Cascade Ct, Ashgrove QLD 4060. The form says 1 room but really it's both bathrooms that need doing. 0433 444 555, una@x.com.au. ASAP.\n",
+  "email_id": "cea585c5dd987de1",
+  "expected_image_count": 1,
   "expected_review_reasons": [
-    "pipeline_error:pdf"
+    "room_count_not_one",
+    "room_count_ambiguous",
+    "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a08_corrupt_pdf",
+  "name": "a07_form_contradiction",
   "quote_request": {
     "company": {
       "address": {
@@ -23,11 +22,23 @@
         "value": null
       }
     },
-    "email_id": "6360ff7586fbe14e",
+    "email_id": "cea585c5dd987de1",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.0,
-    "notes": "corrupt PDF; pipeline_error expected",
-    "photo_assessment": [],
+    "model_confidence_single_room": 0.2,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bath.png",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      }
+    ],
     "pre_1980": {
       "evidence": "",
       "source": "absent",
@@ -35,9 +46,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4053",
+        "evidence": "4060",
         "source": "email_body",
-        "value": "4053"
+        "value": "4060"
       },
       "state": {
         "evidence": "QLD",
@@ -45,14 +56,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "8 Ridge Rd",
+        "evidence": "5 Cascade Ct",
         "source": "email_body",
-        "value": "8 Ridge Rd"
+        "value": "5 Cascade Ct"
       },
       "suburb": {
-        "evidence": "Stafford",
+        "evidence": "Ashgrove",
         "source": "email_body",
-        "value": "Stafford"
+        "value": "Ashgrove"
       },
       "unit": {
         "evidence": "",
@@ -62,19 +73,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "vince@x.com.au",
+        "evidence": "una@x.com.au",
         "source": "email_body",
-        "value": "vince@x.com.au"
+        "value": "una@x.com.au"
       },
       "name": {
-        "evidence": "Vince Owner",
+        "evidence": "Una Owner",
         "source": "email_body",
-        "value": "Vince Owner"
+        "value": "Una Owner"
       },
       "phone": {
-        "evidence": "0444 555 666",
+        "evidence": "0433 444 555",
         "source": "email_body",
-        "value": "0444 555 666"
+        "value": "0433 444 555"
       }
     },
     "requester_type": {
@@ -83,18 +94,18 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "ev",
-      "source": "absent",
-      "value": null
+      "evidence": "two bathrooms",
+      "source": "photo",
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "both bathrooms",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
-        "evidence": "bathroom",
+        "evidence": "both bathrooms",
         "source": "email_body",
         "value": "bathroom"
       }

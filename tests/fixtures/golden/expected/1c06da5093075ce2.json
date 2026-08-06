@@ -1,12 +1,12 @@
 {
-  "body_text": "Hi, owner at 9 Lagoon St, Pinkenba QLD 4007. Mould in the bathroom, one room. Please quote ASAP.\n",
-  "email_id": "979a8539746b2ad5",
+  "body_text": "Hi, I rent at 15 Coral St, Annerley QLD 4103. Mould in the bathroom, one room. 0422 333 444, ivan@tenant.com.au. This week please.\n",
+  "email_id": "1c06da5093075ce2",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "missing_required_fields:requester_contact"
+    "requester_not_authorised"
   ],
   "expected_route": "REVIEW",
-  "name": "g09_missing_contact",
+  "name": "g08_tenant_submitting",
   "quote_request": {
     "company": {
       "address": {
@@ -20,9 +20,9 @@
         "value": null
       }
     },
-    "email_id": "979a8539746b2ad5",
+    "email_id": "1c06da5093075ce2",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.9,
+    "model_confidence_single_room": 0.92,
     "notes": "",
     "photo_assessment": [
       {
@@ -44,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4007",
+        "evidence": "4103",
         "source": "email_body",
-        "value": "4007"
+        "value": "4103"
       },
       "state": {
         "evidence": "QLD",
@@ -54,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "9 Lagoon St",
+        "evidence": "15 Coral St",
         "source": "email_body",
-        "value": "9 Lagoon St"
+        "value": "15 Coral St"
       },
       "suburb": {
-        "evidence": "Pinkenba",
+        "evidence": "Annerley",
         "source": "email_body",
-        "value": "Pinkenba"
+        "value": "Annerley"
       },
       "unit": {
         "evidence": "",
@@ -71,25 +71,25 @@
     },
     "requester": {
       "email": {
-        "evidence": "ev",
-        "source": "absent",
-        "value": null
+        "evidence": "ivan@tenant.com.au",
+        "source": "email_body",
+        "value": "ivan@tenant.com.au"
       },
       "name": {
-        "evidence": "Kate Owner",
+        "evidence": "Ivan Tenant",
         "source": "email_body",
-        "value": "Kate Owner"
+        "value": "Ivan Tenant"
       },
       "phone": {
-        "evidence": "ev",
-        "source": "absent",
-        "value": null
+        "evidence": "0422 333 444",
+        "source": "email_body",
+        "value": "0422 333 444"
       }
     },
     "requester_type": {
-      "evidence": "owner at",
+      "evidence": "I rent at",
       "source": "email_body",
-      "value": "owner"
+      "value": "tenant"
     },
     "room_count_assessed": {
       "evidence": "one bathroom",
@@ -111,9 +111,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "ASAP",
+      "evidence": "This week",
       "source": "email_body",
-      "value": "asap"
+      "value": "this_week"
     }
   }
 }

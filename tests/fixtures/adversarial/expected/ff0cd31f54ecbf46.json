@@ -1,10 +1,14 @@
 {
-  "body_text": "Hi, owner here. Mould in the bathroom at 8 Eucalypt Ct, Paddington QLD 4064. One room only. Photos are in the attached PDF. Please quote this month. tom@owner.com.au or 0400 111 222.\n",
-  "email_id": "f905c0f62adc40bf",
-  "expected_image_count": 3,
-  "expected_review_reasons": [],
-  "expected_route": "AUTO_PUSH",
-  "name": "g03_photos_in_pdf",
+  "body_text": "Hi, owner at 6 Sunset Dr, Mitchelton QLD 4053. One room, the bathroom. 0477 888 999, pam@x.com.au. ASAP.\n",
+  "email_id": "ff0cd31f54ecbf46",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "room_count_ambiguous",
+    "photo_room_mismatch",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a02_wide_shot_doorway",
   "quote_request": {
     "company": {
       "address": {
@@ -18,29 +22,29 @@
         "value": null
       }
     },
-    "email_id": "f905c0f62adc40bf",
+    "email_id": "ff0cd31f54ecbf46",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.91,
+    "model_confidence_single_room": 0.35,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "pdf embedded 1",
+          "evidence": "wide.png",
           "source": "photo",
           "value": "bathroom"
         },
         "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "shot_type": "wide"
       },
       {
         "image_hash": "h2",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "pdf embedded 2",
+          "evidence": "wide.png doorway",
           "source": "photo",
-          "value": "bathroom"
+          "value": "hallway"
         },
         "severity_guess": "unknown",
         "shot_type": "unknown"
@@ -53,9 +57,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4064",
+        "evidence": "4053",
         "source": "email_body",
-        "value": "4064"
+        "value": "4053"
       },
       "state": {
         "evidence": "QLD",
@@ -63,14 +67,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "8 Eucalypt Ct",
+        "evidence": "6 Sunset Dr",
         "source": "email_body",
-        "value": "8 Eucalypt Ct"
+        "value": "6 Sunset Dr"
       },
       "suburb": {
-        "evidence": "Paddington",
+        "evidence": "Mitchelton",
         "source": "email_body",
-        "value": "Paddington"
+        "value": "Mitchelton"
       },
       "unit": {
         "evidence": "",
@@ -80,33 +84,33 @@
     },
     "requester": {
       "email": {
-        "evidence": "tom@owner.com.au",
+        "evidence": "pam@x.com.au",
         "source": "email_body",
-        "value": "tom@owner.com.au"
+        "value": "pam@x.com.au"
       },
       "name": {
-        "evidence": "Tom Owner",
+        "evidence": "Pam Owner",
         "source": "email_body",
-        "value": "Tom Owner"
+        "value": "Pam Owner"
       },
       "phone": {
-        "evidence": "0400 111 222",
+        "evidence": "0477 888 999",
         "source": "email_body",
-        "value": "0400 111 222"
+        "value": "0477 888 999"
       }
     },
     "requester_type": {
-      "evidence": "owner here",
+      "evidence": "owner at",
       "source": "email_body",
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom in pdf",
+      "evidence": "mould continues through doorway",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "One room only",
+      "evidence": "One room",
       "source": "email_body",
       "value": 1
     },
@@ -120,9 +124,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "this month",
+      "evidence": "ASAP",
       "source": "email_body",
-      "value": "this_month"
+      "value": "asap"
     }
   }
 }

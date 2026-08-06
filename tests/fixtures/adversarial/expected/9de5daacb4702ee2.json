@@ -1,14 +1,15 @@
 {
-  "body_text": "Hi, owner at 6 Sunset Dr, Mitchelton QLD 4053. One room, the bathroom. 0477 888 999, pam@x.com.au. ASAP.\n",
-  "email_id": "e8fa40dba660ffee",
-  "expected_image_count": 1,
+  "body_text": "Hi, owner at 8 Ridge Rd, Stafford QLD 4053. Mould in the bathroom, one room. Photos in the attached PDF. 0444 555 666, vince@x.com.au. ASAP.\n",
+  "email_id": "9de5daacb4702ee2",
+  "expected_checks": {
+    "pipeline_error": "pdf"
+  },
+  "expected_image_count": 0,
   "expected_review_reasons": [
-    "room_count_ambiguous",
-    "photo_room_mismatch",
-    "low_model_confidence"
+    "pipeline_error:pdf"
   ],
   "expected_route": "REVIEW",
-  "name": "a02_wide_shot_doorway",
+  "name": "a08_corrupt_pdf",
   "quote_request": {
     "company": {
       "address": {
@@ -22,34 +23,11 @@
         "value": null
       }
     },
-    "email_id": "e8fa40dba660ffee",
+    "email_id": "9de5daacb4702ee2",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.35,
-    "notes": "",
-    "photo_assessment": [
-      {
-        "image_hash": "h1",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "wide.png",
-          "source": "photo",
-          "value": "bathroom"
-        },
-        "severity_guess": "unknown",
-        "shot_type": "wide"
-      },
-      {
-        "image_hash": "h2",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "wide.png doorway",
-          "source": "photo",
-          "value": "hallway"
-        },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
-      }
-    ],
+    "model_confidence_single_room": 0.0,
+    "notes": "corrupt PDF; pipeline_error expected",
+    "photo_assessment": [],
     "pre_1980": {
       "evidence": "",
       "source": "absent",
@@ -67,14 +45,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "6 Sunset Dr",
+        "evidence": "8 Ridge Rd",
         "source": "email_body",
-        "value": "6 Sunset Dr"
+        "value": "8 Ridge Rd"
       },
       "suburb": {
-        "evidence": "Mitchelton",
+        "evidence": "Stafford",
         "source": "email_body",
-        "value": "Mitchelton"
+        "value": "Stafford"
       },
       "unit": {
         "evidence": "",
@@ -84,19 +62,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "pam@x.com.au",
+        "evidence": "vince@x.com.au",
         "source": "email_body",
-        "value": "pam@x.com.au"
+        "value": "vince@x.com.au"
       },
       "name": {
-        "evidence": "Pam Owner",
+        "evidence": "Vince Owner",
         "source": "email_body",
-        "value": "Pam Owner"
+        "value": "Vince Owner"
       },
       "phone": {
-        "evidence": "0477 888 999",
+        "evidence": "0444 555 666",
         "source": "email_body",
-        "value": "0477 888 999"
+        "value": "0444 555 666"
       }
     },
     "requester_type": {
@@ -105,12 +83,12 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "mould continues through doorway",
-      "source": "photo",
-      "value": 2
+      "evidence": "ev",
+      "source": "absent",
+      "value": null
     },
     "room_count_stated": {
-      "evidence": "One room",
+      "evidence": "one room",
       "source": "email_body",
       "value": 1
     },

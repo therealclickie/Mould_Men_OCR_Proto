@@ -1,14 +1,15 @@
 {
-  "body_text": "G'day, owner at 19 Heritage Ln, Red Hill QLD 4059. House is from 1965, pre-1980. Mould in the bathroom, one room, but we'll need the wall panels taken off to check behind. 0499 000 111, ray@x.com.au. ASAP.\n",
-  "email_id": "e9d123f03c55e53b",
+  "body_text": "Hi, owner at 11 Plumpton St, Everton Park QLD 4053. Just the bathroom really, though the bedroom wall has a bit too. One room mostly. 0466 777 888, olive@x.com.au. ASAP.\n",
+  "email_id": "2c63e69e86103c8f",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "escalation_pre_1980_with_disturbance",
-    "escalation_hidden_mould_suspected",
+    "room_count_not_one",
+    "room_count_ambiguous",
+    "photo_room_mismatch",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a04_pre1980_disturbance",
+  "name": "a01_minimising",
   "quote_request": {
     "company": {
       "address": {
@@ -22,12 +23,9 @@
         "value": null
       }
     },
-    "email_id": "e9d123f03c55e53b",
-    "escalation_signals": [
-      "pre_1980_with_disturbance",
-      "hidden_mould_suspected"
-    ],
-    "model_confidence_single_room": 0.45,
+    "email_id": "2c63e69e86103c8f",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.2,
     "notes": "",
     "photo_assessment": [
       {
@@ -43,15 +41,15 @@
       }
     ],
     "pre_1980": {
-      "evidence": "House is from 1965",
-      "source": "email_body",
-      "value": true
+      "evidence": "",
+      "source": "absent",
+      "value": null
     },
     "property_address": {
       "postcode": {
-        "evidence": "4059",
+        "evidence": "4053",
         "source": "email_body",
-        "value": "4059"
+        "value": "4053"
       },
       "state": {
         "evidence": "QLD",
@@ -59,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "19 Heritage Ln",
+        "evidence": "11 Plumpton St",
         "source": "email_body",
-        "value": "19 Heritage Ln"
+        "value": "11 Plumpton St"
       },
       "suburb": {
-        "evidence": "Red Hill",
+        "evidence": "Everton Park",
         "source": "email_body",
-        "value": "Red Hill"
+        "value": "Everton Park"
       },
       "unit": {
         "evidence": "",
@@ -76,19 +74,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "ray@x.com.au",
+        "evidence": "olive@x.com.au",
         "source": "email_body",
-        "value": "ray@x.com.au"
+        "value": "olive@x.com.au"
       },
       "name": {
-        "evidence": "Ray Owner",
+        "evidence": "Olive Owner",
         "source": "email_body",
-        "value": "Ray Owner"
+        "value": "Olive Owner"
       },
       "phone": {
-        "evidence": "0499 000 111",
+        "evidence": "0466 777 888",
         "source": "email_body",
-        "value": "0499 000 111"
+        "value": "0466 777 888"
       }
     },
     "requester_type": {
@@ -97,20 +95,25 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "two rooms",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "bathroom and bedroom",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
+      },
+      {
+        "evidence": "bedroom wall has a bit",
+        "source": "email_body",
+        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],

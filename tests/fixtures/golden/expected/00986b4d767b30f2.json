@@ -1,14 +1,12 @@
 {
-  "body_text": "Hi, owner at 1 Jacaranda St, Toowong QLD 4066. Just mould in the bathroom, one room. 0411 222 333, helen@x.com.au. ASAP please.\n",
-  "email_id": "e99691f3d46bab0f",
-  "expected_image_count": 2,
+  "body_text": "G'day, owner at 44 Margaret St, Toowoomba QLD 4350. Mould in the bathroom, one room. 0433 444 555, liam@x.com.au. ASAP.\n",
+  "email_id": "00986b4d767b30f2",
+  "expected_image_count": 1,
   "expected_review_reasons": [
-    "room_count_ambiguous",
-    "photo_room_mismatch",
-    "low_model_confidence"
+    "out_of_service_zone"
   ],
   "expected_route": "REVIEW",
-  "name": "g07_text_one_photos_two",
+  "name": "g10_regional_out_of_zone",
   "quote_request": {
     "company": {
       "address": {
@@ -22,29 +20,18 @@
         "value": null
       }
     },
-    "email_id": "e99691f3d46bab0f",
+    "email_id": "00986b4d767b30f2",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.4,
+    "model_confidence_single_room": 0.91,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "p1.png",
+          "evidence": "bath.png",
           "source": "photo",
           "value": "bathroom"
-        },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
-      },
-      {
-        "image_hash": "h2",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "p2.png",
-          "source": "photo",
-          "value": "bedroom"
         },
         "severity_guess": "unknown",
         "shot_type": "unknown"
@@ -57,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4066",
+        "evidence": "4350",
         "source": "email_body",
-        "value": "4066"
+        "value": "4350"
       },
       "state": {
         "evidence": "QLD",
@@ -67,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "1 Jacaranda St",
+        "evidence": "44 Margaret St",
         "source": "email_body",
-        "value": "1 Jacaranda St"
+        "value": "44 Margaret St"
       },
       "suburb": {
-        "evidence": "Toowong",
+        "evidence": "Toowoomba",
         "source": "email_body",
-        "value": "Toowong"
+        "value": "Toowoomba"
       },
       "unit": {
         "evidence": "",
@@ -84,19 +71,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "helen@x.com.au",
+        "evidence": "liam@x.com.au",
         "source": "email_body",
-        "value": "helen@x.com.au"
+        "value": "liam@x.com.au"
       },
       "name": {
-        "evidence": "Helen Owner",
+        "evidence": "Liam Owner",
         "source": "email_body",
-        "value": "Helen Owner"
+        "value": "Liam Owner"
       },
       "phone": {
-        "evidence": "0411 222 333",
+        "evidence": "0433 444 555",
         "source": "email_body",
-        "value": "0411 222 333"
+        "value": "0433 444 555"
       }
     },
     "requester_type": {
@@ -105,9 +92,9 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "two distinct rooms in photos",
+      "evidence": "one bathroom",
       "source": "photo",
-      "value": 2
+      "value": 1
     },
     "room_count_stated": {
       "evidence": "one room",
@@ -122,7 +109,7 @@
       }
     ],
     "secondary_contacts": [],
-    "service_zone": "SEQ",
+    "service_zone": "OUT_OF_ZONE",
     "urgency": {
       "evidence": "ASAP",
       "source": "email_body",

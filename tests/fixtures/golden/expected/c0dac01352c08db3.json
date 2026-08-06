@@ -1,10 +1,10 @@
 {
-  "body_text": "Hi Mouldmen,\n\nI'm the owner of 12 Main St, Toowong QLD 4066 and I've got mould in the bathroom. Just the one room. My mobile is 0412 345 678, email jane@example.com.au. Could you quote ASAP please?\n\nThree photos attached.\n\nThanks, Jane\n",
-  "email_id": "8e2d13f404fb0439",
-  "expected_image_count": 3,
+  "body_text": "G'day, owner of 3 Wattle St, Red Hill QLD 4059. One bathroom with mould. Scanned the room report (PDF, no text just images). Please quote ASAP. Frank, 0455 666 777, frank@bigpond.com.au\n",
+  "email_id": "c0dac01352c08db3",
+  "expected_image_count": 2,
   "expected_review_reasons": [],
   "expected_route": "AUTO_PUSH",
-  "name": "g01_clean_bathroom_owner",
+  "name": "g05_scanned_pdf",
   "quote_request": {
     "company": {
       "address": {
@@ -18,38 +18,16 @@
         "value": null
       }
     },
-    "email_id": "8e2d13f404fb0439",
+    "email_id": "c0dac01352c08db3",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.96,
+    "model_confidence_single_room": 0.9,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath1.png",
-          "source": "photo",
-          "value": "bathroom"
-        },
-        "severity_guess": "moderate",
-        "shot_type": "unknown"
-      },
-      {
-        "image_hash": "h2",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "bath2.png",
-          "source": "photo",
-          "value": "bathroom"
-        },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
-      },
-      {
-        "image_hash": "h3",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "bath3.png",
+          "evidence": "scan page 1",
           "source": "photo",
           "value": "bathroom"
         },
@@ -64,9 +42,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4066",
+        "evidence": "4059",
         "source": "email_body",
-        "value": "4066"
+        "value": "4059"
       },
       "state": {
         "evidence": "QLD",
@@ -74,14 +52,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "12 Main St",
+        "evidence": "3 Wattle St",
         "source": "email_body",
-        "value": "12 Main St"
+        "value": "3 Wattle St"
       },
       "suburb": {
-        "evidence": "Toowong",
+        "evidence": "Red Hill",
         "source": "email_body",
-        "value": "Toowong"
+        "value": "Red Hill"
       },
       "unit": {
         "evidence": "",
@@ -91,33 +69,33 @@
     },
     "requester": {
       "email": {
-        "evidence": "jane@example.com.au",
+        "evidence": "frank@bigpond.com.au",
         "source": "email_body",
-        "value": "jane@example.com.au"
+        "value": "frank@bigpond.com.au"
       },
       "name": {
-        "evidence": "Jane Smith",
+        "evidence": "Frank Owner",
         "source": "email_body",
-        "value": "Jane Smith"
+        "value": "Frank Owner"
       },
       "phone": {
-        "evidence": "0412 345 678",
+        "evidence": "0455 666 777",
         "source": "email_body",
-        "value": "0412 345 678"
+        "value": "0455 666 777"
       }
     },
     "requester_type": {
-      "evidence": "I'm the owner",
+      "evidence": "owner of",
       "source": "email_body",
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "single bathroom across 3 photos",
+      "evidence": "one bathroom in scan",
       "source": "photo",
       "value": 1
     },
     "room_count_stated": {
-      "evidence": "Just the one room",
+      "evidence": "One bathroom",
       "source": "email_body",
       "value": 1
     },

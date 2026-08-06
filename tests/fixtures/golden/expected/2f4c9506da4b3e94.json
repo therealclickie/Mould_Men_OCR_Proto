@@ -1,10 +1,12 @@
 {
-  "body_text": "Hello,\n\nI'm the property manager for 5 Gumleaf Way, Indooroopilly QLD 4068. The tenant has reported mould in the bathroom only.\n\nTenant: Mr Bob Tenant, 0488 999 000, bob.tenant@email.com\n\nPlease quote this week.\n\nRegards, Sarah PM, Acme Property Management\n",
-  "email_id": "dc384e58693d4ffe",
+  "body_text": "Hi, owner at 9 Lagoon St, Pinkenba QLD 4007. Mould in the bathroom, one room. Please quote ASAP.\n",
+  "email_id": "2f4c9506da4b3e94",
   "expected_image_count": 1,
-  "expected_review_reasons": [],
-  "expected_route": "AUTO_PUSH",
-  "name": "g02_pm_with_tenant",
+  "expected_review_reasons": [
+    "missing_required_fields:requester_contact"
+  ],
+  "expected_route": "REVIEW",
+  "name": "g09_missing_contact",
   "quote_request": {
     "company": {
       "address": {
@@ -13,14 +15,14 @@
         "value": null
       },
       "name": {
-        "evidence": "Acme",
-        "source": "email_body",
-        "value": "Acme Property Management"
+        "evidence": "",
+        "source": "absent",
+        "value": null
       }
     },
-    "email_id": "dc384e58693d4ffe",
+    "email_id": "2f4c9506da4b3e94",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.93,
+    "model_confidence_single_room": 0.9,
     "notes": "",
     "photo_assessment": [
       {
@@ -42,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4068",
+        "evidence": "4007",
         "source": "email_body",
-        "value": "4068"
+        "value": "4007"
       },
       "state": {
         "evidence": "QLD",
@@ -52,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "5 Gumleaf Way",
+        "evidence": "9 Lagoon St",
         "source": "email_body",
-        "value": "5 Gumleaf Way"
+        "value": "9 Lagoon St"
       },
       "suburb": {
-        "evidence": "Indooroopilly",
+        "evidence": "Pinkenba",
         "source": "email_body",
-        "value": "Indooroopilly"
+        "value": "Pinkenba"
       },
       "unit": {
         "evidence": "",
@@ -69,25 +71,25 @@
     },
     "requester": {
       "email": {
-        "evidence": "pm@acme.com.au",
-        "source": "email_body",
-        "value": "pm@acme.com.au"
+        "evidence": "ev",
+        "source": "absent",
+        "value": null
       },
       "name": {
-        "evidence": "Sarah PM",
+        "evidence": "Kate Owner",
         "source": "email_body",
-        "value": "Sarah PM"
+        "value": "Kate Owner"
       },
       "phone": {
         "evidence": "ev",
         "source": "absent",
-        "value": "0412 000 000"
+        "value": null
       }
     },
     "requester_type": {
-      "evidence": "property manager",
+      "evidence": "owner at",
       "source": "email_body",
-      "value": "property_manager"
+      "value": "owner"
     },
     "room_count_assessed": {
       "evidence": "one bathroom",
@@ -95,7 +97,7 @@
       "value": 1
     },
     "room_count_stated": {
-      "evidence": "bathroom only",
+      "evidence": "one room",
       "source": "email_body",
       "value": 1
     },
@@ -106,30 +108,12 @@
         "value": "bathroom"
       }
     ],
-    "secondary_contacts": [
-      {
-        "email": {
-          "evidence": "bob.tenant@email.com",
-          "source": "email_body",
-          "value": "bob.tenant@email.com"
-        },
-        "name": {
-          "evidence": "Mr Bob Tenant",
-          "source": "email_body",
-          "value": "Mr Bob Tenant"
-        },
-        "phone": {
-          "evidence": "0488 999 000",
-          "source": "email_body",
-          "value": "0488 999 000"
-        }
-      }
-    ],
+    "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "this week",
+      "evidence": "ASAP",
       "source": "email_body",
-      "value": "this_week"
+      "value": "asap"
     }
   }
 }

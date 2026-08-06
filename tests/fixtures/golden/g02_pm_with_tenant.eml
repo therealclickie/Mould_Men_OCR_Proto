@@ -3,9 +3,9 @@ From: Acme Property Management <pm@acme.com.au>
 To: quotes@mouldmen.com.au
 Date: Thu, 15 Jan 2026 09:30:00 +0000
 MIME-Version: 1.0
-Content-Type: multipart/mixed; boundary="===============2274416705599220197=="
+Content-Type: multipart/mixed; boundary="----=_Part_e71b7df039e1c8fdb218d7e4"
 
---===============2274416705599220197==
+------=_Part_e71b7df039e1c8fdb218d7e4
 Content-Type: text/plain; charset="utf-8"
 Content-Transfer-Encoding: quoted-printable
 
@@ -20,7 +20,7 @@ Please quote this week.
 
 Regards, Sarah PM, Acme Property Management
 
---===============2274416705599220197==
+------=_Part_e71b7df039e1c8fdb218d7e4
 Content-Type: image/png
 Content-Transfer-Encoding: base64
 Content-Disposition: attachment; filename="bath.png"
@@ -41,4 +41,4 @@ IXYnxO6E2J0QuxNid0LsTojdCbE7IXYnxO6E2J0QuxNid0LsTojdCbE7IXYnxO6E2J0QuxNid0Ls
 TojdCbE7IXYnxO6E2J0QuxNid0LsTojdCbE7IXYnxO6E2J0QuzM6LkwGAtrprfWdAAAAAElFTkSu
 QmCC
 
---===============2274416705599220197==--
+------=_Part_e71b7df039e1c8fdb218d7e4--

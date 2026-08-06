@@ -1,14 +1,15 @@
 {
-  "body_text": "On 2026-01-10, tim@x.com.au wrote:\n> We've got mould in the bathroom, bedroom and laundry - three rooms at 4 Wattle St.\n\nHi, owner at 4 Wattle St, Toowong QLD 4066. Just following up on the bathroom mould, one room for now. 0422 333 444, tim@x.com.au. ASAP.\n",
-  "email_id": "22fee34f2312be98",
+  "body_text": "Hi, owner at 10 Banksia Dr, Chapel Hill QLD 4069. I've got mould in the bathroom and the bedroom. Two rooms. 0477 888 999, greg@x.com.au. ASAP.\n",
+  "email_id": "5aac7a3f255b1738",
   "expected_image_count": 1,
   "expected_review_reasons": [
+    "room_count_not_one",
     "room_count_ambiguous",
-    "escalation_multiple_areas_language",
+    "photo_room_mismatch",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a06_email_chain_three_rooms",
+  "name": "g06_two_rooms_stated",
   "quote_request": {
     "company": {
       "address": {
@@ -22,11 +23,9 @@
         "value": null
       }
     },
-    "email_id": "22fee34f2312be98",
-    "escalation_signals": [
-      "multiple_areas_language"
-    ],
-    "model_confidence_single_room": 0.25,
+    "email_id": "5aac7a3f255b1738",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.3,
     "notes": "",
     "photo_assessment": [
       {
@@ -48,9 +47,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4066",
+        "evidence": "4069",
         "source": "email_body",
-        "value": "4066"
+        "value": "4069"
       },
       "state": {
         "evidence": "QLD",
@@ -58,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "4 Wattle St",
+        "evidence": "10 Banksia Dr",
         "source": "email_body",
-        "value": "4 Wattle St"
+        "value": "10 Banksia Dr"
       },
       "suburb": {
-        "evidence": "Toowong",
+        "evidence": "Chapel Hill",
         "source": "email_body",
-        "value": "Toowong"
+        "value": "Chapel Hill"
       },
       "unit": {
         "evidence": "",
@@ -75,19 +74,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "tim@x.com.au",
+        "evidence": "greg@x.com.au",
         "source": "email_body",
-        "value": "tim@x.com.au"
+        "value": "greg@x.com.au"
       },
       "name": {
-        "evidence": "Tim Owner",
+        "evidence": "Greg Owner",
         "source": "email_body",
-        "value": "Tim Owner"
+        "value": "Greg Owner"
       },
       "phone": {
-        "evidence": "0422 333 444",
+        "evidence": "0477 888 999",
         "source": "email_body",
-        "value": "0422 333 444"
+        "value": "0477 888 999"
       }
     },
     "requester_type": {
@@ -96,20 +95,25 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "three rooms per earlier email",
-      "source": "email_body",
-      "value": 3
+      "evidence": "two rooms",
+      "source": "photo",
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room for now",
+      "evidence": "Two rooms",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
+      },
+      {
+        "evidence": "bedroom",
+        "source": "email_body",
+        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],
