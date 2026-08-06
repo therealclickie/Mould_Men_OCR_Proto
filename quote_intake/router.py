@@ -66,7 +66,7 @@ def _check_c2(q: QuoteRequest) -> tuple[bool, List[str]]:
 
 
 def _check_c3(q: QuoteRequest, images: List[ImageAsset]) -> tuple[bool, List[str]]:
-    """Photo consistency (SPEC §8 C3; reviewer finding 2).
+    """Photo consistency (SPEC §8 C3; reviewer findings 2 + round-4 finding 2).
 
     ≥1 photo with mould_visible whose image_hash corresponds to an actually
     stored image; all mould-visible photos share one room_type_guess matching
@@ -75,7 +75,14 @@ def _check_c3(q: QuoteRequest, images: List[ImageAsset]) -> tuple[bool, List[str
     The LLM's photo_assessment is an assertion — C3 must cross-check it against
     the images the pipeline actually stored (SPEC §4.1: confidence is derived,
     not asserted). A mould-visible assessment that references no stored image
-    is a hallucination and cannot satisfy C3.
+    is a hallucination and **fails C3** (reviewer round-4 finding 2): a bad
+    hash is itself evidence of extractor unreliability, and the model receives
+    hash labels per image so it can mislabel, typo, or reference an
+    embedded-image hash it was never sent. The earlier round-1 fix *dropped*
+    such assessments and ran the consistency check over the grounded remainder
+    — which let a hallucinated second-room assessment vanish and the gate
+    pass. Per the spec's wording ("all mould-visible photos"), an ungrounded
+    mould-visible assessment must fail C3, not disappear.
     """
     mould_photos = [p for p in q.photo_assessment if p.mould_visible]
     if not mould_photos:
@@ -87,10 +94,22 @@ def _check_c3(q: QuoteRequest, images: List[ImageAsset]) -> tuple[bool, List[str
     if not stored_hashes:
         # no images stored at all -> any photo_assessment is ungrounded
         return False, ["no_usable_photos"]
+
+    # DECISION (reviewer round-4 finding 2): a mould-visible assessment whose
+    # image_hash matches no stored image is a hallucination. It must FAIL C3,
+    # not be silently dropped. Dropping it let a second-room hallucination
+    # vanish and the gate pass AUTO_PUSH — a live-reachable hole.
     grounded = [p for p in mould_photos if p.image_hash in stored_hashes]
-    if not grounded:
-        # mould-visible assessments exist but none map to a real stored image
-        return False, ["no_usable_photos"]
+    ungrounded = [p for p in mould_photos if p.image_hash not in stored_hashes]
+    if ungrounded:
+        # If there are no grounded mould-visible photos at all, the gate has
+        # nothing usable -> no_usable_photos. If some are grounded but others
+        # are hallucinated, the bad hash is a consistency failure ->
+        # photo_room_mismatch (the partial-hallucination case of round-4
+        # finding 2). Either way the gate fails; it never silently drops.
+        if not grounded:
+            return False, ["no_usable_photos"]
+        return False, ["photo_room_mismatch"]
 
     # claimed room (only meaningful when exactly one claimed; C1 covers that,
     # but C3 is evaluated independently — if rooms_claimed != 1 we cannot match)

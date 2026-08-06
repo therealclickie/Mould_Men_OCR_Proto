@@ -211,6 +211,53 @@ class TestC3:
         assert d.checks["C3"] is False
         assert "photo_room_mismatch" in d.review_reasons
 
+    def test_ungrounded_mould_visible_assessment_fails_c3(self, cfg, one_image):
+        """Reviewer round-4 finding 2 (regression): a mould-visible assessment
+        whose image_hash matches no stored image must FAIL C3, not be silently
+        dropped. The old code dropped ungrounded assessments and ran the
+        consistency check over the grounded remainder, so one grounded
+        bathroom + one hallucinated bedroom (both mould_visible, single
+        bathroom claimed, confidence 0.95) wrongly routed AUTO_PUSH. The
+        hallucinated second-room assessment is evidence of extractor
+        unreliability and must block the gate."""
+        q = _base_q(
+            model_confidence_single_room=0.95,
+            photo_assessment=[
+                PhotoAssessment(image_hash="h1", mould_visible=True,
+                                room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO)),
+                PhotoAssessment(image_hash="hallucinated999", mould_visible=True,
+                                room_type_guess=ef(RoomType.BEDROOM, Source.PHOTO)),
+            ],
+        )
+        # one_image = [_asset("h1")] — only h1 is stored
+        d = route(q, one_image, cfg)
+        assert d.checks["C3"] is False, (
+            "ungrounded mould-visible assessment must fail C3 (round-4 finding 2)")
+        assert d.route == Route.REVIEW, (
+            "the partial-hallucination extraction must NOT route AUTO_PUSH "
+            "(round-4 finding 2 gate hole)")
+        assert "photo_room_mismatch" in d.review_reasons
+
+    def test_ungrounded_mould_visible_blocks_even_when_guess_matches(self, cfg, one_image):
+        """A stricter variant: the ungrounded assessment even *agrees* with
+        the claimed room, yet because its hash matches no stored image the
+        gate must still fail — the bad hash alone is the failure (round-4
+        finding 2). Without this, the model could satisfy C3 by echoing the
+        claimed room on a phantom image."""
+        q = _base_q(
+            model_confidence_single_room=0.95,
+            photo_assessment=[
+                PhotoAssessment(image_hash="h1", mould_visible=True,
+                                room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO)),
+                PhotoAssessment(image_hash="phantomaaa", mould_visible=True,
+                                room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO)),
+            ],
+        )
+        d = route(q, one_image, cfg)
+        assert d.checks["C3"] is False
+        assert d.route == Route.REVIEW
+        assert "photo_room_mismatch" in d.review_reasons
+
 
 # --- C4: no escalation signals ---------------------------------------------
 
