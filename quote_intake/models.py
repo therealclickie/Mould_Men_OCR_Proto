@@ -268,6 +268,10 @@ class ParsedEmail(BaseModel):
     date: str = ""
     body_text: str = ""
     attachments: List[Attachment] = Field(default_factory=list)
+    # Image parts whose payload could not be decoded (reviewer findings 5+11).
+    # The pipeline forces REVIEW when non-empty: photographic evidence the
+    # system could not read must never vanish silently (SPEC §4.2).
+    failed_image_parts: List[str] = Field(default_factory=list)
     raw_bytes: bytes = b""
     parse_error: Optional[str] = None  # set when malformed
 

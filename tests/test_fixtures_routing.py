@@ -58,6 +58,14 @@ def _synthetic_images(data) -> list[ImageAsset]:
 
 
 def _assert_routing(data, set_label):
+    # pipeline_error fixtures (a08 corrupt PDF, a18 unreadable image) expect a
+    # route the *pipeline* forces — the bare router never sees the error, so
+    # both the reason and the route assertion defer to the pipeline-level
+    # tests (test_pipeline_golden.test_adversarial_all_review and the unit
+    # pipeline tests). Round-6 review, Finding 5 test-harness note.
+    if any(r.startswith("pipeline_error")
+           for r in data["expected_review_reasons"]):
+        return
     qr = QuoteRequest.model_validate(data["quote_request"])
     cfg = load_settings()
     # service_zone may need recomputation if the expected JSON's postcode-based
@@ -70,11 +78,7 @@ def _assert_routing(data, set_label):
     expected_route = Route(data["expected_route"])
     assert decision.route == expected_route, (
         f"{set_label} {data.get('name')}: route {decision.route} != {expected_route}")
-    # A08 expects a pipeline_error reason which the router never emits; skip
-    # reason equality for pipeline_error fixtures (the pipeline test covers it).
     expected_reasons = data["expected_review_reasons"]
-    if any(r.startswith("pipeline_error") for r in expected_reasons):
-        return
     # Reasons are a set; the router emits in C1->C8 order but the expected
     # JSON lists them in logical order. Compare as sets.
     assert set(decision.review_reasons) == set(expected_reasons), (

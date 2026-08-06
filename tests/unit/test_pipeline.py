@@ -182,6 +182,106 @@ class TestNoErrorAutoPush:
         assert rec.route != Route.AUTO_PUSH
 
 
+# --- image capture failures force REVIEW (reviewer findings 5 + 11) --------
+
+
+class TestImageCaptureFailureForcesReview:
+    """A photo the pipeline could not collect (parser) or store must force
+    REVIEW with reason pipeline_error:image_store — a contained exception can
+    never yield AUTO_PUSH (SPEC §4.2; reviewer findings 5 + 11; fixture a18)."""
+
+    def test_a18_unreadable_attachment_forces_review(self, tmp_path, cfg,
+                                                     fake_extractor):
+        """a18: second photo is a truncated JPEG the store cannot decode. The
+        remaining evidence passes C1-C8, but the unreadable photo could show a
+        second room, so the route must be REVIEW."""
+        a18 = _eml(ADV, "a18_unreadable_second_photo.eml")
+        rec = process_email(a18, tmp_path / "out", cfg, fake_extractor)
+        assert rec.route == Route.REVIEW
+        assert "pipeline_error:image_store" in rec.review_reasons
+        # the reason lands in decision.json and the decision log too
+        decision = json.loads((Path(rec.output_dir) / "decision.json").read_text())
+        assert "pipeline_error:image_store" in decision["review_reasons"]
+        log_line = (tmp_path / "out" / "decisions.jsonl").read_text().strip()
+        assert "pipeline_error:image_store" in log_line
+
+    def test_store_failure_overrides_passing_extraction(self, tmp_path,
+                                                        monkeypatch):
+        """Force the store itself to fail on one attachment of an otherwise
+        AUTO_PUSH-clean email; the route must flip to REVIEW."""
+        cfg = load_settings()
+        cfg.extractor = ExtractorSettings(provider="fake")
+        g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
+        raw = g01.read_bytes()
+        email_id = hashlib.sha256(raw).hexdigest()[:16]
+        fake = FakeExtractor({email_id: _passing_quote_request(email_id)})
+
+        from quote_intake.image_store import ImageStore
+        real_store = ImageStore.store_attachment
+        calls = {"n": 0}
+
+        def flaky_store(self, email_id, raw_bytes, *, filename):
+            calls["n"] += 1
+            if calls["n"] == 2:
+                raise OSError("disk hiccup")
+            return real_store(self, email_id, raw_bytes, filename=filename)
+
+        monkeypatch.setattr(ImageStore, "store_attachment", flaky_store)
+        rec = process_email(g01, tmp_path / "out", cfg, fake)
+        assert rec.route == Route.REVIEW
+        assert "pipeline_error:image_store" in rec.review_reasons
+
+    def test_parser_level_collection_failure_forces_review(self, tmp_path,
+                                                           monkeypatch):
+        """An image part the parser records as failed (finding 11's
+        failed_image_parts) must force REVIEW even when everything that *was*
+        collected passes C1-C8."""
+        cfg = load_settings()
+        cfg.extractor = ExtractorSettings(provider="fake")
+        g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
+        raw = g01.read_bytes()
+        email_id = hashlib.sha256(raw).hexdigest()[:16]
+        fake = FakeExtractor({email_id: _passing_quote_request(email_id)})
+
+        import quote_intake.pipeline as pipeline_mod
+        real_parse = pipeline_mod.parse_eml
+
+        def parse_with_failure(path):
+            parsed = real_parse(path)
+            parsed.failed_image_parts.append("inline_image_2.jpg")
+            return parsed
+
+        monkeypatch.setattr(pipeline_mod, "parse_eml", parse_with_failure)
+        rec = process_email(g01, tmp_path / "out", cfg, fake)
+        assert rec.route == Route.REVIEW
+        assert "pipeline_error:image_store" in rec.review_reasons
+
+    def test_store_failure_reason_kept_when_extraction_also_fails(self,
+                                                                  tmp_path,
+                                                                  monkeypatch):
+        """Mirrors R1 for image-store failures: the reason must survive a
+        subsequent extraction failure."""
+        cfg = load_settings()
+        cfg.extractor = ExtractorSettings(provider="fake")
+        g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
+
+        from quote_intake.image_store import ImageStore
+
+        def always_fail(self, email_id, raw_bytes, *, filename):
+            raise OSError("disk gone")
+
+        monkeypatch.setattr(ImageStore, "store_attachment", always_fail)
+
+        class BoomExtractor:
+            def extract(self, body_text, images, sender=None):
+                raise RuntimeError("model exploded")
+
+        rec = process_email(g01, tmp_path / "out", cfg, BoomExtractor())
+        assert rec.route == Route.REVIEW
+        assert "pipeline_error:extract" in rec.review_reasons
+        assert "pipeline_error:image_store" in rec.review_reasons
+
+
 # --- page-cap forces REVIEW (reviewer finding 1) ---------------------------
 
 
