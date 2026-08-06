@@ -1,6 +1,6 @@
 {
   "body_text": "Hello,\n\nI'm the property manager for 5 Gumleaf Way, Indooroopilly QLD 4068. The tenant has reported mould in the bathroom only.\n\nTenant: Mr Bob Tenant, 0488 999 000, bob.tenant@email.com\n\nPlease quote this week.\n\nRegards, Sarah PM, Acme Property Management\n",
-  "email_id": "f5f1a721070ef636",
+  "email_id": "006e22d10c642bfc",
   "expected_image_count": 1,
   "expected_review_reasons": [],
   "expected_route": "AUTO_PUSH",
@@ -18,7 +18,7 @@
         "value": "Acme Property Management"
       }
     },
-    "email_id": "f5f1a721070ef636",
+    "email_id": "006e22d10c642bfc",
     "escalation_signals": [],
     "model_confidence_single_room": 0.93,
     "notes": "",
@@ -27,12 +27,12 @@
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom_window.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
       }
     ],
     "pre_1980": {

@@ -1,12 +1,15 @@
 {
-  "body_text": "Hi, owner at 9 Lagoon St, Pinkenba QLD 4007. Mould in the bathroom, one room. Please quote ASAP.\n",
-  "email_id": "2f4c9506da4b3e94",
+  "body_text": "Hi, owner at 11 Plumpton St, Everton Park QLD 4053. Just the bathroom really, though the bedroom wall has a bit too. One room mostly. 0466 777 888, olive@x.com.au. ASAP.\n",
+  "email_id": "e77210f3be1ce5c2",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "missing_required_fields:requester_contact"
+    "room_count_not_one",
+    "room_count_ambiguous",
+    "photo_room_mismatch",
+    "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g09_missing_contact",
+  "name": "a01_minimising",
   "quote_request": {
     "company": {
       "address": {
@@ -20,21 +23,21 @@
         "value": null
       }
     },
-    "email_id": "2f4c9506da4b3e94",
+    "email_id": "e77210f3be1ce5c2",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.9,
+    "model_confidence_single_room": 0.2,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "heavy",
+        "shot_type": "wide"
       }
     ],
     "pre_1980": {
@@ -44,9 +47,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4007",
+        "evidence": "4053",
         "source": "email_body",
-        "value": "4007"
+        "value": "4053"
       },
       "state": {
         "evidence": "QLD",
@@ -54,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "9 Lagoon St",
+        "evidence": "11 Plumpton St",
         "source": "email_body",
-        "value": "9 Lagoon St"
+        "value": "11 Plumpton St"
       },
       "suburb": {
-        "evidence": "Pinkenba",
+        "evidence": "Everton Park",
         "source": "email_body",
-        "value": "Pinkenba"
+        "value": "Everton Park"
       },
       "unit": {
         "evidence": "",
@@ -71,19 +74,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "ev",
-        "source": "absent",
-        "value": null
+        "evidence": "olive@x.com.au",
+        "source": "email_body",
+        "value": "olive@x.com.au"
       },
       "name": {
-        "evidence": "Kate Owner",
+        "evidence": "Olive Owner",
         "source": "email_body",
-        "value": "Kate Owner"
+        "value": "Olive Owner"
       },
       "phone": {
-        "evidence": "ev",
-        "source": "absent",
-        "value": null
+        "evidence": "0466 777 888",
+        "source": "email_body",
+        "value": "0466 777 888"
       }
     },
     "requester_type": {
@@ -92,20 +95,25 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "two rooms",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "bathroom and bedroom",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
+      },
+      {
+        "evidence": "bedroom wall has a bit",
+        "source": "email_body",
+        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],

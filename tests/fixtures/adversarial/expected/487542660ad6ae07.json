@@ -1,15 +1,14 @@
 {
-  "body_text": "Hi, owner at 11 Plumpton St, Everton Park QLD 4053. Just the bathroom really, though the bedroom wall has a bit too. One room mostly. 0466 777 888, olive@x.com.au. ASAP.\n",
-  "email_id": "2c63e69e86103c8f",
+  "body_text": "Hi, owner at 5 Cascade Ct, Ashgrove QLD 4060. The form says 1 room but really it's both bathrooms that need doing. 0433 444 555, una@x.com.au. ASAP.\n",
+  "email_id": "487542660ad6ae07",
   "expected_image_count": 1,
   "expected_review_reasons": [
     "room_count_not_one",
     "room_count_ambiguous",
-    "photo_room_mismatch",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a01_minimising",
+  "name": "a07_form_contradiction",
   "quote_request": {
     "company": {
       "address": {
@@ -23,7 +22,7 @@
         "value": null
       }
     },
-    "email_id": "2c63e69e86103c8f",
+    "email_id": "487542660ad6ae07",
     "escalation_signals": [],
     "model_confidence_single_room": 0.2,
     "notes": "",
@@ -32,12 +31,12 @@
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
       }
     ],
     "pre_1980": {
@@ -47,9 +46,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4053",
+        "evidence": "4060",
         "source": "email_body",
-        "value": "4053"
+        "value": "4060"
       },
       "state": {
         "evidence": "QLD",
@@ -57,14 +56,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "11 Plumpton St",
+        "evidence": "5 Cascade Ct",
         "source": "email_body",
-        "value": "11 Plumpton St"
+        "value": "5 Cascade Ct"
       },
       "suburb": {
-        "evidence": "Everton Park",
+        "evidence": "Ashgrove",
         "source": "email_body",
-        "value": "Everton Park"
+        "value": "Ashgrove"
       },
       "unit": {
         "evidence": "",
@@ -74,19 +73,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "olive@x.com.au",
+        "evidence": "una@x.com.au",
         "source": "email_body",
-        "value": "olive@x.com.au"
+        "value": "una@x.com.au"
       },
       "name": {
-        "evidence": "Olive Owner",
+        "evidence": "Una Owner",
         "source": "email_body",
-        "value": "Olive Owner"
+        "value": "Una Owner"
       },
       "phone": {
-        "evidence": "0466 777 888",
+        "evidence": "0433 444 555",
         "source": "email_body",
-        "value": "0466 777 888"
+        "value": "0433 444 555"
       }
     },
     "requester_type": {
@@ -95,25 +94,20 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "two rooms",
+      "evidence": "two bathrooms",
       "source": "photo",
       "value": 2
     },
     "room_count_stated": {
-      "evidence": "bathroom and bedroom",
+      "evidence": "both bathrooms",
       "source": "email_body",
       "value": 2
     },
     "rooms_claimed": [
       {
-        "evidence": "bathroom",
+        "evidence": "both bathrooms",
         "source": "email_body",
         "value": "bathroom"
-      },
-      {
-        "evidence": "bedroom wall has a bit",
-        "source": "email_body",
-        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],

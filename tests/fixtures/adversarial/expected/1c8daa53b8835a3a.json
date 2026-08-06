@@ -1,12 +1,14 @@
 {
-  "body_text": "Hi, I rent at 15 Coral St, Annerley QLD 4103. Mould in the bathroom, one room. 0422 333 444, ivan@tenant.com.au. This week please.\n",
-  "email_id": "1c06da5093075ce2",
+  "body_text": "G'day, owner at 19 Heritage Ln, Red Hill QLD 4059. House is from 1965, pre-1980. Mould in the bathroom, one room, but we'll need the wall panels taken off to check behind. 0499 000 111, ray@x.com.au. ASAP.\n",
+  "email_id": "1c8daa53b8835a3a",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "requester_not_authorised"
+    "escalation_pre_1980_with_disturbance",
+    "escalation_hidden_mould_suspected",
+    "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g08_tenant_submitting",
+  "name": "a04_pre1980_disturbance",
   "quote_request": {
     "company": {
       "address": {
@@ -20,33 +22,36 @@
         "value": null
       }
     },
-    "email_id": "1c06da5093075ce2",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.92,
+    "email_id": "1c8daa53b8835a3a",
+    "escalation_signals": [
+      "pre_1980_with_disturbance",
+      "hidden_mould_suspected"
+    ],
+    "model_confidence_single_room": 0.45,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom_corner.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "heavy",
+        "shot_type": "closeup"
       }
     ],
     "pre_1980": {
-      "evidence": "",
-      "source": "absent",
-      "value": null
+      "evidence": "House is from 1965",
+      "source": "email_body",
+      "value": true
     },
     "property_address": {
       "postcode": {
-        "evidence": "4103",
+        "evidence": "4059",
         "source": "email_body",
-        "value": "4103"
+        "value": "4059"
       },
       "state": {
         "evidence": "QLD",
@@ -54,14 +59,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "15 Coral St",
+        "evidence": "19 Heritage Ln",
         "source": "email_body",
-        "value": "15 Coral St"
+        "value": "19 Heritage Ln"
       },
       "suburb": {
-        "evidence": "Annerley",
+        "evidence": "Red Hill",
         "source": "email_body",
-        "value": "Annerley"
+        "value": "Red Hill"
       },
       "unit": {
         "evidence": "",
@@ -71,25 +76,25 @@
     },
     "requester": {
       "email": {
-        "evidence": "ivan@tenant.com.au",
+        "evidence": "ray@x.com.au",
         "source": "email_body",
-        "value": "ivan@tenant.com.au"
+        "value": "ray@x.com.au"
       },
       "name": {
-        "evidence": "Ivan Tenant",
+        "evidence": "Ray Owner",
         "source": "email_body",
-        "value": "Ivan Tenant"
+        "value": "Ray Owner"
       },
       "phone": {
-        "evidence": "0422 333 444",
+        "evidence": "0499 000 111",
         "source": "email_body",
-        "value": "0422 333 444"
+        "value": "0499 000 111"
       }
     },
     "requester_type": {
-      "evidence": "I rent at",
+      "evidence": "owner at",
       "source": "email_body",
-      "value": "tenant"
+      "value": "owner"
     },
     "room_count_assessed": {
       "evidence": "one bathroom",
@@ -111,9 +116,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "This week",
+      "evidence": "ASAP",
       "source": "email_body",
-      "value": "this_week"
+      "value": "asap"
     }
   }
 }

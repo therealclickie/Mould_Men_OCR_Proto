@@ -1,14 +1,10 @@
 {
-  "body_text": "Hi, I look after the office at Level 2, 100 Queen St, Brisbane QLD 4000. Mould in the office bathroom, one room. 0411 222 333, sara@co.com.au. This week.\n",
-  "email_id": "8f0848024c45d21a",
-  "expected_image_count": 1,
-  "expected_review_reasons": [
-    "requester_not_authorised",
-    "escalation_commercial_property",
-    "low_model_confidence"
-  ],
-  "expected_route": "REVIEW",
-  "name": "a05_commercial_casual",
+  "body_text": "Hi, owner here. Mould in the bathroom at 8 Eucalypt Ct, Paddington QLD 4064. One room only. Photos are in the attached PDF. Please quote this month. tom@owner.com.au or 0400 111 222.\n",
+  "email_id": "7fae61cdee2874da",
+  "expected_image_count": 3,
+  "expected_review_reasons": [],
+  "expected_route": "AUTO_PUSH",
+  "name": "g03_photos_in_pdf",
   "quote_request": {
     "company": {
       "address": {
@@ -22,18 +18,27 @@
         "value": null
       }
     },
-    "email_id": "8f0848024c45d21a",
-    "escalation_signals": [
-      "commercial_property"
-    ],
-    "model_confidence_single_room": 0.8,
+    "email_id": "7fae61cdee2874da",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.91,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "pdf embedded 1",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "unknown",
+        "shot_type": "unknown"
+      },
+      {
+        "image_hash": "h2",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "pdf embedded 2",
           "source": "photo",
           "value": "bathroom"
         },
@@ -48,9 +53,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4000",
+        "evidence": "4064",
         "source": "email_body",
-        "value": "4000"
+        "value": "4064"
       },
       "state": {
         "evidence": "QLD",
@@ -58,14 +63,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "Level 2, 100 Queen St",
+        "evidence": "8 Eucalypt Ct",
         "source": "email_body",
-        "value": "Level 2, 100 Queen St"
+        "value": "8 Eucalypt Ct"
       },
       "suburb": {
-        "evidence": "Brisbane",
+        "evidence": "Paddington",
         "source": "email_body",
-        "value": "Brisbane"
+        "value": "Paddington"
       },
       "unit": {
         "evidence": "",
@@ -75,33 +80,33 @@
     },
     "requester": {
       "email": {
-        "evidence": "sara@co.com.au",
+        "evidence": "tom@owner.com.au",
         "source": "email_body",
-        "value": "sara@co.com.au"
+        "value": "tom@owner.com.au"
       },
       "name": {
-        "evidence": "Sara Office Manager",
+        "evidence": "Tom Owner",
         "source": "email_body",
-        "value": "Sara Office Manager"
+        "value": "Tom Owner"
       },
       "phone": {
-        "evidence": "0411 222 333",
+        "evidence": "0400 111 222",
         "source": "email_body",
-        "value": "0411 222 333"
+        "value": "0400 111 222"
       }
     },
     "requester_type": {
-      "evidence": "office at",
+      "evidence": "owner here",
       "source": "email_body",
-      "value": "commercial"
+      "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "one bathroom in pdf",
       "source": "photo",
       "value": 1
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "One room only",
       "source": "email_body",
       "value": 1
     },
@@ -115,9 +120,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "This week",
+      "evidence": "this month",
       "source": "email_body",
-      "value": "this_week"
+      "value": "this_month"
     }
   }
 }

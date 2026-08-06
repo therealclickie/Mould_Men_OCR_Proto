@@ -1,10 +1,12 @@
 {
-  "body_text": "G'day, owner of 3 Wattle St, Red Hill QLD 4059. One bathroom with mould. Scanned the room report (PDF, no text just images). Please quote ASAP. Frank, 0455 666 777, frank@bigpond.com.au\n",
-  "email_id": "c0dac01352c08db3",
-  "expected_image_count": 2,
-  "expected_review_reasons": [],
-  "expected_route": "AUTO_PUSH",
-  "name": "g05_scanned_pdf",
+  "body_text": "G'day, owner at 44 Margaret St, Toowoomba QLD 4350. Mould in the bathroom, one room. 0433 444 555, liam@x.com.au. ASAP.\n",
+  "email_id": "e94f3b037b56a157",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "out_of_service_zone"
+  ],
+  "expected_route": "REVIEW",
+  "name": "g10_regional_out_of_zone",
   "quote_request": {
     "company": {
       "address": {
@@ -18,21 +20,21 @@
         "value": null
       }
     },
-    "email_id": "c0dac01352c08db3",
+    "email_id": "e94f3b037b56a157",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.9,
+    "model_confidence_single_room": 0.91,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "scan page 1",
+          "evidence": "bathroom_window.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
       }
     ],
     "pre_1980": {
@@ -42,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4059",
+        "evidence": "4350",
         "source": "email_body",
-        "value": "4059"
+        "value": "4350"
       },
       "state": {
         "evidence": "QLD",
@@ -52,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "3 Wattle St",
+        "evidence": "44 Margaret St",
         "source": "email_body",
-        "value": "3 Wattle St"
+        "value": "44 Margaret St"
       },
       "suburb": {
-        "evidence": "Red Hill",
+        "evidence": "Toowoomba",
         "source": "email_body",
-        "value": "Red Hill"
+        "value": "Toowoomba"
       },
       "unit": {
         "evidence": "",
@@ -69,33 +71,33 @@
     },
     "requester": {
       "email": {
-        "evidence": "frank@bigpond.com.au",
+        "evidence": "liam@x.com.au",
         "source": "email_body",
-        "value": "frank@bigpond.com.au"
+        "value": "liam@x.com.au"
       },
       "name": {
-        "evidence": "Frank Owner",
+        "evidence": "Liam Owner",
         "source": "email_body",
-        "value": "Frank Owner"
+        "value": "Liam Owner"
       },
       "phone": {
-        "evidence": "0455 666 777",
+        "evidence": "0433 444 555",
         "source": "email_body",
-        "value": "0455 666 777"
+        "value": "0433 444 555"
       }
     },
     "requester_type": {
-      "evidence": "owner of",
+      "evidence": "owner at",
       "source": "email_body",
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom in scan",
+      "evidence": "one bathroom",
       "source": "photo",
       "value": 1
     },
     "room_count_stated": {
-      "evidence": "One bathroom",
+      "evidence": "one room",
       "source": "email_body",
       "value": 1
     },
@@ -107,7 +109,7 @@
       }
     ],
     "secondary_contacts": [],
-    "service_zone": "SEQ",
+    "service_zone": "OUT_OF_ZONE",
     "urgency": {
       "evidence": "ASAP",
       "source": "email_body",

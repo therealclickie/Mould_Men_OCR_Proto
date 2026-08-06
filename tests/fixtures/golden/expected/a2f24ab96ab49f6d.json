@@ -1,14 +1,12 @@
 {
-  "body_text": "On 2026-01-10, tim@x.com.au wrote:\n> We've got mould in the bathroom, bedroom and laundry - three rooms at 4 Wattle St.\n\nHi, owner at 4 Wattle St, Toowong QLD 4066. Just following up on the bathroom mould, one room for now. 0422 333 444, tim@x.com.au. ASAP.\n",
-  "email_id": "d344149aa830567c",
+  "body_text": "Hi, owner at 9 Lagoon St, Pinkenba QLD 4007. Mould in the bathroom, one room. Please quote ASAP.\n",
+  "email_id": "a2f24ab96ab49f6d",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "room_count_ambiguous",
-    "escalation_multiple_areas_language",
-    "low_model_confidence"
+    "missing_required_fields:requester_contact"
   ],
   "expected_route": "REVIEW",
-  "name": "a06_email_chain_three_rooms",
+  "name": "g09_missing_contact",
   "quote_request": {
     "company": {
       "address": {
@@ -22,23 +20,21 @@
         "value": null
       }
     },
-    "email_id": "d344149aa830567c",
-    "escalation_signals": [
-      "multiple_areas_language"
-    ],
-    "model_confidence_single_room": 0.25,
+    "email_id": "a2f24ab96ab49f6d",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.9,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom_ceiling.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
       }
     ],
     "pre_1980": {
@@ -48,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4066",
+        "evidence": "4007",
         "source": "email_body",
-        "value": "4066"
+        "value": "4007"
       },
       "state": {
         "evidence": "QLD",
@@ -58,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "4 Wattle St",
+        "evidence": "9 Lagoon St",
         "source": "email_body",
-        "value": "4 Wattle St"
+        "value": "9 Lagoon St"
       },
       "suburb": {
-        "evidence": "Toowong",
+        "evidence": "Pinkenba",
         "source": "email_body",
-        "value": "Toowong"
+        "value": "Pinkenba"
       },
       "unit": {
         "evidence": "",
@@ -75,19 +71,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "tim@x.com.au",
-        "source": "email_body",
-        "value": "tim@x.com.au"
+        "evidence": "ev",
+        "source": "absent",
+        "value": null
       },
       "name": {
-        "evidence": "Tim Owner",
+        "evidence": "Kate Owner",
         "source": "email_body",
-        "value": "Tim Owner"
+        "value": "Kate Owner"
       },
       "phone": {
-        "evidence": "0422 333 444",
-        "source": "email_body",
-        "value": "0422 333 444"
+        "evidence": "ev",
+        "source": "absent",
+        "value": null
       }
     },
     "requester_type": {
@@ -96,12 +92,12 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "three rooms per earlier email",
-      "source": "email_body",
-      "value": 3
+      "evidence": "one bathroom",
+      "source": "photo",
+      "value": 1
     },
     "room_count_stated": {
-      "evidence": "one room for now",
+      "evidence": "one room",
       "source": "email_body",
       "value": 1
     },

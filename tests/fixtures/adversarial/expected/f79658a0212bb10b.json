@@ -1,15 +1,14 @@
 {
-  "body_text": "Hi, owner at 10 Banksia Dr, Chapel Hill QLD 4069. I've got mould in the bathroom and the bedroom. Two rooms. 0477 888 999, greg@x.com.au. ASAP.\n",
-  "email_id": "5aac7a3f255b1738",
+  "body_text": "Hi, owner at 6 Sunset Dr, Mitchelton QLD 4053. One room, the bathroom. 0477 888 999, pam@x.com.au. ASAP.\n",
+  "email_id": "f79658a0212bb10b",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "room_count_not_one",
     "room_count_ambiguous",
     "photo_room_mismatch",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g06_two_rooms_stated",
+  "name": "a02_wide_shot_doorway",
   "quote_request": {
     "company": {
       "address": {
@@ -23,18 +22,29 @@
         "value": null
       }
     },
-    "email_id": "5aac7a3f255b1738",
+    "email_id": "f79658a0212bb10b",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.3,
+    "model_confidence_single_room": 0.35,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "wide.jpg",
           "source": "photo",
           "value": "bathroom"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "wide"
+      },
+      {
+        "image_hash": "h2",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "wide.jpg doorway",
+          "source": "photo",
+          "value": "hallway"
         },
         "severity_guess": "unknown",
         "shot_type": "unknown"
@@ -47,9 +57,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4069",
+        "evidence": "4053",
         "source": "email_body",
-        "value": "4069"
+        "value": "4053"
       },
       "state": {
         "evidence": "QLD",
@@ -57,14 +67,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "10 Banksia Dr",
+        "evidence": "6 Sunset Dr",
         "source": "email_body",
-        "value": "10 Banksia Dr"
+        "value": "6 Sunset Dr"
       },
       "suburb": {
-        "evidence": "Chapel Hill",
+        "evidence": "Mitchelton",
         "source": "email_body",
-        "value": "Chapel Hill"
+        "value": "Mitchelton"
       },
       "unit": {
         "evidence": "",
@@ -74,14 +84,14 @@
     },
     "requester": {
       "email": {
-        "evidence": "greg@x.com.au",
+        "evidence": "pam@x.com.au",
         "source": "email_body",
-        "value": "greg@x.com.au"
+        "value": "pam@x.com.au"
       },
       "name": {
-        "evidence": "Greg Owner",
+        "evidence": "Pam Owner",
         "source": "email_body",
-        "value": "Greg Owner"
+        "value": "Pam Owner"
       },
       "phone": {
         "evidence": "0477 888 999",
@@ -95,25 +105,20 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "two rooms",
+      "evidence": "mould continues through doorway",
       "source": "photo",
       "value": 2
     },
     "room_count_stated": {
-      "evidence": "Two rooms",
+      "evidence": "One room",
       "source": "email_body",
-      "value": 2
+      "value": 1
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
-      },
-      {
-        "evidence": "bedroom",
-        "source": "email_body",
-        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],

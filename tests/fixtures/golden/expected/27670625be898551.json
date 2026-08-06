@@ -1,14 +1,13 @@
 {
-  "body_text": "Hi, owner at 33 Cascade St, Bardon QLD 4065. After the leak upstairs we got mould in the bathroom, one room. 0488 999 000, quinn@x.com.au. ASAP.\n",
-  "email_id": "5ba82ca083ce37e2",
+  "body_text": "Hi, owner at 7 Hillcrest Rd, The Gap QLD 4061. Mould in the bathroom, one room, but I think it's also in the subfloor under the house. 0444 555 666, mia@x.com.au. ASAP.\n",
+  "email_id": "27670625be898551",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "escalation_water_damage",
-    "escalation_spreading_language",
+    "escalation_subfloor_or_cavity",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a03_water_damage",
+  "name": "g11_subfloor_mentioned",
   "quote_request": {
     "company": {
       "address": {
@@ -22,24 +21,23 @@
         "value": null
       }
     },
-    "email_id": "5ba82ca083ce37e2",
+    "email_id": "27670625be898551",
     "escalation_signals": [
-      "water_damage",
-      "spreading_language"
+      "subfloor_or_cavity"
     ],
-    "model_confidence_single_room": 0.55,
+    "model_confidence_single_room": 0.6,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom_skirting.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "heavy",
+        "shot_type": "wide"
       }
     ],
     "pre_1980": {
@@ -49,9 +47,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4065",
+        "evidence": "4061",
         "source": "email_body",
-        "value": "4065"
+        "value": "4061"
       },
       "state": {
         "evidence": "QLD",
@@ -59,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "33 Cascade St",
+        "evidence": "7 Hillcrest Rd",
         "source": "email_body",
-        "value": "33 Cascade St"
+        "value": "7 Hillcrest Rd"
       },
       "suburb": {
-        "evidence": "Bardon",
+        "evidence": "The Gap",
         "source": "email_body",
-        "value": "Bardon"
+        "value": "The Gap"
       },
       "unit": {
         "evidence": "",
@@ -76,19 +74,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "quinn@x.com.au",
+        "evidence": "mia@x.com.au",
         "source": "email_body",
-        "value": "quinn@x.com.au"
+        "value": "mia@x.com.au"
       },
       "name": {
-        "evidence": "Quinn Owner",
+        "evidence": "Mia Owner",
         "source": "email_body",
-        "value": "Quinn Owner"
+        "value": "Mia Owner"
       },
       "phone": {
-        "evidence": "0488 999 000",
+        "evidence": "0444 555 666",
         "source": "email_body",
-        "value": "0488 999 000"
+        "value": "0444 555 666"
       }
     },
     "requester_type": {
@@ -97,7 +95,7 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom visible",
+      "evidence": "one bathroom",
       "source": "photo",
       "value": 1
     },
