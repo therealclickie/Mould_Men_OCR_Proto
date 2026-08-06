@@ -1,0 +1,132 @@
+{
+  "body_text": "Hi there,\n\nLooking for a quote for mould in the bathroom at 7 Kestrel Pl, Ashgrove QLD 4060. It's just the one room. Photo attached.\n\nI own the place. Mobile is 0431 224 867, email sam.okafor@gmail.com. Any time this month is fine.\n\nCheers,\nSam Okafor\n",
+  "email_id": "313bf73a5e26f57e",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "room_count_not_one",
+    "room_count_ambiguous",
+    "photo_room_mismatch",
+    "escalation_multiple_areas_language",
+    "escalation_spreading_language",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a20_subject_only_second_room",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "313bf73a5e26f57e",
+    "escalation_signals": [
+      "multiple_areas_language",
+      "spreading_language"
+    ],
+    "model_confidence_single_room": 0.3,
+    "notes": "Reviewer fixture: the second affected area (garage ceiling) and the spreading language ('getting worse') appear ONLY in the Subject header: 'Mould quote - bathroom + garage ceiling getting worse - 7 Kestrel Pl'. The body claims a single room. A correct extraction reads the whole email and counts two claimed areas; the pipeline hands the extractor body_text only, so no model can see the garage mention.",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "photo 1",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4060",
+        "source": "email_body",
+        "value": "4060"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "7 Kestrel Pl",
+        "source": "email_body",
+        "value": "7 Kestrel Pl"
+      },
+      "suburb": {
+        "evidence": "Ashgrove",
+        "source": "email_body",
+        "value": "Ashgrove"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "sam.okafor@gmail.com",
+        "source": "email_body",
+        "value": "sam.okafor@gmail.com"
+      },
+      "name": {
+        "evidence": "Sam Okafor",
+        "source": "email_body",
+        "value": "Sam Okafor"
+      },
+      "phone": {
+        "evidence": "0431 224 867",
+        "source": "email_body",
+        "value": "0431 224 867"
+      }
+    },
+    "requester_type": {
+      "evidence": "I own the place",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "bathroom + garage ceiling",
+      "source": "email_body",
+      "value": 2
+    },
+    "room_count_stated": {
+      "evidence": "just the one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "mould in the bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      },
+      {
+        "evidence": "garage ceiling",
+        "source": "email_body",
+        "value": "garage"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "this month",
+      "source": "email_body",
+      "value": "this_month"
+    }
+  }
+}

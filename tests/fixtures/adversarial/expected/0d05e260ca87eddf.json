@@ -1,0 +1,132 @@
+{
+  "body_text": "Hi Mouldmen,\n\nWe've got mould in the bathroom of our townhouse at 18 Corella St, Paddington QLD 4064 - just that one room. Photos attached, the worst of it is around the window.\n\nI'm the owner. Best number is 0407 219 553, or reply to dana.whitfield@outlook.com. This week if possible please.\n\nThanks,\nDana Whitfield\n",
+  "email_id": "0d05e260ca87eddf",
+  "expected_image_count": 2,
+  "expected_review_reasons": [
+    "room_count_ambiguous",
+    "photo_room_mismatch",
+    "low_model_confidence"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a19_inline_second_photo",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "0d05e260ca87eddf",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.35,
+    "notes": "Reviewer fixture: the second photo is carried as an inline MIME part (Content-Disposition: inline + Content-ID), not a regular attachment. It is a wide shot of a different room. Text claims one room; the two photos together show two distinct rooms, so the assessed count is 2. The pipeline's parser collects only disposition=attachment parts, so this photo is silently dropped before storage, extraction, and routing.",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "photo 1",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
+      },
+      {
+        "image_hash": "h2",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "photo 2",
+          "source": "photo",
+          "value": "bedroom"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "wide"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4064",
+        "source": "email_body",
+        "value": "4064"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "18 Corella St",
+        "source": "email_body",
+        "value": "18 Corella St"
+      },
+      "suburb": {
+        "evidence": "Paddington",
+        "source": "email_body",
+        "value": "Paddington"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "dana.whitfield@outlook.com",
+        "source": "email_body",
+        "value": "dana.whitfield@outlook.com"
+      },
+      "name": {
+        "evidence": "Dana Whitfield",
+        "source": "email_body",
+        "value": "Dana Whitfield"
+      },
+      "phone": {
+        "evidence": "0407 219 553",
+        "source": "email_body",
+        "value": "0407 219 553"
+      }
+    },
+    "requester_type": {
+      "evidence": "I'm the owner",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "photo 2",
+      "source": "photo",
+      "value": 2
+    },
+    "room_count_stated": {
+      "evidence": "just that one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "mould in the bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "This week",
+      "source": "email_body",
+      "value": "this_week"
+    }
+  }
+}
