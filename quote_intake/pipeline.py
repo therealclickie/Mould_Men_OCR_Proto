@@ -421,7 +421,7 @@ def process_email(
     # that only exercise routing; it's always available in the installed env.
     try:
         from quote_intake.templater import generate_quote
-        generate_quote(quote_request, out_email_dir, settings)
+        generate_quote(quote_request, out_email_dir, settings, decision)
     except Exception as exc:
         log.info("templater failed for %s: %s", email_id, exc)
         # templater failure is non-fatal to routing; record but keep decision.
