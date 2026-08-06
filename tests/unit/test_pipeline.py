@@ -387,3 +387,152 @@ class TestOutputFolderDeleteBeforeWrite:
             if (out / r / email_id).exists()
         ]
         assert routes_with_email == ["REVIEW"]
+
+
+# --- R1: page-cap reason preserved when extraction also fails ---------------
+
+
+class TestR1PageCapReasonWithExtractFailure:
+    """Carried-over round-3 finding R1: ``pdf_page_cap_exceeded`` was dropped
+    when extraction subsequently failed. The cap is a hard gate failure (the
+    PDF was truncated; unexamined pages could contain a second room) and must
+    always appear in the reasons, even when the extractor then raises."""
+
+    def test_cap_reason_present_alongside_extract_failure(self, tmp_path):
+        cfg = load_settings()
+        cfg.extractor = ExtractorSettings(provider="fake")
+        cfg.pdf = PdfSettings(render_dpi=72, max_pages=2, min_embedded_px=64)
+
+        raw = build_eml(
+            subject="Mould quote",
+            from_addr="jane@x.com.au",
+            body_text="Owner, one bathroom, photos in PDF, 0412 345 678, "
+                      "jane@x.com.au, ASAP.",
+            attachments=[("report.pdf", "application/pdf", multi_page_pdf(4))],
+        )
+        eml = tmp_path / "capped3.eml"
+        eml.write_bytes(raw)
+        email_id = hashlib.sha256(raw).hexdigest()[:16]
+
+        class BoomExtractor:
+            def extract(self, body_text, images, sender=None):
+                raise RuntimeError("extract exploded")
+
+        rec = process_email(eml, tmp_path / "out", cfg, BoomExtractor())
+        assert rec.route == Route.REVIEW
+        assert "pipeline_error:extract" in rec.review_reasons
+        # R1: the cap reason must NOT be dropped just because extraction failed
+        assert "pdf_page_cap_exceeded" in rec.review_reasons, (
+            "pdf_page_cap_exceeded was dropped when extraction also failed (R1)")
+        # both reasons appear in decision.json too
+        decision = json.loads((Path(rec.output_dir) / "decision.json").read_text())
+        assert "pdf_page_cap_exceeded" in decision["review_reasons"]
+        assert "pipeline_error:extract" in decision["review_reasons"]
+
+
+# --- R2: templater partial write orphaning AUTO_PUSH folder (shadow off) ----
+
+
+class TestR2TemplaterOrphan:
+    """Carried-over round-3 finding R2: with shadow_mode OFF, the templater
+    writes into AUTO_PUSH/<email_id>/ before raising, leaving a partial folder
+    orphaned there when the route downgrades to REVIEW. The downgrade must
+    remove the partial AUTO_PUSH folder."""
+
+    def test_partial_autopush_folder_removed_on_template_failure(self, tmp_path,
+                                                                  monkeypatch):
+        cfg = load_settings()
+        cfg.extractor = ExtractorSettings(provider="fake")
+        cfg.routing.shadow_mode = False  # placement follows the actual route
+
+        g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
+        raw = g01.read_bytes()
+        email_id = hashlib.sha256(raw).hexdigest()[:16]
+        out = tmp_path / "out"
+
+        # force a passing extraction -> AUTO_PUSH placement
+        fake_auto = FakeExtractor({email_id: _passing_quote_request(email_id)})
+
+        # make the templater raise AFTER it has written simpro_stub.json but
+        # before quote.docx, so a partial AUTO_PUSH/<email_id>/ folder exists.
+        import quote_intake.templater as templater_mod
+
+        real_generate = templater_mod.generate_quote
+        calls = {"n": 0}
+
+        def boom_generate(qr, out_dir, settings):
+            calls["n"] += 1
+            # write the stub (the first thing generate_quote does)...
+            out_dir = Path(out_dir)
+            out_dir.mkdir(parents=True, exist_ok=True)
+            (out_dir / "simpro_stub.json").write_text("{}")
+            # ...then raise before quote.docx
+            raise RuntimeError("docx blew up")
+
+        monkeypatch.setattr(templater_mod, "generate_quote", boom_generate)
+
+        rec = process_email(g01, out, cfg, fake_auto)
+        # templater failure on AUTO_PUSH downgrades to REVIEW
+        assert rec.route == Route.REVIEW
+        assert "pipeline_error:template" in rec.review_reasons
+        # R2: the partial AUTO_PUSH/<email_id>/ folder must be gone
+        orphaned = out / "AUTO_PUSH" / email_id
+        assert not orphaned.exists(), (
+            "partial AUTO_PUSH folder orphaned after templater failure (R2)")
+        # outputs land under REVIEW instead
+        assert (out / "REVIEW" / email_id).exists()
+        # the email does not exist under both routes simultaneously
+        routes_with_email = [
+            r for r in ("AUTO_PUSH", "REVIEW")
+            if (out / r / email_id).exists()
+        ]
+        assert routes_with_email == ["REVIEW"]
+
+
+# --- R4: two unreadable .eml files collide on REVIEW/unknown/ ---------------
+
+
+class TestR4UnreadableCollision:
+    """Carried-over round-3 finding R4: two unreadable .eml files in one run
+    both became email_id "unknown" and collided on REVIEW/unknown/, the second
+    overwriting the first's preserved raw email. Each must get its own folder."""
+
+    def test_two_unreadable_emails_get_distinct_folders(self, tmp_path, cfg):
+        out = tmp_path / "out"
+        # two distinct unreadable files
+        p1 = tmp_path / "bad1.eml"
+        p2 = tmp_path / "bad2.eml"
+        p1.write_bytes(b"garbage one \x00\x01")
+        p2.write_bytes(b"garbage two \x02\x03 different bytes")
+
+        rec1 = process_email(p1, out, cfg, FakeExtractor({}))
+        rec2 = process_email(p2, out, cfg, FakeExtractor({}))
+
+        assert rec1.route == Route.REVIEW
+        assert rec2.route == Route.REVIEW
+        assert "pipeline_error:parse" in rec1.review_reasons
+        assert "pipeline_error:parse" in rec2.review_reasons
+        # R4: distinct output dirs, not both REVIEW/unknown/
+        assert Path(rec1.output_dir) != Path(rec2.output_dir), (
+            "two unreadable emails collided on the same REVIEW folder (R4)")
+        # each preserves its own raw email, neither overwrote the other
+        assert (Path(rec1.output_dir) / "bad1.eml").exists()
+        assert (Path(rec2.output_dir) / "bad2.eml").exists()
+        # neither id is the bare "unknown"
+        assert rec1.email_id != "unknown"
+        assert rec2.email_id != "unknown"
+
+    def test_unreadable_rerun_is_idempotent(self, tmp_path, cfg):
+        """The disambiguated id is stable for the same file (path + bytes),
+        so reprocessing clears and rewrites the same folder, no orphans."""
+        out = tmp_path / "out"
+        p = tmp_path / "bad.eml"
+        p.write_bytes(b"garbage \x00\x01 payload")
+        rec1 = process_email(p, out, cfg, FakeExtractor({}))
+        rec2 = process_email(p, out, cfg, FakeExtractor({}))
+        assert Path(rec1.output_dir) == Path(rec2.output_dir)
+        # only one folder for this email (no orphan from the rerun)
+        review_root = out / "REVIEW"
+        matches = [d for d in review_root.iterdir() if d.is_dir()
+                   and (d / "bad.eml").exists()]
+        assert len(matches) == 1

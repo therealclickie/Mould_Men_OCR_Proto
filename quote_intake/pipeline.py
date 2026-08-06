@@ -12,6 +12,7 @@ where an error state results in ``AUTO_PUSH`` or a missing decision-log line.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import shutil
@@ -230,7 +231,22 @@ def process_email(
 
     # --- parse ---
     parsed, err = _parse(path)
-    email_id = parsed.email_id or "unknown"
+    email_id = parsed.email_id
+    if not email_id:
+        # R4 (carried-over round-3 finding): an unreadable .eml yields no
+        # email_id (sha256 of raw bytes is only computable when bytes were
+        # read). Two such files in one run previously both became "unknown"
+        # and collided on REVIEW/unknown/, the second overwriting the first's
+        # preserved raw email and decision. Derive a stable, per-file id from
+        # the path + whatever bytes (if any) were read so each unreadable
+        # email lands in its own folder and gets its own decision-log line.
+        try:
+            raw_hint = parsed.raw_bytes or path.read_bytes()
+        except Exception:
+            raw_hint = b""
+        path_hint = str(path).encode("utf-8", "replace")
+        email_id = "unknown_" + hashlib.sha256(
+            path_hint + b"\x00" + raw_hint).hexdigest()[:12]
 
     # If parse failed, route to REVIEW with pipeline_error:parse.
     if err == "parse":
@@ -323,17 +339,24 @@ def process_email(
         )
         log.info("extract failed for %s: %s", email_id, exc)
         quote_request = None
+        # R1 (carried-over round-3 finding): a PDF truncated at pdf.max_pages
+        # has unexamined pages that were never shown to the model — the cap is
+        # a hard gate failure that must always appear in the reasons, even when
+        # extraction subsequently fails. The pdf-error path already appends
+        # cap_reasons; this path previously dropped them, hiding that pages
+        # were never examined behind the extraction failure.
+        extract_reasons = [extract_reason] + list(cap_reasons)
         decision = RoutingDecision(
             route=Route.REVIEW,
             checks={},
-            review_reasons=[extract_reason],
+            review_reasons=extract_reasons,
             shadow_mode=settings.routing.shadow_mode,
         )
         # fall through to routing/output with a REVIEW decision
         record = DecisionRecord(
             ts=ts, email_id=email_id, route=decision.route,
             shadow_mode=decision.shadow_mode, checks=decision.checks,
-            review_reasons=[extract_reason],
+            review_reasons=extract_reasons,
             pipeline_version=PIPELINE_VERSION, extractor=extractor_label,
             duration_ms=_safe_duration_ms(start), images=assets,
         )
@@ -414,7 +437,20 @@ def process_email(
                 shadow_mode=decision.shadow_mode,
             )
             placement_route = Route.REVIEW if decision.shadow_mode else decision.route
-            out_email_dir = out_dir / placement_route.value / email_id
+            new_out_email_dir = out_dir / placement_route.value / email_id
+            # R2 (carried-over round-3 finding): with shadow mode OFF the
+            # templater wrote into AUTO_PUSH/<email_id>/ before raising, so a
+            # partial folder (e.g. simpro_stub.json without quote.docx) is
+            # orphaned there. Remove the partially-written folder under the
+            # original placement route so the downgrade does not leave an
+            # orphaned AUTO_PUSH folder next to the new REVIEW one. (When
+            # shadow mode is ON the placement was already REVIEW, so there is
+            # no AUTO_PUSH folder to orphan.)
+            if not decision.shadow_mode and new_out_email_dir != out_email_dir:
+                orphaned = out_dir / Route.AUTO_PUSH.value / email_id
+                if orphaned.exists():
+                    shutil.rmtree(orphaned)
+            out_email_dir = new_out_email_dir
 
     # write outputs
     _write_outputs(out_dir, email_id, out_email_dir, parsed, quote_request, decision, None, settings,
