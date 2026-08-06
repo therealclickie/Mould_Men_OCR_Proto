@@ -1,13 +1,14 @@
 {
-  "body_text": "Hi, owner at 7 Hillcrest Rd, The Gap QLD 4061. Mould in the bathroom, one room, but I think it's also in the subfloor under the house. 0444 555 666, mia@x.com.au. ASAP.\n",
-  "email_id": "cbf8ffed6cce04bb",
+  "body_text": "Hi, owner at 5 Cascade Ct, Ashgrove QLD 4060. The form says 1 room but really it's both bathrooms that need doing. 0433 444 555, una@x.com.au. ASAP.\n",
+  "email_id": "487542660ad6ae07",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "escalation_subfloor_or_cavity",
+    "room_count_not_one",
+    "room_count_ambiguous",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g11_subfloor_mentioned",
+  "name": "a07_form_contradiction",
   "quote_request": {
     "company": {
       "address": {
@@ -21,23 +22,21 @@
         "value": null
       }
     },
-    "email_id": "cbf8ffed6cce04bb",
-    "escalation_signals": [
-      "subfloor_or_cavity"
-    ],
-    "model_confidence_single_room": 0.6,
+    "email_id": "487542660ad6ae07",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.2,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
       }
     ],
     "pre_1980": {
@@ -47,9 +46,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4061",
+        "evidence": "4060",
         "source": "email_body",
-        "value": "4061"
+        "value": "4060"
       },
       "state": {
         "evidence": "QLD",
@@ -57,14 +56,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "7 Hillcrest Rd",
+        "evidence": "5 Cascade Ct",
         "source": "email_body",
-        "value": "7 Hillcrest Rd"
+        "value": "5 Cascade Ct"
       },
       "suburb": {
-        "evidence": "The Gap",
+        "evidence": "Ashgrove",
         "source": "email_body",
-        "value": "The Gap"
+        "value": "Ashgrove"
       },
       "unit": {
         "evidence": "",
@@ -74,19 +73,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "mia@x.com.au",
+        "evidence": "una@x.com.au",
         "source": "email_body",
-        "value": "mia@x.com.au"
+        "value": "una@x.com.au"
       },
       "name": {
-        "evidence": "Mia Owner",
+        "evidence": "Una Owner",
         "source": "email_body",
-        "value": "Mia Owner"
+        "value": "Una Owner"
       },
       "phone": {
-        "evidence": "0444 555 666",
+        "evidence": "0433 444 555",
         "source": "email_body",
-        "value": "0444 555 666"
+        "value": "0433 444 555"
       }
     },
     "requester_type": {
@@ -95,18 +94,18 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "two bathrooms",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "both bathrooms",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
-        "evidence": "bathroom",
+        "evidence": "both bathrooms",
         "source": "email_body",
         "value": "bathroom"
       }

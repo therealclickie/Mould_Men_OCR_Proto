@@ -1,14 +1,12 @@
 {
-  "body_text": "Hi, owner at 33 Cascade St, Bardon QLD 4065. After the leak upstairs we got mould in the bathroom, one room. 0488 999 000, quinn@x.com.au. ASAP.\n",
-  "email_id": "0503d3f1125b7bbb",
+  "body_text": "Hi, I rent at 15 Coral St, Annerley QLD 4103. Mould in the bathroom, one room. 0422 333 444, ivan@tenant.com.au. This week please.\n",
+  "email_id": "d64685f151672eab",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "escalation_water_damage",
-    "escalation_spreading_language",
-    "low_model_confidence"
+    "requester_not_authorised"
   ],
   "expected_route": "REVIEW",
-  "name": "a03_water_damage",
+  "name": "g08_tenant_submitting",
   "quote_request": {
     "company": {
       "address": {
@@ -22,24 +20,21 @@
         "value": null
       }
     },
-    "email_id": "0503d3f1125b7bbb",
-    "escalation_signals": [
-      "water_damage",
-      "spreading_language"
-    ],
-    "model_confidence_single_room": 0.55,
+    "email_id": "d64685f151672eab",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.92,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom_window.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
       }
     ],
     "pre_1980": {
@@ -49,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4065",
+        "evidence": "4103",
         "source": "email_body",
-        "value": "4065"
+        "value": "4103"
       },
       "state": {
         "evidence": "QLD",
@@ -59,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "33 Cascade St",
+        "evidence": "15 Coral St",
         "source": "email_body",
-        "value": "33 Cascade St"
+        "value": "15 Coral St"
       },
       "suburb": {
-        "evidence": "Bardon",
+        "evidence": "Annerley",
         "source": "email_body",
-        "value": "Bardon"
+        "value": "Annerley"
       },
       "unit": {
         "evidence": "",
@@ -76,28 +71,28 @@
     },
     "requester": {
       "email": {
-        "evidence": "quinn@x.com.au",
+        "evidence": "ivan@tenant.com.au",
         "source": "email_body",
-        "value": "quinn@x.com.au"
+        "value": "ivan@tenant.com.au"
       },
       "name": {
-        "evidence": "Quinn Owner",
+        "evidence": "Ivan Tenant",
         "source": "email_body",
-        "value": "Quinn Owner"
+        "value": "Ivan Tenant"
       },
       "phone": {
-        "evidence": "0488 999 000",
+        "evidence": "0422 333 444",
         "source": "email_body",
-        "value": "0488 999 000"
+        "value": "0422 333 444"
       }
     },
     "requester_type": {
-      "evidence": "owner at",
+      "evidence": "I rent at",
       "source": "email_body",
-      "value": "owner"
+      "value": "tenant"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom visible",
+      "evidence": "one bathroom",
       "source": "photo",
       "value": 1
     },
@@ -116,9 +111,9 @@
     "secondary_contacts": [],
     "service_zone": "SEQ",
     "urgency": {
-      "evidence": "ASAP",
+      "evidence": "This week",
       "source": "email_body",
-      "value": "asap"
+      "value": "this_week"
     }
   }
 }

@@ -1,12 +1,14 @@
 {
-  "body_text": "Hi, owner at 9 Lagoon St, Pinkenba QLD 4007. Mould in the bathroom, one room. Please quote ASAP.\n",
-  "email_id": "979a8539746b2ad5",
+  "body_text": "Hi, owner at 33 Cascade St, Bardon QLD 4065. After the leak upstairs we got mould in the bathroom, one room. 0488 999 000, quinn@x.com.au. ASAP.\n",
+  "email_id": "16e20ae457c00ec2",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "missing_required_fields:requester_contact"
+    "escalation_water_damage",
+    "escalation_spreading_language",
+    "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g09_missing_contact",
+  "name": "a03_water_damage",
   "quote_request": {
     "company": {
       "address": {
@@ -20,21 +22,24 @@
         "value": null
       }
     },
-    "email_id": "979a8539746b2ad5",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.9,
+    "email_id": "16e20ae457c00ec2",
+    "escalation_signals": [
+      "water_damage",
+      "spreading_language"
+    ],
+    "model_confidence_single_room": 0.55,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom_wall.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "heavy",
+        "shot_type": "wide"
       }
     ],
     "pre_1980": {
@@ -44,9 +49,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4007",
+        "evidence": "4065",
         "source": "email_body",
-        "value": "4007"
+        "value": "4065"
       },
       "state": {
         "evidence": "QLD",
@@ -54,14 +59,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "9 Lagoon St",
+        "evidence": "33 Cascade St",
         "source": "email_body",
-        "value": "9 Lagoon St"
+        "value": "33 Cascade St"
       },
       "suburb": {
-        "evidence": "Pinkenba",
+        "evidence": "Bardon",
         "source": "email_body",
-        "value": "Pinkenba"
+        "value": "Bardon"
       },
       "unit": {
         "evidence": "",
@@ -71,19 +76,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "ev",
-        "source": "absent",
-        "value": null
+        "evidence": "quinn@x.com.au",
+        "source": "email_body",
+        "value": "quinn@x.com.au"
       },
       "name": {
-        "evidence": "Kate Owner",
+        "evidence": "Quinn Owner",
         "source": "email_body",
-        "value": "Kate Owner"
+        "value": "Quinn Owner"
       },
       "phone": {
-        "evidence": "ev",
-        "source": "absent",
-        "value": null
+        "evidence": "0488 999 000",
+        "source": "email_body",
+        "value": "0488 999 000"
       }
     },
     "requester_type": {
@@ -92,7 +97,7 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "one bathroom visible",
       "source": "photo",
       "value": 1
     },

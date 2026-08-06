@@ -77,12 +77,19 @@ def _gather_source_material(eml_path: Path, settings: Settings) -> tuple[str, st
     checked against this real material, not the fixture's recorded body_text —
     so private fixture sets (§15.4) with no recorded body_text still verify,
     and fields legitimately sourced from pdf_text are checked against the PDF.
+
+    The Subject header is included ahead of the body (reviewer finding 12):
+    the subject is part of the email the requester wrote and is shown to the
+    extractor, so subject-sourced fields (source "email_body") must ground
+    rather than false-flag.
     """
     from quote_intake.email_parser import parse_eml
     from quote_intake.pdf_processor import PdfError, process_pdf
 
     parsed = parse_eml(eml_path)
     body = parsed.body_text or ""
+    if parsed.subject:
+        body = f"Subject: {parsed.subject}\n\n{body}"
     pdf_pages: list[str] = []
     for att in parsed.attachments:
         mime = att.mime.lower()

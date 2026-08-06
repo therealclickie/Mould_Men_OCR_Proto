@@ -1,14 +1,15 @@
 {
-  "body_text": "G'day, owner at 19 Heritage Ln, Red Hill QLD 4059. House is from 1965, pre-1980. Mould in the bathroom, one room, but we'll need the wall panels taken off to check behind. 0499 000 111, ray@x.com.au. ASAP.\n",
-  "email_id": "e9d123f03c55e53b",
+  "body_text": "Hi, owner at 10 Banksia Dr, Chapel Hill QLD 4069. I've got mould in the bathroom and the bedroom. Two rooms. Wide shot of the bathroom ceiling attached. 0477 888 999, greg@x.com.au. ASAP.\n",
+  "email_id": "a8eabda24d4d0165",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "escalation_pre_1980_with_disturbance",
-    "escalation_hidden_mould_suspected",
+    "room_count_not_one",
+    "room_count_ambiguous",
+    "photo_room_mismatch",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "a04_pre1980_disturbance",
+  "name": "g06_two_rooms_stated",
   "quote_request": {
     "company": {
       "address": {
@@ -22,36 +23,33 @@
         "value": null
       }
     },
-    "email_id": "e9d123f03c55e53b",
-    "escalation_signals": [
-      "pre_1980_with_disturbance",
-      "hidden_mould_suspected"
-    ],
-    "model_confidence_single_room": 0.45,
+    "email_id": "a8eabda24d4d0165",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.3,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom_ceiling_wide.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "heavy",
+        "shot_type": "wide"
       }
     ],
     "pre_1980": {
-      "evidence": "House is from 1965",
-      "source": "email_body",
-      "value": true
+      "evidence": "",
+      "source": "absent",
+      "value": null
     },
     "property_address": {
       "postcode": {
-        "evidence": "4059",
+        "evidence": "4069",
         "source": "email_body",
-        "value": "4059"
+        "value": "4069"
       },
       "state": {
         "evidence": "QLD",
@@ -59,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "19 Heritage Ln",
+        "evidence": "10 Banksia Dr",
         "source": "email_body",
-        "value": "19 Heritage Ln"
+        "value": "10 Banksia Dr"
       },
       "suburb": {
-        "evidence": "Red Hill",
+        "evidence": "Chapel Hill",
         "source": "email_body",
-        "value": "Red Hill"
+        "value": "Chapel Hill"
       },
       "unit": {
         "evidence": "",
@@ -76,19 +74,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "ray@x.com.au",
+        "evidence": "greg@x.com.au",
         "source": "email_body",
-        "value": "ray@x.com.au"
+        "value": "greg@x.com.au"
       },
       "name": {
-        "evidence": "Ray Owner",
+        "evidence": "Greg Owner",
         "source": "email_body",
-        "value": "Ray Owner"
+        "value": "Greg Owner"
       },
       "phone": {
-        "evidence": "0499 000 111",
+        "evidence": "0477 888 999",
         "source": "email_body",
-        "value": "0499 000 111"
+        "value": "0477 888 999"
       }
     },
     "requester_type": {
@@ -97,20 +95,25 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "two rooms",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "Two rooms",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
+      },
+      {
+        "evidence": "bedroom",
+        "source": "email_body",
+        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],

@@ -25,7 +25,7 @@ from typing import List
 from pydantic import ValidationError
 
 from quote_intake.config import Settings
-from quote_intake.models import ImageAsset, ImageRole, QuoteRequest, Sender
+from quote_intake.models import ImageAsset, QuoteRequest, Sender
 
 log = logging.getLogger(__name__)
 
@@ -128,15 +128,12 @@ class AnthropicExtractor:
 
     def _build_messages(self, body_text: str, images: List[ImageAsset],
                         sender: "Sender | None" = None) -> list:
-        # Prefer attachment photos + rendered PDF pages; include embedded PDF
-        # images only if there are no rendered pages (SPEC §6.4).
-        has_rendered = any(a.role == ImageRole.RENDERED_PAGE for a in images)
-        chosen: List[ImageAsset] = []
-        for a in images:
-            if a.role in (ImageRole.ATTACHMENT, ImageRole.RENDERED_PAGE):
-                chosen.append(a)
-            elif a.role == ImageRole.PDF_EMBEDDED and not has_rendered:
-                chosen.append(a)
+        # Attachment photos + rendered PDF pages; embedded PDF images only if
+        # there are no rendered pages (SPEC §6.4). The selection lives in
+        # select_images_for_extraction because the router's C3 coverage check
+        # must iterate the exact same set (reviewer finding 3).
+        from quote_intake.extractor import select_images_for_extraction
+        chosen = select_images_for_extraction(images)
 
         content: list = []
         # Sender identity from the From header (FIX_TASKS task 4). Supplied as
@@ -152,7 +149,10 @@ class AnthropicExtractor:
             content.append({"type": "text",
                             "text": "From header (sender identity, source=form):\n"
                                     + "; ".join(parts)})
-        content.append({"type": "text", "text": f"Email body:\n{body_text}"})
+        # ``body_text`` arrives from the pipeline with a labelled
+        # "Subject: ..." line ahead of the body when the email has a subject
+        # (reviewer finding 12) — the label below reflects that.
+        content.append({"type": "text", "text": f"Email (subject + body):\n{body_text}"})
         # Interleave a text identifier before each image block so the model can
         # emit the correct image_hash in photo_assessment (reviewer finding 7.2).
         # Without this the prompt demands hashes the model is never given, so

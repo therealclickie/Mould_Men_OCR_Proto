@@ -225,6 +225,113 @@ class TestMalformed:
         assert e.body_text == "" or e.parse_error
 
 
+# --- inline / undisposed image parts (reviewer finding 11) ------------------
+
+
+def _msg_with_image_part(*, disposition, filename, cid=None):
+    """A multipart message: text body + one image part with the given
+    Content-Disposition (None = no disposition header)."""
+    from email.message import EmailMessage
+    msg = EmailMessage()
+    msg["Subject"] = "photos"
+    msg["From"] = "a@b.com"
+    msg.set_content("see photo")
+    kwargs = {}
+    if filename:
+        kwargs["filename"] = filename
+    if cid:
+        kwargs["cid"] = cid
+    if disposition:
+        kwargs["disposition"] = disposition
+    msg.add_attachment(jpeg_bytes(60, 60), maintype="image", subtype="jpeg",
+                       **kwargs)
+    return bytes(msg)
+
+
+class TestInlineImageParts:
+    """SPEC §2 goal 2 / SC-2: every email image must be collected, whatever
+    its Content-Disposition (reviewer finding 11 — inline photos are how
+    phone mail clients commonly embed them)."""
+
+    def test_inline_image_collected(self, write_eml):
+        raw = _msg_with_image_part(disposition="inline",
+                                   filename="IMG_1.jpg", cid="<i1@phone>")
+        e = parse_eml(write_eml(raw))
+        assert e.parse_error is None
+        assert [a.filename for a in e.attachments] == ["IMG_1.jpg"]
+        assert e.failed_image_parts == []
+
+    def test_no_disposition_image_collected(self, write_eml):
+        raw = _msg_with_image_part(disposition=None, filename="IMG_2.jpg")
+        e = parse_eml(write_eml(raw))
+        assert [a.filename for a in e.attachments] == ["IMG_2.jpg"]
+
+    def test_filename_less_inline_image_gets_cid_derived_name(self, write_eml):
+        raw = _msg_with_image_part(disposition="inline", filename=None,
+                                   cid="<photo9@phone>")
+        e = parse_eml(write_eml(raw))
+        assert len(e.attachments) == 1
+        name = e.attachments[0].filename
+        assert name.startswith("photo9"), name
+        assert name.endswith(".jpg"), name
+
+    def test_filename_less_no_cid_image_gets_index_name(self, write_eml):
+        raw = _msg_with_image_part(disposition=None, filename=None)
+        e = parse_eml(write_eml(raw))
+        assert len(e.attachments) == 1
+        assert e.attachments[0].filename == "inline_image_1.jpg"
+
+    def test_a19_fixture_both_photos_collected(self):
+        """The a19 reviewer fixture carries one attachment-disposition photo
+        and one inline photo; both must be in the parsed attachment set."""
+        a19 = (Path(__file__).resolve().parents[1] / "fixtures" / "adversarial"
+               / "a19_inline_second_photo.eml")
+        e = parse_eml(a19)
+        assert e.parse_error is None
+        names = sorted(a.filename for a in e.attachments)
+        assert names == ["IMG_4402.jpg", "bathroom_window.jpg"]
+        assert e.failed_image_parts == []
+
+    def test_undecodable_image_part_recorded_not_dropped(self):
+        """An image part whose payload cannot be decoded must be recorded in
+        failed_image_parts so the pipeline forces REVIEW — never silently
+        dropped (reviewer findings 5 + 11)."""
+        from quote_intake.email_parser import _collect_attachments
+
+        class BoomPart:
+            def is_multipart(self):
+                return False
+
+            def get_content_disposition(self):
+                return "inline"
+
+            def get_filename(self):
+                return "broken.jpg"
+
+            def get_content_type(self):
+                return "image/jpeg"
+
+            def get(self, name, default=None):
+                return default
+
+            def get_payload(self, decode=False):
+                raise ValueError("undecodable transfer encoding")
+
+        class FakeMsg:
+            def walk(self):
+                return iter([BoomPart()])
+
+        atts, skipped, failed = _collect_attachments(FakeMsg())
+        assert atts == []
+        assert failed == ["broken.jpg"]
+
+    def test_body_text_unaffected_by_inline_image(self, write_eml):
+        raw = _msg_with_image_part(disposition="inline",
+                                   filename="IMG_3.jpg", cid="<i3@phone>")
+        e = parse_eml(write_eml(raw))
+        assert "see photo" in e.body_text
+
+
 # --- no attachments --------------------------------------------------------
 
 

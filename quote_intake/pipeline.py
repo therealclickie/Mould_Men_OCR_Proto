@@ -73,14 +73,20 @@ def _process_attachments(
     parsed: ParsedEmail,
     store: ImageStore,
     settings: Settings,
-) -> Tuple[List[ImageAsset], List[str], Optional[str]]:
+) -> Tuple[List[ImageAsset], List[str], List[str], Optional[str]]:
     """Process PDF + image attachments into stored ImageAssets.
 
-    Returns (assets, page_cap_reasons, error_stage_or_None).
+    Returns (assets, page_cap_reasons, failed_stores, error_stage_or_None).
     On PdfError, returns error_stage="pdf" (caller routes to REVIEW).
+
+    ``failed_stores`` records every image the store could not persist
+    (reviewer finding 5): a photo the system could not read is exactly the
+    kind that might show a second room, so the caller must force REVIEW —
+    the failure may never reduce to a log line (SPEC §4.2).
     """
     assets: List[ImageAsset] = []
     cap_reasons: List[str] = []
+    failed_stores: List[str] = []
 
     for att in parsed.attachments:
         mime = att.mime.lower()
@@ -90,20 +96,25 @@ def _process_attachments(
                 result = process_pdf(att.content, fname, settings.pdf)
             except PdfError as exc:
                 # DECISION: corrupt PDF -> pipeline_error:pdf; raw email preserved.
-                return assets, cap_reasons, "pdf"
+                return assets, cap_reasons, failed_stores, "pdf"
             except Exception:
                 # DECISION: any other PDF failure -> pipeline_error:pdf too.
-                return assets, cap_reasons, "pdf"
+                return assets, cap_reasons, failed_stores, "pdf"
             if result.page_cap_exceeded:
                 cap_reasons.append("pdf_page_cap_exceeded")
-            # rendered pages -> images
+            # rendered pages -> images (page_text_chars lets C3 tell a
+            # photographic scan from a typed page — reviewer finding 4)
             for rp in result.rendered_pages:
+                page_text = (result.pages_text[rp.page - 1]
+                             if rp.page - 1 < len(result.pages_text) else "")
                 try:
                     assets.append(store.store_rendered_page_png(
                         parsed.email_id, rp.png_bytes,
-                        source_file=fname, page=rp.page))
+                        source_file=fname, page=rp.page,
+                        page_text_chars=len("".join(page_text.split()))))
                 except Exception:
-                    log.info("store rendered page failed for %s p%d", fname, rp.page)
+                    log.warning("store rendered page failed for %s p%d", fname, rp.page)
+                    failed_stores.append(f"rendered_page:{fname}:p{rp.page}")
             # embedded images
             for ei in result.embedded_images:
                 try:
@@ -112,17 +123,19 @@ def _process_attachments(
                         source_pdf=fname, page=ei.page, xref=ei.xref,
                         bbox=ei.bbox, original_format=ei.format))
                 except Exception:
-                    log.info("store embedded failed for %s xref %d", fname, ei.xref)
+                    log.warning("store embedded failed for %s xref %d", fname, ei.xref)
+                    failed_stores.append(f"embedded:{fname}:x{ei.xref}")
         elif mime.startswith("image/") or fname.lower().endswith(
                 (".png", ".jpg", ".jpeg", ".heic", ".heif")):
             try:
                 assets.append(store.store_attachment(
                     parsed.email_id, att.content, filename=fname))
             except Exception:
-                log.info("store attachment failed for %s", fname)
+                log.warning("store attachment failed for %s", fname)
+                failed_stores.append(f"attachment:{fname}")
         # else: unsupported, already skipped by parser
 
-    return assets, cap_reasons, None
+    return assets, cap_reasons, failed_stores, None
 
 
 # --- output writing --------------------------------------------------------
@@ -277,7 +290,19 @@ def process_email(
     store.reset(email_id)
 
     # --- pdf + images ---
-    assets, cap_reasons, err = _process_attachments(parsed, store, settings)
+    assets, cap_reasons, failed_stores, err = _process_attachments(parsed, store, settings)
+
+    # Image evidence the pipeline failed to capture (reviewer findings 5 + 11):
+    # parser-level image parts that would not decode, plus store-level
+    # failures. Either way a photo the requester sent was never shown to the
+    # extractor nor the router, so the email must be reviewed by a human —
+    # forced cap-style below, and included on every early-exit path. A single
+    # reason code covers all failures; details are in the warning log.
+    failed_images = list(parsed.failed_image_parts) + failed_stores
+    store_reasons = ["pipeline_error:image_store"] if failed_images else []
+    if failed_images:
+        log.warning("email %s image capture failures force REVIEW: %s",
+                    email_id, failed_images)
 
     if err == "pdf":
         # write manifest of whatever we got, route to REVIEW
@@ -288,7 +313,7 @@ def process_email(
         decision = RoutingDecision(
             route=Route.REVIEW,
             checks={},
-            review_reasons=["pipeline_error:pdf"] + cap_reasons,
+            review_reasons=["pipeline_error:pdf"] + cap_reasons + store_reasons,
             shadow_mode=settings.routing.shadow_mode,
         )
         record = DecisionRecord(
@@ -324,8 +349,18 @@ def process_email(
     # "form". Empty Sender when the header is absent/unparseable.
     sender = Sender(display_name=parsed.from_display_name,
                     email=parsed.from_email)
+    # The Subject header is part of the email the requester wrote — often the
+    # most condensed statement of scope ("bathroom + garage ceiling getting
+    # worse") — so it must reach the extractor (reviewer finding 12: a second
+    # room named only in the subject was structurally invisible, a20). It is
+    # prepended as a labelled line ahead of the body; subject-derived fields
+    # keep source "email_body". FakeExtractor strips the prefix for its
+    # body-index lookup; the eval harness grounds against subject + body.
+    extraction_text = parsed.body_text
+    if parsed.subject:
+        extraction_text = f"Subject: {parsed.subject}\n\n{parsed.body_text}"
     try:
-        quote_request = extractor.extract(parsed.body_text, assets, sender)
+        quote_request = extractor.extract(extraction_text, assets, sender)
     except Exception as exc:
         # DECISION: extractor raising -> REVIEW. Per SPEC §6.4 a validation
         # failure after retry is reason "extraction_invalid"; any other
@@ -345,7 +380,9 @@ def process_email(
         # extraction subsequently fails. The pdf-error path already appends
         # cap_reasons; this path previously dropped them, hiding that pages
         # were never examined behind the extraction failure.
-        extract_reasons = [extract_reason] + list(cap_reasons)
+        # Image-capture failures (findings 5+11) are preserved on this path for
+        # the same reason as cap_reasons: evidence was never examined.
+        extract_reasons = [extract_reason] + list(cap_reasons) + store_reasons
         decision = RoutingDecision(
             route=Route.REVIEW,
             checks={},
@@ -392,16 +429,20 @@ def process_email(
     # contain the second room. The cap must therefore force REVIEW regardless
     # of C1-C8, and the reason must always appear in decision.json and
     # decisions.jsonl (never silently dropped on AUTO_PUSH). Reviewer finding 1.
-    if cap_reasons:
+    # Image-capture failures (reviewer findings 5 + 11) force REVIEW the same
+    # way: a photo the pipeline could not collect or store was never examined
+    # by the extractor or the router, so C1-C8 passing proves nothing about it.
+    forced_reasons = cap_reasons + store_reasons
+    if forced_reasons:
         if decision.route == Route.AUTO_PUSH:
             decision = RoutingDecision(
                 route=Route.REVIEW,
                 checks=decision.checks,
-                review_reasons=decision.review_reasons + cap_reasons,
+                review_reasons=decision.review_reasons + forced_reasons,
                 shadow_mode=decision.shadow_mode,
             )
         else:
-            decision.review_reasons.extend(cap_reasons)
+            decision.review_reasons.extend(forced_reasons)
 
     # --- output placement (shadow mode: always REVIEW folder) ---
     placement_route = decision.route

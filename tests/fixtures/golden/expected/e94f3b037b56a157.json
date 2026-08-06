@@ -1,15 +1,12 @@
 {
-  "body_text": "Hi, owner at 8 Ridge Rd, Stafford QLD 4053. Mould in the bathroom, one room. Photos in the attached PDF. 0444 555 666, vince@x.com.au. ASAP.\n",
-  "email_id": "6360ff7586fbe14e",
-  "expected_checks": {
-    "pipeline_error": "pdf"
-  },
-  "expected_image_count": 0,
+  "body_text": "G'day, owner at 44 Margaret St, Toowoomba QLD 4350. Mould in the bathroom, one room. 0433 444 555, liam@x.com.au. ASAP.\n",
+  "email_id": "e94f3b037b56a157",
+  "expected_image_count": 1,
   "expected_review_reasons": [
-    "pipeline_error:pdf"
+    "out_of_service_zone"
   ],
   "expected_route": "REVIEW",
-  "name": "a08_corrupt_pdf",
+  "name": "g10_regional_out_of_zone",
   "quote_request": {
     "company": {
       "address": {
@@ -23,11 +20,23 @@
         "value": null
       }
     },
-    "email_id": "6360ff7586fbe14e",
+    "email_id": "e94f3b037b56a157",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.0,
-    "notes": "corrupt PDF; pipeline_error expected",
-    "photo_assessment": [],
+    "model_confidence_single_room": 0.91,
+    "notes": "",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "bathroom_window.jpg",
+          "source": "photo",
+          "value": "bathroom"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
+      }
+    ],
     "pre_1980": {
       "evidence": "",
       "source": "absent",
@@ -35,9 +44,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4053",
+        "evidence": "4350",
         "source": "email_body",
-        "value": "4053"
+        "value": "4350"
       },
       "state": {
         "evidence": "QLD",
@@ -45,14 +54,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "8 Ridge Rd",
+        "evidence": "44 Margaret St",
         "source": "email_body",
-        "value": "8 Ridge Rd"
+        "value": "44 Margaret St"
       },
       "suburb": {
-        "evidence": "Stafford",
+        "evidence": "Toowoomba",
         "source": "email_body",
-        "value": "Stafford"
+        "value": "Toowoomba"
       },
       "unit": {
         "evidence": "",
@@ -62,19 +71,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "vince@x.com.au",
+        "evidence": "liam@x.com.au",
         "source": "email_body",
-        "value": "vince@x.com.au"
+        "value": "liam@x.com.au"
       },
       "name": {
-        "evidence": "Vince Owner",
+        "evidence": "Liam Owner",
         "source": "email_body",
-        "value": "Vince Owner"
+        "value": "Liam Owner"
       },
       "phone": {
-        "evidence": "0444 555 666",
+        "evidence": "0433 444 555",
         "source": "email_body",
-        "value": "0444 555 666"
+        "value": "0433 444 555"
       }
     },
     "requester_type": {
@@ -83,9 +92,9 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "ev",
-      "source": "absent",
-      "value": null
+      "evidence": "one bathroom",
+      "source": "photo",
+      "value": 1
     },
     "room_count_stated": {
       "evidence": "one room",
@@ -100,7 +109,7 @@
       }
     ],
     "secondary_contacts": [],
-    "service_zone": "SEQ",
+    "service_zone": "OUT_OF_ZONE",
     "urgency": {
       "evidence": "ASAP",
       "source": "email_body",

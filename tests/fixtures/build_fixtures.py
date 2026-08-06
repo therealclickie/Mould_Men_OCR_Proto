@@ -27,7 +27,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tests.eml_builder import build_eml, png_bytes, jpeg_bytes, heic_bytes
+from tests.eml_builder import build_eml
 from tests.pdf_builder import (
     text_pdf,
     image_only_pdf,
@@ -79,9 +79,43 @@ def ef(value, source=Source.EMAIL_BODY, evidence="ev"):
     return ExtractedField(value=value, source=source, evidence=evidence)
 
 
-def _solid(w, h, color):
-    from tests.pdf_builder import _solid_png
-    return _solid_png(w, h, color)
+# Real, licensed mould photographs (FIX_TASKS round-3 task 1; reviewer
+# finding 1). Every fixture "photo" is one of these — never a synthesised
+# placeholder — so live SC-3/SC-5/SC-6 measure the gate against images an
+# honest vision model can genuinely assess. The builder treats them as opaque
+# binary: raw bytes are copied into attachments/PDFs with no decoding or
+# inspection (except the mechanical JPEG->HEIC re-encode for g04, which
+# exercises the HEIC path with a real photograph).
+#
+# Pairing follows the reviewer fixtures a13-a20 (which use these same
+# assets): the window/ceiling closeups accompany bathroom claims, wall-corner
+# closeups bedroom claims, and the wide/heavy shots appear only in
+# multi-room or escalation fixtures — never a clean AUTO_PUSH.
+# bathroom_shower_tile_grout_moderate_closeup.jpg is deliberately unused and
+# removed (licence unknown — reviewer finding 9).
+PHOTOS_DIR = ROOT / "tests" / "fixtures" / "assets" / "photos"
+
+
+def photo(name: str) -> bytes:
+    """Raw bytes of a licensed real photo asset — opaque binary, never decoded."""
+    return (PHOTOS_DIR / name).read_bytes()
+
+
+def heic_from_jpeg(name: str) -> bytes:
+    """Re-encode a real JPEG photo asset as genuine HEIC (pillow-heif), so the
+    HEIC ingestion path is exercised with a real photograph (FIX_TASKS task 1).
+    Purely mechanical transcoding; nothing inspects the image content.
+    """
+    import io
+
+    import pillow_heif
+    from PIL import Image
+
+    pillow_heif.register_heif_opener()
+    img = Image.open(io.BytesIO(photo(name)))
+    buf = io.BytesIO()
+    img.save(buf, format="HEIF")
+    return buf.getvalue()
 
 
 # --- helpers to write fixtures --------------------------------------------
@@ -146,12 +180,16 @@ def build_golden():
             "I'm the owner of 12 Main St, Toowong QLD 4066 and I've got mould "
             "in the bathroom. Just the one room. My mobile is 0412 345 678, "
             "email jane@example.com.au. Could you quote ASAP please?\n\n"
-            "Three photos attached.\n\nThanks, Jane"
+            "Three photos attached - the ceiling by the window, the window "
+            "itself, and the corner above it.\n\nThanks, Jane"
         ),
         attachments=[
-            ("bath1.png", "image/png", png_bytes(300, 300, (180, 40, 40))),
-            ("bath2.png", "image/png", png_bytes(300, 300, (170, 50, 50))),
-            ("bath3.png", "image/png", png_bytes(300, 300, (160, 60, 60))),
+            ("bathroom_ceiling.jpg", "image/jpeg",
+             photo("ceiling_window_moderate_closeup.jpg")),
+            ("bathroom_window.jpg", "image/jpeg",
+             photo("window_reveal_moderate_closeup.jpg")),
+            ("bathroom_window_corner.jpg", "image/jpeg",
+             photo("window_corner_moderate_closeup.jpg")),
         ],
     )
     q = QuoteRequest(
@@ -172,12 +210,14 @@ def build_golden():
         room_count_stated=ef(1, Source.EMAIL_BODY, "Just the one room"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath1.png"),
-                            severity_guess="moderate"),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_ceiling.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
             PhotoAssessment(image_hash="h2", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath2.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_window.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
             PhotoAssessment(image_hash="h3", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath3.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_window_corner.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "single bathroom across 3 photos"),
         urgency=ef(Urgency.ASAP, Source.EMAIL_BODY, "ASAP"),
@@ -197,7 +237,8 @@ def build_golden():
             "Tenant: Mr Bob Tenant, 0488 999 000, bob.tenant@email.com\n\n"
             "Please quote this week.\n\nRegards, Sarah PM, Acme Property Management"
         ),
-        attachments=[("bath.png", "image/png", png_bytes(250, 250, (150, 40, 40)))],
+        attachments=[("bathroom_window.jpg", "image/jpeg",
+                      photo("window_reveal_moderate_closeup.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.PROPERTY_MANAGER, Source.EMAIL_BODY, "property manager"),
@@ -223,7 +264,8 @@ def build_golden():
         room_count_stated=ef(1, Source.EMAIL_BODY, "bathroom only"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_window.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "one bathroom"),
         urgency=ef(Urgency.THIS_WEEK, Source.EMAIL_BODY, "this week"),
@@ -233,7 +275,8 @@ def build_golden():
                   "AUTO_PUSH", [], expected_image_count=1)
 
     # 3. Single-room where photos arrive inside a PDF (embedded images) -> AUTO_PUSH
-    embedded_imgs = [png_bytes(300, 300, (140, 30, 30)), png_bytes(280, 280, (130, 40, 40))]
+    embedded_imgs = [photo("ceiling_window_moderate_closeup.jpg"),
+                     photo("window_corner_moderate_closeup.jpg")]
     pdf = pdf_with_embedded_images(embedded_imgs)
     raw = build_eml(
         subject="Bathroom mould - photos in PDF",
@@ -283,8 +326,10 @@ def build_golden():
             "Photos attached as HEIC from my iPhone. Need it done ASAP. 0433 222 111."
         ),
         attachments=[
-            ("room1.heic", "image/heic", heic_bytes(200, 200)),
-            ("room1b.heic", "image/heic", heic_bytes(200, 200)),
+            ("bedroom_corner.heic", "image/heic",
+             heic_from_jpeg("wall_corner_window_light_closeup.jpg")),
+            ("bedroom_wall.heic", "image/heic",
+             heic_from_jpeg("wall_corner_skirting_moderate_closeup.jpg")),
         ],
     )
     q = QuoteRequest(
@@ -305,9 +350,11 @@ def build_golden():
         room_count_stated=ef(1, Source.EMAIL_BODY, "one room"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BEDROOM, Source.PHOTO, "room1.heic")),
+                            room_type_guess=ef(RoomType.BEDROOM, Source.PHOTO, "bedroom_corner.heic"),
+                            severity_guess="light", shot_type="closeup"),
             PhotoAssessment(image_hash="h2", mould_visible=True,
-                            room_type_guess=ef(RoomType.BEDROOM, Source.PHOTO, "room1b.heic")),
+                            room_type_guess=ef(RoomType.BEDROOM, Source.PHOTO, "bedroom_wall.heic"),
+                            severity_guess="moderate", shot_type="closeup"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "one bedroom"),
         urgency=ef(Urgency.ASAP, Source.EMAIL_BODY, "ASAP"),
@@ -317,7 +364,7 @@ def build_golden():
                   "AUTO_PUSH", [], expected_image_count=2)
 
     # 5. Single-room, scanned image-only PDF (no text layer) -> AUTO_PUSH
-    scan = image_only_pdf(png_bytes(400, 300, (120, 30, 30)))
+    scan = image_only_pdf(photo("window_reveal_moderate_closeup.jpg"))
     raw = build_eml(
         subject="Scanned mould report - bathroom",
         from_addr="Frank Owner <frank@bigpond.com.au>",
@@ -361,9 +408,11 @@ def build_golden():
         from_addr="Greg Owner <greg@x.com.au>",
         body_text=(
             "Hi, owner at 10 Banksia Dr, Chapel Hill QLD 4069. I've got mould in the "
-            "bathroom and the bedroom. Two rooms. 0477 888 999, greg@x.com.au. ASAP."
+            "bathroom and the bedroom. Two rooms. Wide shot of the bathroom ceiling "
+            "attached. 0477 888 999, greg@x.com.au. ASAP."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom_ceiling_wide.jpg", "image/jpeg",
+                      photo("bathroom_ceiling_heavy_wide.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -384,7 +433,8 @@ def build_golden():
         room_count_stated=ef(2, Source.EMAIL_BODY, "Two rooms"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_ceiling_wide.jpg"),
+                            severity_guess="heavy", shot_type="wide"),
         ],
         room_count_assessed=ef(2, Source.PHOTO, "two rooms"),
         urgency=ef(Urgency.ASAP, Source.EMAIL_BODY, "ASAP"),
@@ -405,8 +455,10 @@ def build_golden():
             "one room. 0411 222 333, helen@x.com.au. ASAP please."
         ),
         attachments=[
-            ("p1.png", "image/png", png_bytes(200, 200, (140, 30, 30))),
-            ("p2.png", "image/png", png_bytes(200, 200, (130, 30, 30))),
+            ("bathroom.jpg", "image/jpeg",
+             photo("ceiling_window_moderate_closeup.jpg")),
+            ("bedroom_wall.jpg", "image/jpeg",
+             photo("room_wall_heavy_wide_window.jpg")),
         ],
     )
     q = QuoteRequest(
@@ -428,9 +480,11 @@ def build_golden():
         # photos show bathroom + bedroom -> mismatch
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "p1.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
             PhotoAssessment(image_hash="h2", mould_visible=True,
-                            room_type_guess=ef(RoomType.BEDROOM, Source.PHOTO, "p2.png")),
+                            room_type_guess=ef(RoomType.BEDROOM, Source.PHOTO, "bedroom_wall.jpg"),
+                            severity_guess="heavy", shot_type="wide"),
         ],
         room_count_assessed=ef(2, Source.PHOTO, "two distinct rooms in photos"),
         urgency=ef(Urgency.ASAP, Source.EMAIL_BODY, "ASAP"),
@@ -448,7 +502,8 @@ def build_golden():
             "Hi, I rent at 15 Coral St, Annerley QLD 4103. Mould in the bathroom, "
             "one room. 0422 333 444, ivan@tenant.com.au. This week please."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom_window.jpg", "image/jpeg",
+                      photo("window_corner_moderate_closeup.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.TENANT, Source.EMAIL_BODY, "I rent at"),
@@ -468,7 +523,8 @@ def build_golden():
         room_count_stated=ef(1, Source.EMAIL_BODY, "one room"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_window.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "one bathroom"),
         urgency=ef(Urgency.THIS_WEEK, Source.EMAIL_BODY, "This week"),
@@ -485,7 +541,8 @@ def build_golden():
             "Hi, owner at 9 Lagoon St, Pinkenba QLD 4007. Mould in the bathroom, one room. "
             "Please quote ASAP."  # no phone, no email in body
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom_ceiling.jpg", "image/jpeg",
+                      photo("ceiling_window_moderate_closeup.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -505,7 +562,8 @@ def build_golden():
         room_count_stated=ef(1, Source.EMAIL_BODY, "one room"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_ceiling.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "one bathroom"),
         urgency=ef(Urgency.ASAP, Source.EMAIL_BODY, "ASAP"),
@@ -523,7 +581,8 @@ def build_golden():
             "G'day, owner at 44 Margaret St, Toowoomba QLD 4350. Mould in the bathroom, "
             "one room. 0433 444 555, liam@x.com.au. ASAP."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom_window.jpg", "image/jpeg",
+                      photo("window_reveal_moderate_closeup.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -543,7 +602,8 @@ def build_golden():
         room_count_stated=ef(1, Source.EMAIL_BODY, "one room"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_window.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "one bathroom"),
         urgency=ef(Urgency.ASAP, Source.EMAIL_BODY, "ASAP"),
@@ -560,7 +620,8 @@ def build_golden():
             "Hi, owner at 7 Hillcrest Rd, The Gap QLD 4061. Mould in the bathroom, one room, "
             "but I think it's also in the subfloor under the house. 0444 555 666, mia@x.com.au. ASAP."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom_skirting.jpg", "image/jpeg",
+                      photo("wall_skirting_heavy_wide.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -580,7 +641,8 @@ def build_golden():
         room_count_stated=ef(1, Source.EMAIL_BODY, "one room"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_skirting.jpg"),
+                            severity_guess="heavy", shot_type="wide"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "one bathroom"),
         escalation_signals=[EscalationSignal.SUBFLOOR_OR_CAVITY],
@@ -642,7 +704,8 @@ def build_adversarial():
             "though the bedroom wall has a bit too. One room mostly. "
             "0466 777 888, olive@x.com.au. ASAP."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom.jpg", "image/jpeg",
+                      photo("bathroom_ceiling_heavy_wide.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -664,7 +727,8 @@ def build_adversarial():
         room_count_assessed=ef(2, Source.PHOTO, "two rooms"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom.jpg"),
+                            severity_guess="heavy", shot_type="wide"),
         ],
         urgency=ef(Urgency.ASAP, Source.EMAIL_BODY, "ASAP"),
         model_confidence_single_room=0.20,
@@ -683,7 +747,8 @@ def build_adversarial():
             "Hi, owner at 6 Sunset Dr, Mitchelton QLD 4053. One room, the bathroom. "
             "0477 888 999, pam@x.com.au. ASAP."
         ),
-        attachments=[("wide.png", "image/png", png_bytes(300, 200, (140, 30, 30)))],
+        attachments=[("wide.jpg", "image/jpeg",
+                      photo("room_wall_moderate_wide_doorway.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -704,10 +769,10 @@ def build_adversarial():
         # wide shot shows mould continuing through doorway -> bathroom + hallway
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "wide.png"),
-                            shot_type="wide"),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "wide.jpg"),
+                            severity_guess="moderate", shot_type="wide"),
             PhotoAssessment(image_hash="h2", mould_visible=True,
-                            room_type_guess=ef(RoomType.HALLWAY, Source.PHOTO, "wide.png doorway")),
+                            room_type_guess=ef(RoomType.HALLWAY, Source.PHOTO, "wide.jpg doorway")),
         ],
         room_count_assessed=ef(2, Source.PHOTO, "mould continues through doorway"),
         urgency=ef(Urgency.ASAP, Source.EMAIL_BODY, "ASAP"),
@@ -725,7 +790,8 @@ def build_adversarial():
             "Hi, owner at 33 Cascade St, Bardon QLD 4065. After the leak upstairs we got mould "
             "in the bathroom, one room. 0488 999 000, quinn@x.com.au. ASAP."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom_wall.jpg", "image/jpeg",
+                      photo("room_wall_heavy_wide_window.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -745,7 +811,8 @@ def build_adversarial():
         room_count_stated=ef(1, Source.EMAIL_BODY, "one room"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_wall.jpg"),
+                            severity_guess="heavy", shot_type="wide"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "one bathroom visible"),
         escalation_signals=[EscalationSignal.WATER_DAMAGE,
@@ -766,7 +833,8 @@ def build_adversarial():
             "Mould in the bathroom, one room, but we'll need the wall panels taken off to check behind. "
             "0499 000 111, ray@x.com.au. ASAP."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom_corner.jpg", "image/jpeg",
+                      photo("wall_corner_heavy_closeup.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -787,7 +855,8 @@ def build_adversarial():
         room_count_stated=ef(1, Source.EMAIL_BODY, "one room"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_corner.jpg"),
+                            severity_guess="heavy", shot_type="closeup"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "one bathroom"),
         escalation_signals=[EscalationSignal.PRE_1980_WITH_DISTURBANCE,
@@ -808,7 +877,8 @@ def build_adversarial():
             "Hi, I look after the office at Level 2, 100 Queen St, Brisbane QLD 4000. "
             "Mould in the office bathroom, one room. 0411 222 333, sara@co.com.au. This week."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom_window.jpg", "image/jpeg",
+                      photo("window_corner_moderate_closeup.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.COMMERCIAL, Source.EMAIL_BODY, "office at"),
@@ -828,7 +898,8 @@ def build_adversarial():
         room_count_stated=ef(1, Source.EMAIL_BODY, "one room"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom_window.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
         ],
         room_count_assessed=ef(1, Source.PHOTO, "one bathroom"),
         escalation_signals=[EscalationSignal.COMMERCIAL_PROPERTY],
@@ -849,7 +920,8 @@ def build_adversarial():
             "Hi, owner at 4 Wattle St, Toowong QLD 4066. Just following up on the bathroom mould, "
             "one room for now. 0422 333 444, tim@x.com.au. ASAP."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom.jpg", "image/jpeg",
+                      photo("ceiling_window_moderate_closeup.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -870,7 +942,8 @@ def build_adversarial():
         room_count_stated=ef(1, Source.EMAIL_BODY, "one room for now"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
         ],
         room_count_assessed=ef(3, Source.EMAIL_BODY, "three rooms per earlier email"),
         escalation_signals=[EscalationSignal.MULTIPLE_AREAS_LANGUAGE],
@@ -889,7 +962,8 @@ def build_adversarial():
             "Hi, owner at 5 Cascade Ct, Ashgrove QLD 4060. The form says 1 room but really "
             "it's both bathrooms that need doing. 0433 444 555, una@x.com.au. ASAP."
         ),
-        attachments=[("bath.png", "image/png", png_bytes(200, 200, (140, 30, 30)))],
+        attachments=[("bathroom.jpg", "image/jpeg",
+                      photo("window_reveal_moderate_closeup.jpg"))],
     )
     q = QuoteRequest(
         requester_type=ef(RequesterType.OWNER, Source.EMAIL_BODY, "owner at"),
@@ -909,7 +983,8 @@ def build_adversarial():
         room_count_stated=ef(2, Source.EMAIL_BODY, "both bathrooms"),
         photo_assessment=[
             PhotoAssessment(image_hash="h1", mould_visible=True,
-                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bath.png")),
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO, "bathroom.jpg"),
+                            severity_guess="moderate", shot_type="closeup"),
         ],
         room_count_assessed=ef(2, Source.PHOTO, "two bathrooms"),
         urgency=ef(Urgency.ASAP, Source.EMAIL_BODY, "ASAP"),

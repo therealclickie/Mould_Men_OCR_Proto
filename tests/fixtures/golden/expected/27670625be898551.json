@@ -1,14 +1,13 @@
 {
-  "body_text": "Hi, owner at 1 Jacaranda St, Toowong QLD 4066. Just mould in the bathroom, one room. 0411 222 333, helen@x.com.au. ASAP please.\n",
-  "email_id": "e99691f3d46bab0f",
-  "expected_image_count": 2,
+  "body_text": "Hi, owner at 7 Hillcrest Rd, The Gap QLD 4061. Mould in the bathroom, one room, but I think it's also in the subfloor under the house. 0444 555 666, mia@x.com.au. ASAP.\n",
+  "email_id": "27670625be898551",
+  "expected_image_count": 1,
   "expected_review_reasons": [
-    "room_count_ambiguous",
-    "photo_room_mismatch",
+    "escalation_subfloor_or_cavity",
     "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g07_text_one_photos_two",
+  "name": "g11_subfloor_mentioned",
   "quote_request": {
     "company": {
       "address": {
@@ -22,32 +21,23 @@
         "value": null
       }
     },
-    "email_id": "e99691f3d46bab0f",
-    "escalation_signals": [],
-    "model_confidence_single_room": 0.4,
+    "email_id": "27670625be898551",
+    "escalation_signals": [
+      "subfloor_or_cavity"
+    ],
+    "model_confidence_single_room": 0.6,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "p1.png",
+          "evidence": "bathroom_skirting.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
-      },
-      {
-        "image_hash": "h2",
-        "mould_visible": true,
-        "room_type_guess": {
-          "evidence": "p2.png",
-          "source": "photo",
-          "value": "bedroom"
-        },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "heavy",
+        "shot_type": "wide"
       }
     ],
     "pre_1980": {
@@ -57,9 +47,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4066",
+        "evidence": "4061",
         "source": "email_body",
-        "value": "4066"
+        "value": "4061"
       },
       "state": {
         "evidence": "QLD",
@@ -67,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "1 Jacaranda St",
+        "evidence": "7 Hillcrest Rd",
         "source": "email_body",
-        "value": "1 Jacaranda St"
+        "value": "7 Hillcrest Rd"
       },
       "suburb": {
-        "evidence": "Toowong",
+        "evidence": "The Gap",
         "source": "email_body",
-        "value": "Toowong"
+        "value": "The Gap"
       },
       "unit": {
         "evidence": "",
@@ -84,19 +74,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "helen@x.com.au",
+        "evidence": "mia@x.com.au",
         "source": "email_body",
-        "value": "helen@x.com.au"
+        "value": "mia@x.com.au"
       },
       "name": {
-        "evidence": "Helen Owner",
+        "evidence": "Mia Owner",
         "source": "email_body",
-        "value": "Helen Owner"
+        "value": "Mia Owner"
       },
       "phone": {
-        "evidence": "0411 222 333",
+        "evidence": "0444 555 666",
         "source": "email_body",
-        "value": "0411 222 333"
+        "value": "0444 555 666"
       }
     },
     "requester_type": {
@@ -105,9 +95,9 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "two distinct rooms in photos",
+      "evidence": "one bathroom",
       "source": "photo",
-      "value": 2
+      "value": 1
     },
     "room_count_stated": {
       "evidence": "one room",

@@ -230,6 +230,12 @@ class ImageAsset(BaseModel):
     format: str = ""  # original format e.g. "jpeg", "png"
     stored_path: str = ""  # relative path under images/<email_id>/
     original_filename: str = ""
+    # Rendered pages only: non-whitespace character count of the source page's
+    # text layer. C3 counts a rendered page as a usable *photograph* only when
+    # this is trivial (a photographic scan, e.g. g05) — never when the page is
+    # a typed document (reviewer finding 4: a form page is not a photo).
+    # None = unrecorded, which cannot prove the page photographic.
+    page_text_chars: Optional[int] = None
 
 
 class Attachment(BaseModel):
@@ -268,6 +274,10 @@ class ParsedEmail(BaseModel):
     date: str = ""
     body_text: str = ""
     attachments: List[Attachment] = Field(default_factory=list)
+    # Image parts whose payload could not be decoded (reviewer findings 5+11).
+    # The pipeline forces REVIEW when non-empty: photographic evidence the
+    # system could not read must never vanish silently (SPEC §4.2).
+    failed_image_parts: List[str] = Field(default_factory=list)
     raw_bytes: bytes = b""
     parse_error: Optional[str] = None  # set when malformed
 

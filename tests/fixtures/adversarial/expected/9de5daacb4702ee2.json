@@ -1,0 +1,110 @@
+{
+  "body_text": "Hi, owner at 8 Ridge Rd, Stafford QLD 4053. Mould in the bathroom, one room. Photos in the attached PDF. 0444 555 666, vince@x.com.au. ASAP.\n",
+  "email_id": "9de5daacb4702ee2",
+  "expected_checks": {
+    "pipeline_error": "pdf"
+  },
+  "expected_image_count": 0,
+  "expected_review_reasons": [
+    "pipeline_error:pdf"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a08_corrupt_pdf",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "9de5daacb4702ee2",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.0,
+    "notes": "corrupt PDF; pipeline_error expected",
+    "photo_assessment": [],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4053",
+        "source": "email_body",
+        "value": "4053"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "8 Ridge Rd",
+        "source": "email_body",
+        "value": "8 Ridge Rd"
+      },
+      "suburb": {
+        "evidence": "Stafford",
+        "source": "email_body",
+        "value": "Stafford"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "vince@x.com.au",
+        "source": "email_body",
+        "value": "vince@x.com.au"
+      },
+      "name": {
+        "evidence": "Vince Owner",
+        "source": "email_body",
+        "value": "Vince Owner"
+      },
+      "phone": {
+        "evidence": "0444 555 666",
+        "source": "email_body",
+        "value": "0444 555 666"
+      }
+    },
+    "requester_type": {
+      "evidence": "owner at",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "ev",
+      "source": "absent",
+      "value": null
+    },
+    "room_count_stated": {
+      "evidence": "one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bathroom",
+        "source": "email_body",
+        "value": "bathroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}

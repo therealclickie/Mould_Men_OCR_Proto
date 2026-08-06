@@ -117,23 +117,81 @@ def _get_body_text(msg) -> str:
     return content if isinstance(content, str) else str(content)
 
 
-def _collect_attachments(msg) -> Tuple[List[Attachment], List[str]]:
-    """Walk the message collecting supported attachments; return (atts, skipped)."""
+# Extension synthesised for filename-less image parts, by MIME subtype.
+_EXT_BY_IMAGE_SUBTYPE = {
+    "jpeg": "jpg", "jpg": "jpg", "png": "png", "heic": "heic",
+    "heif": "heif", "gif": "gif", "webp": "webp",
+}
+
+
+def _synthesise_image_filename(part, index: int) -> str:
+    """A stable filename for an image part that carries none (SPEC §2 goal 2).
+
+    Phone mail clients commonly send photos as inline parts with only a
+    Content-ID (or nothing at all). Derive a name from the Content-ID when
+    present, else from the part's position, so the image can be stored and
+    referenced in the manifest.
+    """
+    ctype = (part.get_content_type() or "image/jpeg").lower()
+    subtype = ctype.partition("/")[2]
+    ext = _EXT_BY_IMAGE_SUBTYPE.get(subtype, subtype or "bin")
+    cid = (part.get("Content-ID") or "").strip().strip("<>")
+    if cid:
+        stem = re.sub(r"[^A-Za-z0-9._-]", "_", cid)[:64]
+        return f"{stem}.{ext}"
+    return f"inline_image_{index}.{ext}"
+
+
+def _collect_attachments(msg) -> Tuple[List[Attachment], List[str], List[str]]:
+    """Walk the message collecting supported attachments.
+
+    Returns ``(atts, skipped, failed_images)``.
+
+    Image parts (``image/*`` content type or a supported image extension) are
+    collected regardless of Content-Disposition — ``attachment``, ``inline``,
+    or none — because phone mail clients routinely embed photos as inline
+    parts (SPEC §2 goal 2: extract *every* image; reviewer finding 11).
+    Filename-less image parts get a synthesised name from the Content-ID or
+    part index. Non-image parts keep the original attachment-only handling.
+
+    ``failed_images`` records image parts whose payload could not be decoded
+    at all — the pipeline must force REVIEW on those (SPEC §4.2: no error
+    state may yield AUTO_PUSH; reviewer findings 5 + 11), never drop them
+    silently.
+    """
     atts: List[Attachment] = []
     skipped: List[str] = []
+    failed_images: List[str] = []
+    image_index = 0
     for part in msg.walk():
+        if part.is_multipart():
+            continue
         disp = part.get_content_disposition()
-        if disp != "attachment":
-            continue
         filename = part.get_filename() or ""
+        ctype = (part.get_content_type() or "").lower()
+        is_image = (ctype.startswith("image/")
+                    or Path(filename).suffix.lower() in SUPPORTED_EXT - {".pdf"})
+        if is_image:
+            image_index += 1
+        if not is_image and disp != "attachment":
+            continue  # body text / alternative parts
         if not filename:
-            continue
+            if not is_image:
+                continue
+            filename = _synthesise_image_filename(part, image_index)
         try:
             payload = part.get_payload(decode=True)
         except Exception:
-            skipped.append(filename or "<unknown>")
+            if is_image:
+                failed_images.append(filename)
+            else:
+                skipped.append(filename or "<unknown>")
             continue
         if payload is None:
+            if is_image:
+                # an image part with an undecodable/absent payload must be
+                # recorded, not vanish (reviewer finding 11)
+                failed_images.append(filename)
             continue
         mime = part.get_content_type() or "application/octet-stream"
         if not _is_supported(filename, mime):
@@ -141,7 +199,7 @@ def _collect_attachments(msg) -> Tuple[List[Attachment], List[str]]:
             skipped.append(filename)
             continue
         atts.append(Attachment(filename=filename, mime=mime, content=payload))
-    return atts, skipped
+    return atts, skipped, failed_images
 
 
 def parse_eml(path) -> ParsedEmail:
@@ -201,9 +259,12 @@ def parse_eml(path) -> ParsedEmail:
             raw_bytes=raw,
         )
 
-    atts, skipped = _collect_attachments(msg)
+    atts, skipped, failed_images = _collect_attachments(msg)
     if skipped:
         log.info("email %s skipped attachments: %s", email_id, skipped)
+    if failed_images:
+        log.warning("email %s image parts failed to decode: %s",
+                    email_id, failed_images)
 
     return ParsedEmail(
         email_id=email_id,
@@ -214,5 +275,6 @@ def parse_eml(path) -> ParsedEmail:
         date=str(date),
         body_text=body_text,
         attachments=atts,
+        failed_image_parts=failed_images,
         raw_bytes=raw,
     )

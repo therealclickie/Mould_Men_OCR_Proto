@@ -1,6 +1,6 @@
 {
   "body_text": "Hi, I look after the office at Level 2, 100 Queen St, Brisbane QLD 4000. Mould in the office bathroom, one room. 0411 222 333, sara@co.com.au. This week.\n",
-  "email_id": "1337d1f31ff152e1",
+  "email_id": "c650af3d22cc9706",
   "expected_image_count": 1,
   "expected_review_reasons": [
     "requester_not_authorised",
@@ -22,7 +22,7 @@
         "value": null
       }
     },
-    "email_id": "1337d1f31ff152e1",
+    "email_id": "c650af3d22cc9706",
     "escalation_signals": [
       "commercial_property"
     ],
@@ -33,12 +33,12 @@
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom_window.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
       }
     ],
     "pre_1980": {

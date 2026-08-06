@@ -30,34 +30,68 @@ adv_expected = _load_expected(ADV)
 
 
 def _synthetic_images(data) -> list[ImageAsset]:
-    """Build synthetic stored ImageAssets matching a fixture's
-    photo_assessment hashes, so C3 can cross-check against stored images
-    (reviewer finding 2).
+    """Reconstruct the stored ImageAsset set for a fixture faithfully from its
+    committed .eml, so C3 sees what the pipeline would store (reviewer
+    findings 2 + 3; round-6 Finding 5 harness note).
 
-    One stored image is synthesised per distinct photo_assessment hash, so each
-    mould-visible assessment is grounded and the rubric (room-guess agreement,
-    hash cross-check) is exercised faithfully. The one exception is
-    expected_image_count == 0: that marks a fixture where no image was actually
-    stored (e.g. a09's hallucinated photos), so no synthetic images are
-    provided and C3 must fail via the no-images path.
+    Roles and ordering mirror ``pipeline._process_attachments`` (per PDF:
+    rendered pages then embedded images; image attachments in order), and
+    assessment hashes are assigned positionally exactly as ``FakeExtractor``
+    grounds them (assessment i -> stored image i). Stored images beyond the
+    assessed count keep a synthetic hash and stay *unassessed*, so C3's
+    coverage check is exercised (a15: two photos stored, one assessed).
+    A fixture whose email yields no stored images (e.g. a09's hallucinated
+    photos, g12's no-photos email) gets an empty list and C3 must fail via
+    the no-images path.
     """
-    expected_image_count = data.get("expected_image_count")
-    photos = data["quote_request"].get("photo_assessment", [])
-    if expected_image_count is not None and expected_image_count == 0:
+    name = data.get("name", "")
+    eml = next((d / f"{name}.eml" for d in (GOLDEN, ADV)
+                if (d / f"{name}.eml").exists()), None)
+    if eml is None:
         return []
-    seen: set[str] = set()
+    from quote_intake.config import load_settings
+    from quote_intake.email_parser import parse_eml
+    from quote_intake.pdf_processor import process_pdf
+
+    parsed = parse_eml(eml)
+    settings = load_settings()
+    entries: list[tuple[ImageRole, int | None]] = []  # (role, page_text_chars)
+    for att in parsed.attachments:
+        mime = att.mime.lower()
+        if mime == "application/pdf" or att.filename.lower().endswith(".pdf"):
+            try:
+                result = process_pdf(att.content, att.filename, settings.pdf)
+            except Exception:
+                continue  # corrupt PDF stores nothing (a08)
+            for rp in result.rendered_pages:
+                text = (result.pages_text[rp.page - 1]
+                        if rp.page - 1 < len(result.pages_text) else "")
+                entries.append((ImageRole.RENDERED_PAGE,
+                                len("".join(text.split()))))
+            entries.extend((ImageRole.PDF_EMBEDDED, None)
+                           for _ in result.embedded_images)
+        else:
+            entries.append((ImageRole.ATTACHMENT, None))
+    hashes = [p.get("image_hash", "") for p in
+              data["quote_request"].get("photo_assessment", [])]
     images: list[ImageAsset] = []
-    for p in photos:
-        h = p.get("image_hash", "")
-        if not h or h in seen:
-            continue
-        seen.add(h)
-        images.append(ImageAsset(hash=h, role=ImageRole.ATTACHMENT,
-                                 stored_path=f"images/x/{h}.png"))
+    for i, (role, chars) in enumerate(entries):
+        h = hashes[i] if i < len(hashes) and hashes[i] else f"unassessed{i}"
+        images.append(ImageAsset(hash=h, role=role,
+                                 stored_path=f"images/x/{h}.png",
+                                 page_text_chars=chars))
     return images
 
 
 def _assert_routing(data, set_label):
+    # pipeline_error fixtures (a08 corrupt PDF, a18 unreadable image) expect a
+    # route the *pipeline* forces — the bare router never sees the error, so
+    # both the reason and the route assertion defer to the pipeline-level
+    # tests (test_pipeline_golden.test_adversarial_all_review and the unit
+    # pipeline tests). Round-6 review, Finding 5 test-harness note.
+    if any(r.startswith("pipeline_error")
+           for r in data["expected_review_reasons"]):
+        return
     qr = QuoteRequest.model_validate(data["quote_request"])
     cfg = load_settings()
     # service_zone may need recomputation if the expected JSON's postcode-based
@@ -70,11 +104,7 @@ def _assert_routing(data, set_label):
     expected_route = Route(data["expected_route"])
     assert decision.route == expected_route, (
         f"{set_label} {data.get('name')}: route {decision.route} != {expected_route}")
-    # A08 expects a pipeline_error reason which the router never emits; skip
-    # reason equality for pipeline_error fixtures (the pipeline test covers it).
     expected_reasons = data["expected_review_reasons"]
-    if any(r.startswith("pipeline_error") for r in expected_reasons):
-        return
     # Reasons are a set; the router emits in C1->C8 order but the expected
     # JSON lists them in logical order. Compare as sets.
     assert set(decision.review_reasons) == set(expected_reasons), (

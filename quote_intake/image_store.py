@@ -138,6 +138,7 @@ class ImageStore:
         original_filename: str = "",
         original_format: str = "",
         force_format: Optional[str] = None,
+        page_text_chars: Optional[int] = None,
     ) -> ImageAsset:
         """Normalize, content-address, and store one image; return its ImageAsset."""
         norm_bytes, ext, w, h = _normalize(raw, force_format=force_format)
@@ -159,16 +160,23 @@ class ImageStore:
             format=original_format or ext,
             stored_path=rel,
             original_filename=original_filename,
+            page_text_chars=page_text_chars,
         )
 
     def store_rendered_page_png(self, email_id: str, png_bytes: bytes,
-                                *, source_file: str, page: int) -> ImageAsset:
-        """A rendered PDF page (already PNG) — pass through, force PNG."""
+                                *, source_file: str, page: int,
+                                page_text_chars: Optional[int] = None) -> ImageAsset:
+        """A rendered PDF page (already PNG) — pass through, force PNG.
+
+        ``page_text_chars`` records the source page's text-layer size so C3
+        can tell a photographic scan from a typed page (reviewer finding 4).
+        """
         return self.store(
             email_id, png_bytes, ImageRole.RENDERED_PAGE,
             source_file=source_file, page=page,
             original_filename=f"page_{page}.png", original_format="png",
             force_format="png",
+            page_text_chars=page_text_chars,
         )
 
     def store_attachment(self, email_id: str, raw: bytes,

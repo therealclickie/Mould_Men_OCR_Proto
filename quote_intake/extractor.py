@@ -15,7 +15,28 @@ from pathlib import Path
 from typing import List, Optional, Protocol, runtime_checkable
 
 from quote_intake.config import Settings
-from quote_intake.models import ImageAsset, QuoteRequest, Sender
+from quote_intake.models import ImageAsset, ImageRole, QuoteRequest, Sender
+
+
+def select_images_for_extraction(images: List[ImageAsset]) -> List[ImageAsset]:
+    """The subset of stored images actually shown to the extractor (SPEC §6.4):
+    attachment photos and rendered PDF pages always; embedded PDF images only
+    when there are no rendered pages (they are already visible in the render).
+
+    This is the single source of truth for that selection:
+    ``AnthropicExtractor._build_messages`` builds its image blocks from it, and
+    the router's C3 coverage check iterates the same set (reviewer finding 3 —
+    an image the extractor was shown but never assessed must fail the gate).
+    Keep both call sites on this helper so they cannot drift apart.
+    """
+    has_rendered = any(a.role == ImageRole.RENDERED_PAGE for a in images)
+    chosen: List[ImageAsset] = []
+    for a in images:
+        if a.role in (ImageRole.ATTACHMENT, ImageRole.RENDERED_PAGE):
+            chosen.append(a)
+        elif a.role == ImageRole.PDF_EMBEDDED and not has_rendered:
+            chosen.append(a)
+    return chosen
 
 
 @runtime_checkable
@@ -106,6 +127,14 @@ class FakeExtractor:
                 email_id = parts[1]
         if not email_id and body_text:
             email_id = self._body_index.get(_body_key(body_text), "")
+            if not email_id:
+                # The pipeline prepends a "Subject: ..." line to the extraction
+                # text (reviewer finding 12); the fixture body index is keyed
+                # by the plain body, so strip the prefix and retry.
+                import re
+                stripped = re.sub(r"^\s*Subject:[^\n]*\n+", "", body_text,
+                                  count=1)
+                email_id = self._body_index.get(_body_key(stripped), "")
         if email_id and email_id in self._map:
             qr = self._map[email_id].model_copy(deep=True)
             # Ground the fixture's symbolic photo_assessment hashes against the

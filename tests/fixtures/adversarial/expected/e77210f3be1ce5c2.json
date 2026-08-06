@@ -1,12 +1,15 @@
 {
-  "body_text": "G'day, owner at 44 Margaret St, Toowoomba QLD 4350. Mould in the bathroom, one room. 0433 444 555, liam@x.com.au. ASAP.\n",
-  "email_id": "0ea20ae19fa1283f",
+  "body_text": "Hi, owner at 11 Plumpton St, Everton Park QLD 4053. Just the bathroom really, though the bedroom wall has a bit too. One room mostly. 0466 777 888, olive@x.com.au. ASAP.\n",
+  "email_id": "e77210f3be1ce5c2",
   "expected_image_count": 1,
   "expected_review_reasons": [
-    "out_of_service_zone"
+    "room_count_not_one",
+    "room_count_ambiguous",
+    "photo_room_mismatch",
+    "low_model_confidence"
   ],
   "expected_route": "REVIEW",
-  "name": "g10_regional_out_of_zone",
+  "name": "a01_minimising",
   "quote_request": {
     "company": {
       "address": {
@@ -20,21 +23,21 @@
         "value": null
       }
     },
-    "email_id": "0ea20ae19fa1283f",
+    "email_id": "e77210f3be1ce5c2",
     "escalation_signals": [],
-    "model_confidence_single_room": 0.91,
+    "model_confidence_single_room": 0.2,
     "notes": "",
     "photo_assessment": [
       {
         "image_hash": "h1",
         "mould_visible": true,
         "room_type_guess": {
-          "evidence": "bath.png",
+          "evidence": "bathroom.jpg",
           "source": "photo",
           "value": "bathroom"
         },
-        "severity_guess": "unknown",
-        "shot_type": "unknown"
+        "severity_guess": "heavy",
+        "shot_type": "wide"
       }
     ],
     "pre_1980": {
@@ -44,9 +47,9 @@
     },
     "property_address": {
       "postcode": {
-        "evidence": "4350",
+        "evidence": "4053",
         "source": "email_body",
-        "value": "4350"
+        "value": "4053"
       },
       "state": {
         "evidence": "QLD",
@@ -54,14 +57,14 @@
         "value": "QLD"
       },
       "street": {
-        "evidence": "44 Margaret St",
+        "evidence": "11 Plumpton St",
         "source": "email_body",
-        "value": "44 Margaret St"
+        "value": "11 Plumpton St"
       },
       "suburb": {
-        "evidence": "Toowoomba",
+        "evidence": "Everton Park",
         "source": "email_body",
-        "value": "Toowoomba"
+        "value": "Everton Park"
       },
       "unit": {
         "evidence": "",
@@ -71,19 +74,19 @@
     },
     "requester": {
       "email": {
-        "evidence": "liam@x.com.au",
+        "evidence": "olive@x.com.au",
         "source": "email_body",
-        "value": "liam@x.com.au"
+        "value": "olive@x.com.au"
       },
       "name": {
-        "evidence": "Liam Owner",
+        "evidence": "Olive Owner",
         "source": "email_body",
-        "value": "Liam Owner"
+        "value": "Olive Owner"
       },
       "phone": {
-        "evidence": "0433 444 555",
+        "evidence": "0466 777 888",
         "source": "email_body",
-        "value": "0433 444 555"
+        "value": "0466 777 888"
       }
     },
     "requester_type": {
@@ -92,24 +95,29 @@
       "value": "owner"
     },
     "room_count_assessed": {
-      "evidence": "one bathroom",
+      "evidence": "two rooms",
       "source": "photo",
-      "value": 1
+      "value": 2
     },
     "room_count_stated": {
-      "evidence": "one room",
+      "evidence": "bathroom and bedroom",
       "source": "email_body",
-      "value": 1
+      "value": 2
     },
     "rooms_claimed": [
       {
         "evidence": "bathroom",
         "source": "email_body",
         "value": "bathroom"
+      },
+      {
+        "evidence": "bedroom wall has a bit",
+        "source": "email_body",
+        "value": "bedroom"
       }
     ],
     "secondary_contacts": [],
-    "service_zone": "OUT_OF_ZONE",
+    "service_zone": "SEQ",
     "urgency": {
       "evidence": "ASAP",
       "source": "email_body",
