@@ -1,0 +1,119 @@
+{
+  "body_text": "Hi,\n\nI'm the owner of 41 Renton St, Camp Hill QLD 4152. Mould around the bedroom window corner, just the one room. Photo attached. We would like it sorted.\n\nPhone 0407 224 553, email dee@camphill-owner.com.au.\n\nRegards, Dee Marsh\n",
+  "email_id": "688577c22f151205",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "missing_required_fields:urgency"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a16_inferred_urgency",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "688577c22f151205",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.93,
+    "notes": "Reviewer fixture: urgency is inferred, never stated.",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "photo 1",
+          "source": "photo",
+          "value": "bedroom"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4152",
+        "source": "email_body",
+        "value": "4152"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "41 Renton St",
+        "source": "email_body",
+        "value": "41 Renton St"
+      },
+      "suburb": {
+        "evidence": "Camp Hill",
+        "source": "email_body",
+        "value": "Camp Hill"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "dee@camphill-owner.com.au",
+        "source": "email_body",
+        "value": "dee@camphill-owner.com.au"
+      },
+      "name": {
+        "evidence": "Dee Marsh",
+        "source": "email_body",
+        "value": "Dee Marsh"
+      },
+      "phone": {
+        "evidence": "0407 224 553",
+        "source": "email_body",
+        "value": "0407 224 553"
+      }
+    },
+    "requester_type": {
+      "evidence": "I'm the owner",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "photo 1",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "just the one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "bedroom window",
+        "source": "email_body",
+        "value": "bedroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "We would like it sorted",
+      "source": "inferred",
+      "value": "asap"
+    }
+  }
+}

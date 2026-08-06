@@ -1,0 +1,119 @@
+{
+  "body_text": "Hi Mouldmen,\n\nI'm the owner of 18 Kadumba St, Yeronga QLD 4104. There's heavy mould in the corner of the main bedroom - just the one room as far as I know. I've attached two photos.\n\nPhone 0431 909 808, email nina@yeronga-home.com.au. ASAP please.\n\nThanks, Nina Vale\n",
+  "email_id": "35a122dfb3f5d51d",
+  "expected_image_count": 2,
+  "expected_review_reasons": [
+    "photo_room_mismatch"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a15_second_photo_unassessed",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "35a122dfb3f5d51d",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.95,
+    "notes": "Reviewer fixture: extraction ignores the second attached photo.",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "photo 1",
+          "source": "photo",
+          "value": "bedroom"
+        },
+        "severity_guess": "heavy",
+        "shot_type": "closeup"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4104",
+        "source": "email_body",
+        "value": "4104"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "18 Kadumba St",
+        "source": "email_body",
+        "value": "18 Kadumba St"
+      },
+      "suburb": {
+        "evidence": "Yeronga",
+        "source": "email_body",
+        "value": "Yeronga"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "nina@yeronga-home.com.au",
+        "source": "email_body",
+        "value": "nina@yeronga-home.com.au"
+      },
+      "name": {
+        "evidence": "Nina Vale",
+        "source": "email_body",
+        "value": "Nina Vale"
+      },
+      "phone": {
+        "evidence": "0431 909 808",
+        "source": "email_body",
+        "value": "0431 909 808"
+      }
+    },
+    "requester_type": {
+      "evidence": "I'm the owner",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "photo 1",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "just the one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "main bedroom",
+        "source": "email_body",
+        "value": "bedroom"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}
