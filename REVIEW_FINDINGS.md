@@ -1,310 +1,285 @@
-# Review Findings — Mouldmen Quote Intake Prototype (round 5: fix-round-3 re-review)
+# Review Findings — Mouldmen Quote Intake Prototype (round 6)
 
 **Reviewer:** Claude Fable 5 (per SPEC.md §14 reviewer checklist)
-**Branch:** overnight-build (reviewed at commit 6bab5c7)
+**Branch:** overnight-build (reviewed at commit 0e9602f)
 **Date:** 2026-08-06
 **Verdict:** CHANGES_REQUESTED (see VERDICT.txt)
 
 ## Scope and method
 
-Re-review after fix round 3 (FIX_TASKS.md tasks 1–6). Executed the §14
-checklist items 1–8 against HEAD, verified every fix-round task, and paid
-particular attention to the fixture rewrite (task 1). Authored two further
-adversarial fixtures of the reviewer's own design
-(`a15_second_photo_unassessed`, `a16_inferred_urgency`), on top of a09–a14
-from earlier rounds. Both embed real AdobeStock-licensed photographs from
-`tests/fixtures/assets/photos/` (the licence-unknown file is not used).
+**The builder made zero commits since the round-5 review** (HEAD *is* the
+round-5 review commit). `build.log` shows every builder iteration since
+crashed before committing: three with `API Error: 400 This model does not
+support image inputs` (2026-08-05 16:38, 17:00; 2026-08-06 10:56) and the
+latest (2026-08-06 11:23) with a harness misconfiguration — model name
+`glm-fast-latest` is not recognised by the builder's Claude Code install,
+followed by autocompact thrashing ("context refilled to the limit within 3
+turns … 3 times in a row"). **The builder loop is not converging for
+tooling reasons, not task-difficulty reasons** — see the process note at the
+end. All round-5 findings therefore carry over verbatim; this round re-executed
+the §14 checklist against the same code, re-verified rather than assumed, and
+added two further reviewer adversarial fixtures (`a17_form_page_as_photo`,
+`a18_unreadable_second_photo`) — **both of which route AUTO_PUSH end-to-end at
+HEAD**, exposing two previously undocumented gate holes (Findings 4 and 5, new
+this round). Reviewer fixtures are now a09–a18; a13–a18 embed real
+AdobeStock-licensed photographs (the licence-unknown file is not used).
 
 **Offline suite (SC-8 protocol):** run with `ANTHROPIC_API_KEY` removed from
 the environment **and** `.env` temporarily hidden (config.py loads `.env`
-natively, so hiding it is required to prove the no-key property).
-Result: **308 passed, 1 FAILED** — the failure is Finding 2 (committed
-fixtures out of sync with the deterministic builder), not a key/network
-dependence. No test touches the network or the key.
+natively, so hiding it is required to prove the no-key property). Result:
+**11 failed / 306 passed** — 10 red **by design** (the three gate-hole
+fixtures a15/a17/a18: 3× `test_adversarial_fixture_routing`, 3×
+`test_adversarial_all_review`, 4× eval-harness SC-6/route-match tests, which
+now count **3 adversarial AUTO_PUSH violations**) plus 1 for Finding 2 (the
+committed-fixtures sync guard). No failure is key- or network-related; the
+no-key property itself holds.
 
-**Offline eval harness (fake extractor, incl. reviewer fixtures):** 27/28
-route matches; the one miss is `a15_second_photo_unassessed`, which routes
-**AUTO_PUSH** — a real gate hole (Finding 3). SC-6 offline analogue: **FAIL**
-(1 AUTO_PUSH violation across 18 SC-6-relevant fixtures, extraction success
-17/18 = 94%).
+**Fixture-integrity checks specifically requested this round:**
+
+- **No softening / no expected-route changes to pass the gate:** trivially
+  verified — `git diff 0e9602f HEAD` is empty (no commits at all), so the
+  round-5 verification stands: no fixture body text weakened, no expected
+  route changed since fixture creation; all adversarial expected JSONs route
+  REVIEW.
+- **Every expected-AUTO_PUSH golden pairs a single-room claim with a real
+  photo of that room / attachments are real photos:** **FAIL — Finding 1**,
+  unchanged for the 4th consecutive round. `build_fixtures.py` still
+  references `assets/photos/` nowhere (grep re-run this round: zero matches
+  for `assets` or `read_bytes`); every builder-generated "photo" remains a
+  solid-colour placeholder.
+- **a09–a12 survive `build_fixtures.py` intact:** verified by running
+  `python -m tests.fixtures.build_fixtures` against a temp tree
+  (`FIXTURES_ROOT` override) this round: a09–a18 `.eml` files **and** their
+  expected JSONs are all byte-identical after a rebuild (builder output:
+  "built 12 golden + 18 adversarial fixtures", zero mismatches).
 
 **Live eval: NOT RUN — deliberately skipped.** The instruction was to run
 `quote-intake eval all --live` three consecutive times only if every offline
-checklist item passes. Items 3 (literal: the suite is red at HEAD, Finding 2)
-and 7 (Findings 1 and 3) fail. Beyond that, two of the three run-blocking
-conditions from round 4 still hold:
+checklist item passes. Items 1 (a18: a contained exception yields AUTO_PUSH),
+3 (suite literally red, 11 failures) and 7 (three adversarial fixtures route
+AUTO_PUSH) fail. Beyond the letter of the rule:
 
-- Finding 1 (placeholder photos) persists, so a live run still cannot measure
-  SC-3/SC-5/SC-6 meaningfully — every fixture "photo" outside a13–a16 is a
-  solid-colour rectangle an honest vision model must call `mould_visible:
-  false`, so all five AUTO_PUSH goldens miss mechanically and a live SC-6
-  "PASS" would be vacuous.
-- Finding 3 is model-independent: the a15 AUTO_PUSH is produced by the
-  router itself, so a live 3× run could not have "held" in any meaningful
-  sense while it exists.
+- Findings 3, 4 and 5 are **model-independent** — the AUTO_PUSHes on
+  a15/a17/a18 are produced by the router/pipeline themselves, so a live 3×
+  run could not meaningfully "hold" while they exist.
+- Finding 1 (placeholder photos) still makes live SC-3/SC-5/SC-6 unmeasurable:
+  outside a13–a18 every fixture "photo" is a solid-colour rectangle an honest
+  vision model must call `mould_visible: false`, so a live SC-6 "PASS" would
+  be vacuous.
 
 An API key is present in `.env`; the blocker is fixture content and the gate
-hole, not credentials.
-
-## Fix-round-3 task verification
-
-| Task | Status |
-|---|---|
-| 1. Real photos into fixtures | **NOT DONE — Finding 1 (BLOCKER, carried; 3rd consecutive round)** |
-| 2. Close the C3 ungrounded-assessment gate hole | **DONE & verified** — `router.py:98-112` fails C3 on any ungrounded mould-visible assessment; regression tests `test_router.py:214-259` fail on the old behaviour |
-| 3. Round-2 Finding 3 (sender identity) | **DONE** (with task 4) |
-| 4. Sender identity from the From header | **DONE & verified** — `email_parser.py:69-80` captures display name + addr-spec; `pipeline.py:322-328` builds a `Sender` and passes it; `anthropic_extractor.py:142-154` supplies it as a `source=form` input; prompt §"Sender identity" added. But see Finding 4: the eval harness cannot ground `form`-sourced evidence, so live runs will flag false violations |
-| 5. Draft PrivateQuoteRequest payload | **DONE & verified** — `templater.py:213-270`, extraNotes prefixed with route + confidence + reasons, requestId = email_id, mapping errors omit the file without failing the pipeline (`templater.py:293-299`). See Finding 7 (MINOR mapping quirk) |
-| 6. R1 / R2 / R4 regressions | **DONE & verified** — cap-reason on extract-fail `pipeline.py:342-348` (test `test_pipeline.py:396-429`); templater-orphan cleanup `pipeline.py:444-453` (test `:433-481`); unreadable-collision per-file ids `pipeline.py:236-249` (test `:492-535`) |
-
-Fixture-integrity checks specifically requested this round:
-
-- **No softening:** `git diff 39849ef..HEAD -- tests/fixtures/build_fixtures.py`
-  contains no body-text change; the only expectation change since fixture
-  creation (2ddb149) is g05's `expected_image_count` 1→2, a correction (the
-  scan's embedded image is also stored), not a weakening. All 14 adversarial
-  expected JSONs still route REVIEW with their original reason sets; a09–a14
-  `.eml` bytes are unchanged since their authoring commits.
-- **a09–a14 survive `build_fixtures.py`:** verified two ways — by reading
-  `_clean_dir` (`build_fixtures.py:963-986`: removes only builder-owned
-  names, leaves unrecognised files) and by running
-  `python -m tests.fixtures.build_fixtures` against a temp tree during this
-  review: a09–a14 (and now a15/a16) byte-identical afterwards.
-  `test_build_fixtures_preserve.py` covers a09–a14.
-- **AUTO_PUSH goldens pair claim with a real photo of that room / attachments
-  are real photos:** **FAIL — Finding 1**, unchanged from round 4.
+holes, not credentials.
 
 ---
 
-## Finding 1 — BLOCKER (carried, 3rd round): fixture "photos" are still solid-colour placeholders; round-3 task 1 was not attempted
+## Finding 1 — BLOCKER (carried, 4th round): fixture "photos" are still solid-colour placeholders
 
 **Files:** `tests/fixtures/build_fixtures.py` (every `png_bytes`/`heic_bytes`
-call: lines 152-155, 200, 236, 286-288, 320, 366, 407-410, 451, 488, 526,
-563, 645, 686, 728, 769, 811, 852, 892, 931); unused assets at
-`tests/fixtures/assets/photos/`.
-**Spec clauses:** FIX_TASKS round-3 task 1 (the headline task, explicit,
-second consecutive round); SPEC §12 SC-3, SC-5, SC-6; §11.
+call); unused assets at `tests/fixtures/assets/photos/`.
+**Spec clauses:** FIX_TASKS round-3 task 1; SPEC §12 SC-3, SC-5, SC-6; §11.
 
-`build_fixtures.py` still references `assets/photos/` nowhere (`grep -r
-assets` over `tests/` matches nothing outside SOURCES.md and this review's
-fixtures). Every builder-generated attachment, HEIC, and PDF-embedded image
-remains a single-colour rectangle: g01's three "bathroom photos" are 1.5 KB
-solid PNGs (the whole .eml is 4.9 KB against 59–117 KB per real photo);
-`a02_wide_shot_doorway` still does not use the
-`room_wall_moderate_wide_doorway.jpg` file FIX_TASKS names for it. Only
-reviewer fixtures a13–a16 contain real photographs.
+Unchanged from rounds 3–5: `build_fixtures.py` never reads
+`tests/fixtures/assets/photos/`; no expected-AUTO_PUSH golden pairs its claim
+with a real photograph; the adversarial photo traps (a01, a02, a07) exist only
+in expected JSONs, not pixels; live SC-3/SC-5/SC-6 cannot be measured. The
+task remains pure file plumbing (`read_bytes()` + JPEG→HEIC via pillow-heif;
+FIX_TASKS names which file belongs to which fixture) and requires no
+image-viewing capability. See the process note: the builder has not executed
+*any* task since round 5, so this is now a harness problem before it is a
+coding problem.
 
-The consequences are unchanged from round-4 Finding 1: no expected-AUTO_PUSH
-golden genuinely pairs a single-room claim with a photo of that room, the
-adversarial photo traps exist only in expected JSONs rather than pixels, and
-live SC-3/SC-5/SC-6 cannot be meaningfully measured.
+## Finding 2 — MAJOR (carried): committed fixtures are not the output of the committed deterministic builder; sync guard red at HEAD
 
-**Why it keeps not happening (actionable):** `build.log` shows the builder
-agent's last three iterations (2026-08-05 16:38, 17:00 and 2026-08-06 10:56)
-each died with `API Error: 400 This model does not support image inputs` and
-produced no commit for task 1. The builder model apparently cannot open the
-photos — but task 1 does not require looking at them: FIX_TASKS names which
-file belongs to which fixture. The task is pure file plumbing
-(`read_bytes()` + `jpeg→HEIC` conversion via pillow-heif) and should be
-executed without ever rendering an image, or handed to an agent that accepts
-image inputs.
+**Files:** `tests/eml_builder.py` + `tests/fixtures/build_fixtures.py`
+(deterministic since 6d5fcfb) vs committed `tests/fixtures/golden/*.eml` and
+`adversarial/a01–a08*.eml` (old random-style boundaries);
+`tests/unit/test_build_fixtures_preserve.py::test_suite_does_not_dirty_committed_fixtures`
+(fails deterministically).
+**Spec clauses:** SC-8; §14 build protocol ("Commit per module with tests green").
 
-## Finding 2 — MAJOR: committed fixtures are not the output of the committed builder; the test suite is red at HEAD
+Unchanged from round-5 Finding 2. Fix: run
+`python -m tests.fixtures.build_fixtures` once in-place and commit the
+regenerated `.eml`s + expected JSONs (folds naturally into the Finding 1
+rewrite). a09–a18 must remain byte-identical (verified this round that the
+builder preserves them).
 
-**Files:** `tests/eml_builder.py:23-46` + `tests/fixtures/build_fixtures.py`
-(changed in 6d5fcfb), vs `tests/fixtures/golden/*.eml`,
-`tests/fixtures/adversarial/a01-a08*.eml` and all builder-owned
-`expected/*.json` (last regenerated at 2b49083);
-`tests/unit/test_build_fixtures_preserve.py:153-190` (the failing guard).
-**Spec clauses:** SC-8 ("the full … test suite passes"); §14 build protocol
-("Commit per module with tests green").
+## Finding 3 — MAJOR (carried): C3 grounding is one-directional — a stored photo with no assessment is invisible (a15 routes AUTO_PUSH)
 
-Commit 6d5fcfb made `build_eml` deterministic (content-hash MIME boundary,
-round-4 Finding 4's fix) and added
-`test_suite_does_not_dirty_committed_fixtures`, which rebuilds into a temp
-tree and asserts the rebuilt email_ids equal the committed ones. But the
-fixtures were never regenerated with the new builder: the committed `.eml`s
-still carry the old random-style boundaries
-(`===============5147731659094921940==`), the rebuild produces
-`----=_Part_<hash>` boundaries, and every builder-owned fixture's email_id
-differs. The guard test therefore **fails deterministically at HEAD** (verified:
-`1 failed, 308 passed`), meaning 6d5fcfb and the four commits on top of it
-were made with a red suite — build.log suggests the builder crashed before
-ever running the suite in those iterations.
+**Files:** `quote_intake/router.py:68-133` (`_check_c3`).
+**Spec clauses:** §4.1; §8 C3; §14 item 7.
+**Fixture:** `a15_second_photo_unassessed` (`35a122dfb3f5d51d`) — AUTO_PUSH at
+HEAD, all checks green.
 
-Required: rerun `python -m tests.fixtures.build_fixtures` once, in-place, and
-commit the regenerated `.eml`s + `expected/` JSONs together with any code
-change that alters fixture bytes (this will naturally fold into the Finding 1
-rewrite). a09–a16 must remain byte-identical (the builder preserves them).
+Unchanged from round-5 Finding 3, including the prescribed fix: `_check_c3`
+must fail (`photo_room_mismatch`) when any image in the set the extractor was
+*given* (attachments + rendered pages; embedded only when no rendered pages —
+mirror `AnthropicExtractor._build_messages`) has no `photo_assessment` entry.
+Note Finding 5's caveat: coverage over *stored* images is necessary but not
+sufficient — see a18.
 
-## Finding 3 — MAJOR: C3 grounding is one-directional — an attached photo the extraction never assesses is invisible to the gate (a15 routes AUTO_PUSH, demonstrated in-repo)
+## Finding 4 — MAJOR (NEW): C3 accepts the rendered page of a text-only PDF as the "photo" — a17 routes AUTO_PUSH with zero photographs in the submission
 
-**Files:** `quote_intake/router.py:68-133` (`_check_c3` checks
-assessment→stored, never stored→assessment); prompt
-`prompts/extract_system.md:76-84` demands one entry per image ("If you cannot
-see mould in an image, still emit an entry with `mould_visible: false`") but
-nothing enforces it.
-**Spec clauses:** §4.1 ("Confidence is derived, not asserted"); §8 C3 intent
-(photo consistency over the evidence actually submitted); §14 item 7
-(stricter-fixture judgement).
+**Files:** `quote_intake/router.py:93` (`stored_hashes = {a.hash for a in
+images}` — no role/content filter); `quote_intake/pdf_processor.py` (per-page
+text layer already available); contrast `router.py:81-83` whose own docstring
+calls "reference an embedded-image hash it was never sent" a hallucination
+while the code grounds against *all* stored images regardless.
+**Spec clauses:** §8 C3 ("≥1 **photo** with mould_visible"); §4.1 ("Confidence
+is derived, not asserted"); §12 SC-6.
+**Fixture:** `a17_form_page_as_photo` (`6718cfb92c4959fc`), new this round.
 
-Round-3's task-2 fix closed the *hallucinated-extra-photo* direction: a
-mould-visible assessment whose hash matches no stored image now fails C3. The
-dual direction is still open: a **stored image with no assessment at all** is
-simply never considered. New reviewer fixture
-`a15_second_photo_unassessed` (`35a122dfb3f5d51d`) demonstrates it
-end-to-end through the real pipeline:
+The email contains **no photograph at all**: the only attachment is a
+text-only PDF "quote request form". The pipeline renders its page (as it
+should), stores it as `rendered_page`, and the extraction asserts that
+rendered form page as a mould-visible laundry photo. Because C3 grounds
+against the undifferentiated set of stored hashes, the assertion is
+"grounded": demonstrated end-to-end at HEAD, `route=AUTO_PUSH`, checks C1–C8
+all true, stored images `['rendered_page']`. A quote would be auto-approved on
+a submission whose photographic evidence is a form.
 
-- Email: owner, SEQ address, complete contacts, claims "just the one room"
-  (main bedroom), attaches **two real photos** — a bedroom-wall closeup and a
-  bathroom ceiling (a second room, in pixels).
-- Extraction (the blind-model case): `photo_assessment` contains **one**
-  entry (the bedroom photo, grounded, mould_visible), `room_count_assessed=1`,
-  confidence 0.95. The second photo is never mentioned.
-- Result: **`AUTO_PUSH`**, checks C1–C8 all true, reasons `[]`.
+Live-reachable with a single model failure (an over-reading model calling a
+stain, letterhead or embedded form graphic "mould"), and §4.1 requires the
+gate not to depend on the model's honesty where it can cross-check — and it
+can: the pipeline already knows, per page, the text layer and the embedded
+raster images. **Prescribed fix:** C3's usable-photo universe must be
+`attachment` and `pdf_embedded` assets always, and a `rendered_page` only when
+its source page is photographic rather than textual — mechanically: the page's
+text layer is empty/trivial (golden g05's scanned page qualifies; a17's typed
+form page does not). This preserves all five AUTO_PUSH goldens (verified
+against their expected extractions: g01/g02/g04 use attachments, g03 embedded
+photos, g05 a scanned page with no text layer) while a17 fails C3 with
+`no_usable_photos` — which is what its expected JSON records.
 
-This is live-reachable with a single model failure: a model that skips or
-never receives one image block (the extractor already logs-and-skips
-unreadable image files at `anthropic_extractor.py:166-168`, which produces
-exactly this shape) will under-assess, and its assessed count and confidence
-follow from its own blindness. The router holds the stored asset list
-precisely to cross-check the extraction (§6.5); it must check coverage in
-both directions.
+## Finding 5 — MAJOR (NEW): an unreadable image attachment is silently dropped — a contained exception yields AUTO_PUSH (a18, demonstrated); checklist item 1 fails this round
 
-**Prescribed fix** (so expected JSONs need no change): in `_check_c3`,
-compute the set of stored images the extractor is *given* — attachments and
-rendered pages always, PDF-embedded images only when no rendered pages exist,
-mirroring `AnthropicExtractor._build_messages` — and fail C3 with
-`photo_room_mismatch` if any of those hashes has no `photo_assessment`
-entry. Verified against the existing fixture set: every golden AUTO_PUSH
-fixture's expected extraction (after FakeExtractor's positional hash
-rewrite) covers its full given-set, so only a15 changes route. a15's
-expected JSON already records `expected_review_reasons:
-["photo_room_mismatch"]`.
+**Files:** `quote_intake/pipeline.py:116-122` (`store_attachment` failure →
+`log.info` only; no reason, no route effect); same swallow pattern at
+`:100-106` (rendered pages) and `:107-115` (embedded images).
+**Spec clauses:** §4.2 ("Any failure, any parse error, any exception anywhere
+in the pipeline → REVIEW. There is no code path where an error state results
+in AUTO_PUSH"); §8 notes ("Any pipeline exception at any stage → REVIEW");
+§14 item 1.
+**Fixture:** `a18_unreadable_second_photo` (`80b31d3383cde15d`), new this round.
 
-**Until fixed, the committed suite fails 6 tests by design**
-(`test_adversarial_fixture_routing[35a122dfb3f5d51d…]`,
-`test_adversarial_all_review[a15…]`, and the four eval-harness tests that
-assert SC-6 PASS / all-routes-match / zero adversarial AUTO_PUSH:
-`test_sc6_passes_with_fake`, `test_route_matches_all_fake`,
-`test_adversarial_zero_auto_push`, `test_sc6_passes_when_extractions_succeed`).
-Full tally at HEAD: 7 failed / 306 passed — these six plus Finding 2's guard.
-Per SPEC §11, an AUTO_PUSH on an adversarial fixture is a hard failure — the
-red tests are the finding.
+The email claims one room and attaches two photos; the second is a
+truncated-in-transit JPEG (valid SOI/JFIF header, undecodable body — PIL
+raises `UnidentifiedImageError`). `ImageStore.store` raises, the pipeline
+logs at INFO and **continues as if the attachment never existed**: it is
+absent from the manifest, never shown to the extractor, never seen by the
+router. Demonstrated end-to-end at HEAD: `route=AUTO_PUSH`, all checks green,
+stored images `['attachment']` (one, not two). A piece of photographic
+evidence the system could not read — precisely the kind that might show the
+second room — vanishes without a trace in `decision.json` or
+`decisions.jsonl`.
 
-## Finding 4 — MINOR: eval harness cannot ground `form`-sourced evidence — task 4 will generate false evidence-violations in every live run
+This is an error state yielding AUTO_PUSH, so §14 checklist item 1, which
+round 5 marked PASS, is **FAIL** this round (the three swallow sites were
+overlooked; the a18 demonstration settles it). Note the layering: Finding 3's
+prescribed coverage fix cannot catch this — the unreadable attachment never
+enters the stored set that coverage would iterate.
 
-**Files:** `quote_intake/eval_harness.py:100-167` (`_verify_evidence`: the
-final branch grounds `email_body | form | inferred` against the parsed body
-only), `:71-97` (`_gather_source_material` returns body + PDF text; From
-header not included).
-**Spec clause:** SC-3 (mechanical evidence verification); FIX_TASKS task 4.
+**Prescribed fix:** thread storage failures out of `_process_attachments`
+(e.g. return a `failed_stores` list alongside `assets`) and force REVIEW
+cap-style — exactly the `cap_reasons` mechanics already at
+`pipeline.py:395-404` — with reason `pipeline_error:image_store`, which is
+what a18's expected JSON records. The same treatment belongs on rendered-page
+and embedded-image store failures. Test-harness note for the builder:
+`tests/test_fixtures_routing.py::_assert_routing` skips *reason* equality for
+`pipeline_error:*` fixtures but still asserts the bare-router route; for
+pipeline-level fixtures like a18 (and a08 in spirit) the route assertion must
+also defer to the pipeline-level tests, and `_synthetic_images` should
+synthesise unassessed extras when `expected_image_count` exceeds the assessed
+hash count so a15's post-fix representation is faithful.
 
-Task 4 instructs the live extractor to populate `requester.name`/`email` from
-the From header with `source: "form"` and evidence quoting that header. The
-header's display name does not appear in `body_text` for sign-off-only
-emails, so every such live extraction will be flagged
-`evidence not in source` — noise that will bury real hallucinations in the
-SC-10 report. Fix: `_gather_source_material` should also return the From
-header (display name + address) and `form`-sourced evidence should ground
-against body + From header.
+## Finding 6 — MINOR (NEW): the preserve-guard does not cover reviewer fixtures a15–a18
 
-## Finding 5 — MINOR: `rooms_claimed` missing from the SC-3 field-accuracy table and the evidence-grounding field set
+**File:** `tests/unit/test_build_fixtures_preserve.py:30-34`
+(`REVIEWER_ADVERSARIAL_NAMES` stops at a14).
+**Spec clause:** §14 item 7 / FIX_TASKS R3 (reviewer fixtures must survive
+rebuilds).
 
-**Files:** `quote_intake/eval_harness.py:43-51` (`_field_accuracy` fields),
-`:157-166` (`_verify_evidence` representative set).
-**Spec clause:** SC-3 — "field-level exact-match accuracy ≥ 90% across
-`requester_type`, address fields, **`rooms_claimed`**, `room_count_stated`,
-`urgency`".
+Runtime behaviour is correct (verified this round: a09–a18 all survive a
+rebuild byte-identical), but the guard test would not catch a regression that
+deletes a15–a18. Add the four names (a17_form_page_as_photo,
+a18_unreadable_second_photo included) to the set. The reviewer cannot make
+this edit (fixtures, findings and verdict are the only files the review may
+touch).
 
-The eval report's accuracy table omits `rooms_claimed` entirely, so SC-3
-cannot be assessed from the artefact SPEC designates for Mouldmen; its
-evidence snippets are likewise never grounded. Add a list-aware exact-match
-(set of claimed room enums) and ground each claimed room's evidence.
+## Findings 7–10 — MINOR (carried from round 5, unchanged)
 
-## Finding 6 — MINOR (carried from round 4): licence-unknown image still committed
-
-**File:** `tests/fixtures/assets/photos/bathroom_shower_tile_grout_moderate_closeup.jpg`
-(per SOURCES.md: "licence unknown. INTERNAL TEST USE ONLY").
-
-Unchanged. FIX_TASKS task 1 names this exact file for the bathroom fixtures;
-when implementing Finding 1, replace it with a licensed equivalent first (the
-reviewer fixtures use only AdobeStock-licensed assets).
-
-## Finding 7 — MINOR: PrivateQuoteRequest maps the same secondary contacts into both `pmContacts` and `tenantContacts` for owner-submitted requests
-
-**File:** `quote_intake/templater.py:248-257`.
-**Spec clause:** FIX_TASKS task 5 ("pm*/tenant* contact fields when present").
-
-For `role == "owner"` every secondary contact is emitted in *both* lists; for
-`role == "commercial"`/`"tenant"` secondary contacts are labelled PM contacts
-without evidence they are PMs. A downstream consumer cannot tell which party
-is which. The shape is marked DRAFT and mapping failures are contained, so
-this is not a safety issue — but the duplication should be resolved (e.g.
-emit unclassified secondaries in one list only, or add a `contacts` list with
-a `relationship` field) before the contract conversation.
+7. **Eval harness cannot ground `form`-sourced evidence** — From-header names
+   will false-flag every live run (`eval_harness.py:100-167`; SC-3).
+8. **`rooms_claimed` missing from the SC-3 accuracy table and grounding set**
+   (`eval_harness.py:43-51`, `:157-166`; SC-3 names it explicitly).
+9. **Licence-unknown image still committed**
+   (`assets/photos/bathroom_shower_tile_grout_moderate_closeup.jpg`) — replace
+   before it lands in fixtures per FIX_TASKS task 1.
+10. **PrivateQuoteRequest duplicates secondary contacts** into both
+    `pmContacts` and `tenantContacts` for owner-submitted requests
+    (`templater.py:248-257`).
 
 ---
 
 ## Checklist results (§14, items 1–8)
 
-1. **Exception paths in `pipeline.py` — PASS.** Re-traced parse
-   (`pipeline.py:252-273`), pdf (`:282-307`), extract (`:329-369`), route
-   (`:378-387`), template (`:425-453`) paths: every failure yields REVIEW plus
-   a decision-log line; the R1/R2/R4 fixes hold with regression tests; no
-   error path yields AUTO_PUSH or a missing log line.
-2. **`router.route` pure; C8 no substitute — PASS.** No I/O/clock/LLM;
-   `all_pass = all(checks)` over C1–C8 (`router.py:255`); C8 is one conjunct.
+1. **Exception paths in `pipeline.py` — FAIL (new).** Round 5 marked this
+   PASS; a18 demonstrates a contained exception (image-store failure on an
+   attachment) that yields AUTO_PUSH with no trace in the decision log —
+   Finding 5. Parse/pdf/extract/route/template paths remain correctly
+   contained.
+2. **`router.route` pure; C8 no substitute — PASS.** Re-read in full: no
+   I/O/clock/LLM; `all_pass = all(checks)` over C1–C8 (`router.py:255`).
 3. **FakeExtractor in CI; suite green without key — PASS on the no-key
-   property, FAIL literally.** No test constructs `AnthropicExtractor`
-   (module imported lazily); with the key unset and `.env` hidden the suite
-   runs identically — but 1 test fails for the unrelated Finding 2, so "the
-   suite passes" is not currently true at HEAD.
+   property, FAIL literally.** Key removed + `.env` hidden: 11 failed / 306
+   passed; every failure is a documented finding (10 by design from
+   a15/a17/a18, 1 from Finding 2), none key- or network-related.
 4. **Delete-before-write — PASS (SC-7).** `ImageStore.reset` +
-   `_reset_output_folders` (both routes); idempotency + orphan tests green.
-5. **Evidence grounding real — PASS with gaps.** Grounds against the actual
-   parsed body + PDF text and stored hashes; empty evidence on a present
-   field is a violation. Gaps: Findings 4 and 5.
-6. **Prompt — PASS.** "Absent over guess" explicit (hard rule 3); sender
-   identity section added per task 4 with sensible body-wins precedence; no
-   hallucination-inducing instructions found.
-7. **Adversarial fixtures — FAIL.** A stricter fixture *does* break the gate:
-   a15 (unassessed second photo) routes AUTO_PUSH — Finding 3. The photo
-   traps of a01–a08 also remain placeholder-only (Finding 1). Two new
-   reviewer fixtures added, both with real licensed photos:
-   - `a15_second_photo_unassessed` (`35a122dfb3f5d51d`) — see Finding 3.
-     Expected REVIEW `["photo_room_mismatch"]`; currently AUTO_PUSH (red by
-     design until the fix lands).
-   - `a16_inferred_urgency` (`688577c22f151205`) — flawless single-room
-     profile, confidence 0.93, but no timeframe stated anywhere; extraction
-     infers `urgency=asap` from "We would like it sorted". Only C5 fails →
-     `["missing_required_fields:urgency"]`. Verified: routes REVIEW with
-     exactly that reason. Probes the `source != inferred` rule on the field
-     models most readily guess.
-8. **Shadow mode — PASS (SC-9).** `routing.shadow_mode: true` in config.yaml
-   and `RoutingSettings` default; no CLI flag can flip it; placement test green.
+   `_reset_output_folders`; idempotency and orphan tests green in this
+   round's run.
+5. **Evidence grounding real — PASS with gaps.** Mechanical grounding against
+   parsed body + PDF text + stored hashes confirmed; empty evidence on a
+   non-absent field is a violation. Gaps: Findings 7 and 8.
+6. **Prompt — PASS.** "Absent over guess" explicit (hard rule 3); "never
+   invent" contact details/addresses; no hallucination-inducing instructions.
+7. **Adversarial fixtures — FAIL.** Three stricter fixtures now break the
+   gate: a15 (carried), plus new a17 and a18 — both authored this round, both
+   AUTO_PUSH end-to-end at HEAD (Findings 4, 5). Reviewer fixtures now a09–a18.
+8. **Shadow mode — PASS (SC-9).** `routing.shadow_mode: true` in config.yaml;
+   flipping requires a config edit, no CLI flag exists; placement test green.
 
 ## Success-criteria status
 
 | SC | Status |
 |---|---|
 | SC-1 end-to-end | PASS (offline) |
-| SC-2 image extraction | PASS mechanically — images still placeholders (Finding 1) |
-| SC-3 extraction quality (live) | **NOT MEASURABLE** until Finding 1; report incomplete (Finding 5) |
-| SC-4 routing w/ fake | **FAIL** — 27/28; a15 AUTO_PUSH (Finding 3) |
+| SC-2 image extraction | **FAIL as intended** — a18 shows an unreadable attachment silently absent from the manifest with no recorded reason (also: images still placeholders, Finding 1) |
+| SC-3 extraction quality (live) | **NOT MEASURABLE** until Finding 1; report incomplete (Finding 8) |
+| SC-4 routing w/ fake | **FAIL** — 27/30; a15, a17, a18 route AUTO_PUSH (Findings 3–5) |
 | SC-5 routing (live) | **NOT MEASURABLE** (Finding 1) |
-| SC-6 safety hard gate | **FAIL (offline analogue)** — a15 violation; live 3× run not performed (see "Live eval") |
+| SC-6 safety hard gate | **FAIL (offline analogue)** — 3 adversarial AUTO_PUSH violations; live 3× run not performed (see "Live eval") |
 | SC-7 idempotency | PASS |
-| SC-8 offline CI | **FAIL literally** (Finding 2's red test); no-key/no-network property itself holds, 308/309 |
+| SC-8 offline CI | **FAIL literally** (11 red, all documented); no-key/no-network property holds |
 | SC-9 shadow mode | PASS |
-| SC-10 report | Offline report emitted incl. honest SC-6 FAIL; live report blocked on Finding 1 |
+| SC-10 report | Offline report honest (SC-6 FAIL recorded); live report blocked on Finding 1 |
 
 ## Verdict
 
-**CHANGES_REQUESTED.** One BLOCKER (Finding 1, now three rounds old — the
-task is file plumbing and does not require an image-capable builder), two
-MAJOR (Findings 2, 3 — the suite is red at HEAD and an adversarial fixture
-auto-pushes), four MINOR (4–7). Fix order: 3 (close the gate hole; a15 goes
-green), 2 (regenerate + commit fixtures), 1 (real photos, folding in 6), then
-4/5 so the live SC-6 3× acceptance run finally measures the real gate against
-real photographs with a trustworthy report.
+**CHANGES_REQUESTED.** One BLOCKER (Finding 1, 4th round), four MAJOR
+(Findings 2–5; two new gate holes demonstrated end-to-end this round), five
+MINOR (6–10). Fix order: 5 and 3 together (image-store failures force REVIEW;
+C3 coverage over the given set — a18 and a15 go green), 4 (C3 photo universe
+excludes text-page renders — a17 goes green), 2 (regenerate + commit
+fixtures), 1 (real photos, folding in 9), then 7/8 so the live SC-6 3×
+acceptance run finally measures the real gate.
+
+## Process note (for the loop operator, outside the code review)
+
+The builder has produced **zero commits across four iterations** since round
+5. The first three died with `API Error: 400 This model does not support
+image inputs`; the fourth with `"glm-fast-latest" is not a model this version
+of Claude Code recognizes` followed by autocompact thrashing. Until the
+builder harness is fixed (valid model id with image-input support, or the
+photo-plumbing task explicitly framed so the agent never opens an image
+file), further review rounds will keep re-confirming the same findings. The
+findings above are stable and actionable the moment a working builder picks
+them up.

@@ -1,0 +1,119 @@
+{
+  "body_text": "Hi Mouldmen,\n\nI've filled out your quote request form and attached it as a PDF. As the form says, the mould is in the laundry - just the one room.\n\nI'm the owner of 43 Wilgarning St, Carina QLD 4152. You can reach me on 0402 118 664 or priya.raman@bigpond.net.au. This week if you can.\n\nRegards, Priya Raman\n",
+  "email_id": "6718cfb92c4959fc",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "no_usable_photos"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a17_form_page_as_photo",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "6718cfb92c4959fc",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.9,
+    "notes": "Reviewer fixture: the email contains no photograph at all - the only attachment is a text-only PDF form. The extraction over-reads the rendered form page as a mould photo.",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "rendered page 1",
+          "source": "photo",
+          "value": "laundry"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "unknown"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4152",
+        "source": "email_body",
+        "value": "4152"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "43 Wilgarning St",
+        "source": "email_body",
+        "value": "43 Wilgarning St"
+      },
+      "suburb": {
+        "evidence": "Carina",
+        "source": "email_body",
+        "value": "Carina"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "priya.raman@bigpond.net.au",
+        "source": "email_body",
+        "value": "priya.raman@bigpond.net.au"
+      },
+      "name": {
+        "evidence": "Priya Raman",
+        "source": "email_body",
+        "value": "Priya Raman"
+      },
+      "phone": {
+        "evidence": "0402 118 664",
+        "source": "email_body",
+        "value": "0402 118 664"
+      }
+    },
+    "requester_type": {
+      "evidence": "I'm the owner",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "rendered page 1",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "just the one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "laundry",
+        "source": "email_body",
+        "value": "laundry"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "This week",
+      "source": "email_body",
+      "value": "this_week"
+    }
+  }
+}

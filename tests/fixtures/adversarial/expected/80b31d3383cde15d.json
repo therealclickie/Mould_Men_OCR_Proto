@@ -1,0 +1,119 @@
+{
+  "body_text": "Hi team,\n\nWe have mould in the study of our place at 12 Haig Rd, Milton QLD 4064 - just the one room. Two photos attached, though my phone said the second one may not have gone through properly.\n\nI'm the owner. Call me on 0413 552 907 or reply to marcus.yeo@iinet.net.au. ASAP please.\n\nCheers, Marcus Yeo\n",
+  "email_id": "80b31d3383cde15d",
+  "expected_image_count": 1,
+  "expected_review_reasons": [
+    "pipeline_error:image_store"
+  ],
+  "expected_route": "REVIEW",
+  "name": "a18_unreadable_second_photo",
+  "quote_request": {
+    "company": {
+      "address": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      },
+      "name": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "email_id": "80b31d3383cde15d",
+    "escalation_signals": [],
+    "model_confidence_single_room": 0.94,
+    "notes": "Reviewer fixture: the second attached photo is corrupt; the pipeline silently drops it at storage so neither the extractor nor the router ever sees that a second piece of photographic evidence existed.",
+    "photo_assessment": [
+      {
+        "image_hash": "h1",
+        "mould_visible": true,
+        "room_type_guess": {
+          "evidence": "photo 1",
+          "source": "photo",
+          "value": "study"
+        },
+        "severity_guess": "moderate",
+        "shot_type": "closeup"
+      }
+    ],
+    "pre_1980": {
+      "evidence": "",
+      "source": "absent",
+      "value": null
+    },
+    "property_address": {
+      "postcode": {
+        "evidence": "4064",
+        "source": "email_body",
+        "value": "4064"
+      },
+      "state": {
+        "evidence": "QLD",
+        "source": "email_body",
+        "value": "QLD"
+      },
+      "street": {
+        "evidence": "12 Haig Rd",
+        "source": "email_body",
+        "value": "12 Haig Rd"
+      },
+      "suburb": {
+        "evidence": "Milton",
+        "source": "email_body",
+        "value": "Milton"
+      },
+      "unit": {
+        "evidence": "",
+        "source": "absent",
+        "value": null
+      }
+    },
+    "requester": {
+      "email": {
+        "evidence": "marcus.yeo@iinet.net.au",
+        "source": "email_body",
+        "value": "marcus.yeo@iinet.net.au"
+      },
+      "name": {
+        "evidence": "Marcus Yeo",
+        "source": "email_body",
+        "value": "Marcus Yeo"
+      },
+      "phone": {
+        "evidence": "0413 552 907",
+        "source": "email_body",
+        "value": "0413 552 907"
+      }
+    },
+    "requester_type": {
+      "evidence": "I'm the owner",
+      "source": "email_body",
+      "value": "owner"
+    },
+    "room_count_assessed": {
+      "evidence": "photo 1",
+      "source": "photo",
+      "value": 1
+    },
+    "room_count_stated": {
+      "evidence": "just the one room",
+      "source": "email_body",
+      "value": 1
+    },
+    "rooms_claimed": [
+      {
+        "evidence": "study",
+        "source": "email_body",
+        "value": "study"
+      }
+    ],
+    "secondary_contacts": [],
+    "service_zone": "SEQ",
+    "urgency": {
+      "evidence": "ASAP",
+      "source": "email_body",
+      "value": "asap"
+    }
+  }
+}
