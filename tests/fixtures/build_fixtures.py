@@ -1,7 +1,9 @@
 """Generate the golden + adversarial fixture .eml files and expected/ JSONs.
 
 Run:  python -m tests.fixtures.build_fixtures
-(or via the CLI). Deterministic: same inputs -> same bytes -> same email_ids.
+(or via the CLI). Deterministic: same inputs -> same bytes -> same email_ids
+(reviewer finding 4 — the MIME boundary is pinned to a content hash so a
+rebuild reproduces committed fixtures byte-for-byte).
 
 Each fixture produces:
   tests/fixtures/<set>/<id>.eml
@@ -10,12 +12,18 @@ Each fixture produces:
       "expected_review_reasons": [...], "expected_image_count": ... }
 
 The quote_request is what FakeExtractor returns for that email_id.
+
+The fixture tree root defaults to ``tests/fixtures`` under the repo root but
+can be overridden with the ``FIXTURES_ROOT`` env var, so the preserve test can
+run the builder against a temporary copy without rewriting committed fixtures
+(reviewer finding 4).
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -43,8 +51,12 @@ from quote_intake.models import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-GOLDEN_DIR = ROOT / "tests" / "fixtures" / "golden"
-ADV_DIR = ROOT / "tests" / "fixtures" / "adversarial"
+_DEFAULT_FIXTURES = ROOT / "tests" / "fixtures"
+# Allow the preserve test (and any caller) to build into a temp copy so a
+# pytest run never rewrites committed fixtures (reviewer finding 4).
+_FIXTURES_ROOT = Path(os.environ.get("FIXTURES_ROOT", _DEFAULT_FIXTURES))
+GOLDEN_DIR = _FIXTURES_ROOT / "golden"
+ADV_DIR = _FIXTURES_ROOT / "adversarial"
 
 # Names this script generates. _clean_dir only removes these so that
 # reviewer-authored fixtures (a09-a12 and any future additions) are preserved
