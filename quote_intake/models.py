@@ -242,6 +242,19 @@ class Attachment(BaseModel):
     content: bytes  # raw bytes
 
 
+class Sender(BaseModel):
+    """The From-header identity supplied to the extractor (FIX_TASKS task 4).
+
+    Display name and address parsed from the From header. Emails where the
+    requester's name appears only in the From header (sign-off-only bodies) can
+    still populate ``requester.name`` / ``requester.email`` with source
+    ``form``. Both fields are ``""`` when the header is absent or unparseable.
+    """
+
+    display_name: str = ""
+    email: str = ""
+
+
 class ParsedEmail(BaseModel):
     """Output of email_parser.parse_eml (SPEC §6.1)."""
 
@@ -249,7 +262,9 @@ class ParsedEmail(BaseModel):
 
     email_id: str  # sha256(raw bytes)[:16]
     subject: str = ""
-    from_addr: str = ""
+    from_addr: str = ""  # full From header value, e.g. "Jane <jane@x.com.au>"
+    from_display_name: str = ""  # display-name part of From (FIX_TASKS task 4)
+    from_email: str = ""  # addr-spec part of From (FIX_TASKS task 4)
     date: str = ""
     body_text: str = ""
     attachments: List[Attachment] = Field(default_factory=list)

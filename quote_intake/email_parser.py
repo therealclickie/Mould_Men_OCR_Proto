@@ -16,6 +16,7 @@ import logging
 import re
 from email import policy
 from email.parser import BytesParser
+from email.utils import parseaddr
 from pathlib import Path
 from typing import List, Tuple
 
@@ -63,6 +64,20 @@ def _is_supported(filename: str, mime: str) -> bool:
         return True
     # fall back to mime for extensionless attachments
     return mime.lower().startswith(SUPPORTED_MIME_PREFIXES)
+
+
+def _split_from(from_addr: str) -> tuple[str, str]:
+    """Split a From header into (display_name, email) (FIX_TASKS task 4).
+
+    Uses stdlib ``email.utils.parseaddr``. For ``"Jane Smith <jane@x.com.au>"``
+    returns ``("Jane Smith", "jane@x.com.au")``. For a bare address returns
+    ``("", "jane@x.com.au")``. For an empty/garbage header returns ``("", "")``.
+    The display name is the part most requesters put only in the From header
+    (sign-off-only bodies); capturing it lets the extractor populate
+    ``requester.name`` with source ``form`` rather than leaving it absent.
+    """
+    name, addr = parseaddr(from_addr or "")
+    return name or "", addr or ""
 
 
 def _get_body_text(msg) -> str:
@@ -168,6 +183,7 @@ def parse_eml(path) -> ParsedEmail:
 
     subject = msg.get("subject", "") or ""
     from_addr = msg.get("from", "") or ""
+    from_display_name, from_email = _split_from(str(from_addr))
     date = msg.get("date", "") or ""
 
     try:
@@ -178,6 +194,8 @@ def parse_eml(path) -> ParsedEmail:
             email_id=email_id,
             subject=str(subject),
             from_addr=str(from_addr),
+            from_display_name=from_display_name,
+            from_email=from_email,
             date=str(date),
             parse_error=f"parse_error:body:{exc}",
             raw_bytes=raw,
@@ -191,6 +209,8 @@ def parse_eml(path) -> ParsedEmail:
         email_id=email_id,
         subject=str(subject),
         from_addr=str(from_addr),
+        from_display_name=from_display_name,
+        from_email=from_email,
         date=str(date),
         body_text=body_text,
         attachments=atts,

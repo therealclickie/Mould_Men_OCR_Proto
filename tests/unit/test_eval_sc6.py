@@ -105,7 +105,8 @@ def test_sc6_fails_on_real_violation(cfg, tmp_path):
         def images_base_dir(self, _v):
             pass
 
-        def extract(self, body_text: str, images: List[ImageAsset]) -> QuoteRequest:
+        def extract(self, body_text: str, images: List[ImageAsset],
+                    sender=None) -> QuoteRequest:
             qr = self._inner.extract(body_text, images)
             # Force a clean single-room, owner, in-zone, high-confidence
             # extraction so the router grants AUTO_PUSH regardless of the

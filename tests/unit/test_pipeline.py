@@ -98,7 +98,7 @@ class TestRaisingExtractor:
         assert g01.exists()
 
         class BoomExtractor:
-            def extract(self, body_text, images):
+            def extract(self, body_text, images, sender=None):
                 raise RuntimeError("model exploded")
 
         rec = process_email(g01, tmp_path / "out", cfg, BoomExtractor())
@@ -111,7 +111,7 @@ class TestRaisingExtractor:
         g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
 
         class BoomExtractor:
-            def extract(self, body_text, images):
+            def extract(self, body_text, images, sender=None):
                 raise RuntimeError("boom")
 
         process_email(g01, tmp_path / "out", cfg, BoomExtractor())
@@ -134,7 +134,7 @@ class TestExtractFailureReasonCodes:
         g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
 
         class InvalidExtractor:
-            def extract(self, body_text, images):
+            def extract(self, body_text, images, sender=None):
                 raise ExtractionInvalidError("schema mismatch")
 
         rec = process_email(g01, tmp_path / "out", cfg, InvalidExtractor())
@@ -146,7 +146,7 @@ class TestExtractFailureReasonCodes:
         g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
 
         class BoomExtractor:
-            def extract(self, body_text, images):
+            def extract(self, body_text, images, sender=None):
                 raise RuntimeError("network down")
 
         rec = process_email(g01, tmp_path / "out", cfg, BoomExtractor())
@@ -159,7 +159,7 @@ class TestExtractFailureReasonCodes:
         g01 = _eml(GOLDEN, "g01_clean_bathroom_owner.eml")
 
         class InvalidExtractor:
-            def extract(self, body_text, images):
+            def extract(self, body_text, images, sender=None):
                 raise ExtractionInvalidError("bad")
 
         rec = process_email(g01, tmp_path / "out", cfg, InvalidExtractor())
@@ -339,7 +339,7 @@ class TestOutputFolderDeleteBeforeWrite:
 
         # second run: extractor raises -> REVIEW, raw email preserved, no extraction
         class BoomExtractor:
-            def extract(self, body_text, images):
+            def extract(self, body_text, images, sender=None):
                 raise RuntimeError("model exploded")
 
         rec2 = process_email(g01, out, cfg, BoomExtractor())

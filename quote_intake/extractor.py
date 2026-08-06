@@ -12,17 +12,24 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import List, Protocol, runtime_checkable
+from typing import List, Optional, Protocol, runtime_checkable
 
 from quote_intake.config import Settings
-from quote_intake.models import ImageAsset, QuoteRequest
+from quote_intake.models import ImageAsset, QuoteRequest, Sender
 
 
 @runtime_checkable
 class VisionExtractor(Protocol):
-    """Extract a structured QuoteRequest from email body + images."""
+    """Extract a structured QuoteRequest from email body + images.
 
-    def extract(self, body_text: str, images: List[ImageAsset]) -> QuoteRequest:
+    ``sender`` (optional, FIX_TASKS task 4) carries the From-header display
+    name and address so the extractor can populate requester identity with
+    source ``form`` for sign-off-only bodies. Existing 2-arg callers continue
+    to work (sender defaults to an empty Sender).
+    """
+
+    def extract(self, body_text: str, images: List[ImageAsset],
+                sender: Optional[Sender] = None) -> QuoteRequest:
         ...
 
 
@@ -82,11 +89,16 @@ class FakeExtractor:
             body_index.update(ex._body_index)
         return cls(m, body_index)
 
-    def extract(self, body_text: str, images: List[ImageAsset]) -> QuoteRequest:
+    def extract(self, body_text: str, images: List[ImageAsset],
+                sender: Optional[Sender] = None) -> QuoteRequest:
         # The fake needs to know which email this is. The protocol is pure
-        # (body_text, images), so: prefer email_id from the first image's
-        # stored_path (images/<email_id>/...); fall back to a body_text index
-        # for emails with no images (e.g. "no photos" fixtures).
+        # (body_text, images, sender), so: prefer email_id from the first
+        # image's stored_path (images/<email_id>/...); fall back to a
+        # body_text index for emails with no images (e.g. "no photos"
+        # fixtures). ``sender`` is accepted for protocol conformance but the
+        # fake returns the fixture's expected extraction verbatim, so it does
+        # not consult the From header (FIX_TASKS task 4: the live extractor and
+        # fixture JSONs carry the requester identity).
         email_id = ""
         if images:
             parts = images[0].stored_path.split("/")

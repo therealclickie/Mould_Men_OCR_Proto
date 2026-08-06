@@ -25,7 +25,7 @@ from typing import List
 from pydantic import ValidationError
 
 from quote_intake.config import Settings
-from quote_intake.models import ImageAsset, ImageRole, QuoteRequest
+from quote_intake.models import ImageAsset, ImageRole, QuoteRequest, Sender
 
 log = logging.getLogger(__name__)
 
@@ -126,7 +126,8 @@ class AnthropicExtractor:
             self._client = anthropic.Anthropic()
         return self._client
 
-    def _build_messages(self, body_text: str, images: List[ImageAsset]) -> list:
+    def _build_messages(self, body_text: str, images: List[ImageAsset],
+                        sender: "Sender | None" = None) -> list:
         # Prefer attachment photos + rendered PDF pages; include embedded PDF
         # images only if there are no rendered pages (SPEC §6.4).
         has_rendered = any(a.role == ImageRole.RENDERED_PAGE for a in images)
@@ -137,7 +138,21 @@ class AnthropicExtractor:
             elif a.role == ImageRole.PDF_EMBEDDED and not has_rendered:
                 chosen.append(a)
 
-        content: list = [{"type": "text", "text": f"Email body:\n{body_text}"}]
+        content: list = []
+        # Sender identity from the From header (FIX_TASKS task 4). Supplied as
+        # a form-sourced input so the extractor can populate requester.name /
+        # requester.email for sign-off-only bodies. Empty when the header is
+        # absent or unparseable.
+        if sender is not None and (sender.display_name or sender.email):
+            parts = []
+            if sender.display_name:
+                parts.append(f"display name: {sender.display_name}")
+            if sender.email:
+                parts.append(f"address: {sender.email}")
+            content.append({"type": "text",
+                            "text": "From header (sender identity, source=form):\n"
+                                    + "; ".join(parts)})
+        content.append({"type": "text", "text": f"Email body:\n{body_text}"})
         # Interleave a text identifier before each image block so the model can
         # emit the correct image_hash in photo_assessment (reviewer finding 7.2).
         # Without this the prompt demands hashes the model is never given, so
@@ -153,12 +168,13 @@ class AnthropicExtractor:
                 log.info("skipping image %s for extraction: %s", a.stored_path, exc)
         return [{"role": "user", "content": content}]
 
-    def extract(self, body_text: str, images: List[ImageAsset]) -> QuoteRequest:
+    def extract(self, body_text: str, images: List[ImageAsset],
+                sender: "Sender | None" = None) -> QuoteRequest:
         client = self._get_client()
         model = self.settings.extractor.model
         max_retries = self.settings.extractor.max_retries
 
-        messages = self._build_messages(body_text, images)
+        messages = self._build_messages(body_text, images, sender)
         last_error: str | None = None
 
         for attempt in range(max_retries + 1):

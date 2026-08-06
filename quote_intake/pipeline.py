@@ -31,6 +31,7 @@ from quote_intake.models import (
     QuoteRequest,
     Route,
     RoutingDecision,
+    Sender,
 )
 from quote_intake.pdf_processor import PdfError, process_pdf
 from quote_intake.router import route as route_fn
@@ -302,8 +303,13 @@ def process_email(
     # AnthropicExtractor uses it to read image bytes.
     if hasattr(extractor, "images_base_dir"):
         extractor.images_base_dir = out_dir  # type: ignore[attr-defined]
+    # Supply the From-header identity to the extractor (FIX_TASKS task 4) so a
+    # sign-off-only body can still populate requester.name/email with source
+    # "form". Empty Sender when the header is absent/unparseable.
+    sender = Sender(display_name=parsed.from_display_name,
+                    email=parsed.from_email)
     try:
-        quote_request = extractor.extract(parsed.body_text, assets)
+        quote_request = extractor.extract(parsed.body_text, assets, sender)
     except Exception as exc:
         # DECISION: extractor raising -> REVIEW. Per SPEC §6.4 a validation
         # failure after retry is reason "extraction_invalid"; any other

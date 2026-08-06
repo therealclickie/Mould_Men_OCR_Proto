@@ -56,6 +56,53 @@ class TestParseBasic:
         assert e1.email_id == e2.email_id
 
 
+# --- From-header identity split (FIX_TASKS task 4) --------------------------
+
+
+class TestFromHeaderSplit:
+    def test_display_name_and_email_split(self, write_eml):
+        raw = build_eml(
+            subject="x",
+            from_addr="Jane Smith <jane@example.com.au>",
+            body_text="hi",
+        )
+        e = parse_eml(write_eml(raw))
+        assert e.parse_error is None
+        assert e.from_display_name == "Jane Smith"
+        assert e.from_email == "jane@example.com.au"
+        # full header still preserved
+        assert "jane@example.com.au" in e.from_addr
+
+    def test_bare_address_no_display_name(self, write_eml):
+        raw = build_eml(subject="x", from_addr="jane@example.com.au",
+                        body_text="hi")
+        e = parse_eml(write_eml(raw))
+        assert e.from_display_name == ""
+        assert e.from_email == "jane@example.com.au"
+
+    def test_quoted_display_name(self, write_eml):
+        raw = build_eml(
+            subject="x",
+            from_addr='"Smith, Jane" <jane@example.com.au>',
+            body_text="hi",
+        )
+        e = parse_eml(write_eml(raw))
+        # parseaddr handles quoted display names with commas
+        assert "Jane" in e.from_display_name
+        assert e.from_email == "jane@example.com.au"
+
+    def test_empty_from_header(self, write_eml):
+        # build_eml always sets a From; construct a minimal msg directly
+        from email.message import EmailMessage
+        msg = EmailMessage()
+        msg["Subject"] = "x"
+        # no From header
+        msg.set_content("hi")
+        e = parse_eml(write_eml(bytes(msg)))
+        assert e.from_display_name == ""
+        assert e.from_email == ""
+
+
 # --- HTML-only body --------------------------------------------------------
 
 

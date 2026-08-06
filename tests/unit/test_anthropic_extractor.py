@@ -284,3 +284,69 @@ class TestImageDelivery:
                        "photo_assessment", "escalation_signals",
                        "model_confidence_single_room", "room_count_assessed"):
             assert needle in p, f"prompt missing schema field {needle!r}"
+
+    def test_prompt_instructs_sender_identity(self):
+        """FIX_TASKS task 4: the prompt must tell the model about the From
+        header sender identity and the ``form`` source for requester fields."""
+        p = load_system_prompt()
+        assert "From header" in p
+        assert "form" in p
+        assert "display name" in p.lower() or "display_name" in p.lower()
+
+
+# --- sender identity into the message (FIX_TASKS task 4) -------------------
+
+
+class TestSenderIdentity:
+    def test_sender_identity_included_in_message(self):
+        """The From-header identity must be supplied to the model as a
+        form-sourced input (FIX_TASKS task 4)."""
+        captured = {}
+
+        class M:
+            def create(self, **k):
+                captured["messages"] = k.get("messages")
+                return FakeResponse(json.dumps({"email_id": "x"}))
+
+        class C:
+            def __init__(self): self.messages = M()
+        ex = AnthropicExtractor(_settings(), client=C())
+        from quote_intake.models import Sender
+        ex.extract("body text", [], Sender(display_name="Jane Smith",
+                                            email="jane@example.com.au"))
+        content = captured["messages"][0]["content"]
+        text_blocks = [c["text"] for c in content if c.get("type") == "text"]
+        joined = "\n".join(text_blocks)
+        assert "From header" in joined
+        assert "Jane Smith" in joined
+        assert "jane@example.com.au" in joined
+        assert "form" in joined
+
+    def test_empty_sender_omits_block(self):
+        """An empty Sender (no display name, no email) must not inject a
+        sender block — the model just sees the body as before."""
+        captured = {}
+
+        class M:
+            def create(self, **k):
+                captured["messages"] = k.get("messages")
+                return FakeResponse(json.dumps({"email_id": "x"}))
+
+        class C:
+            def __init__(self): self.messages = M()
+        ex = AnthropicExtractor(_settings(), client=C())
+        from quote_intake.models import Sender
+        ex.extract("body text", [], Sender())
+        content = captured["messages"][0]["content"]
+        text_blocks = [c["text"] for c in content if c.get("type") == "text"]
+        joined = "\n".join(text_blocks)
+        assert "From header" not in joined
+
+    def test_extract_accepts_optional_sender(self):
+        """The 2-arg call form (no sender) must still work for back-compat."""
+        qr_json = json.dumps({"email_id": "", "model_confidence_single_room": 0.5})
+        client = type("C", (), {"messages": type("M", (), {
+            "create": staticmethod(lambda **k: FakeResponse(qr_json))})})()
+        ex = AnthropicExtractor(_settings(), client=client)
+        qr = ex.extract("body", [])  # no sender arg
+        assert isinstance(qr, QuoteRequest)
