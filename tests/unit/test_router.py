@@ -238,6 +238,57 @@ class TestC3:
             "(round-4 finding 2 gate hole)")
         assert "photo_room_mismatch" in d.review_reasons
 
+    def test_unassessed_given_image_fails_c3(self, cfg):
+        """Reviewer finding 3 (a15 regression): grounding must run both ways.
+        Two photos were stored and shown to the extractor but only one has a
+        photo_assessment entry — the unassessed one could be the second room,
+        so C3 must fail (photo_room_mismatch), never AUTO_PUSH."""
+        q = _base_q()  # assesses only h1
+        d = route(q, [_asset("h1"), _asset("h2")], cfg)
+        assert d.checks["C3"] is False
+        assert d.route == Route.REVIEW
+        assert "photo_room_mismatch" in d.review_reasons
+
+    def test_unassessed_non_mould_assessment_counts_as_covered(self, cfg):
+        """Coverage requires an assessment *entry* per given image, not a
+        mould-visible one: a second photo honestly assessed as no-mould is
+        covered (C2/consistency handle its content)."""
+        q = _base_q(photo_assessment=[
+            PhotoAssessment(image_hash="h1", mould_visible=True,
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO)),
+            PhotoAssessment(image_hash="h2", mould_visible=False,
+                            room_type_guess=ef(RoomType.BATHROOM, Source.PHOTO)),
+        ])
+        d = route(q, [_asset("h1"), _asset("h2")], cfg)
+        assert d.checks["C3"] is True
+
+    def test_unassessed_embedded_image_not_given_passes(self, cfg):
+        """Coverage runs over the set the extractor was *given* (attachments +
+        rendered pages; embedded only when no rendered pages — mirrors
+        select_images_for_extraction). An embedded image alongside a rendered
+        page is never sent, so its lack of assessment is not a failure."""
+        images = [
+            ImageAsset(hash="h1", role=ImageRole.RENDERED_PAGE,
+                       stored_path="images/x/h1.png"),
+            ImageAsset(hash="h3", role=ImageRole.PDF_EMBEDDED,
+                       stored_path="images/x/h3.png"),
+        ]
+        d = route(_base_q(), images, cfg)
+        assert d.checks["C3"] is True
+
+    def test_unassessed_embedded_image_is_given_when_no_rendered(self, cfg):
+        """Without rendered pages the embedded images ARE sent to the
+        extractor, so an unassessed one fails coverage."""
+        images = [
+            ImageAsset(hash="h1", role=ImageRole.ATTACHMENT,
+                       stored_path="images/x/h1.png"),
+            ImageAsset(hash="h3", role=ImageRole.PDF_EMBEDDED,
+                       stored_path="images/x/h3.png"),
+        ]
+        d = route(_base_q(), images, cfg)
+        assert d.checks["C3"] is False
+        assert "photo_room_mismatch" in d.review_reasons
+
     def test_ungrounded_mould_visible_blocks_even_when_guess_matches(self, cfg, one_image):
         """A stricter variant: the ungrounded assessment even *agrees* with
         the claimed room, yet because its hash matches no stored image the

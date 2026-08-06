@@ -288,8 +288,11 @@ class TestImageCaptureFailureForcesReview:
 def _passing_quote_request(email_id: str) -> QuoteRequest:
     """An extraction that would pass every C1-C8 check on its own.
 
-    Includes one mould-visible bathroom photo_assessment; the FakeExtractor
-    grounds its placeholder hash against a real stored image so C3 passes.
+    Includes three mould-visible bathroom photo_assessments; the FakeExtractor
+    grounds the placeholder hashes against the actually-stored images
+    positionally, so C3's grounding *and* coverage checks (reviewer finding 3:
+    every image given to the extractor must be assessed) pass for emails
+    storing up to three images (g01 stores three).
     """
     ef = ExtractedField
     return QuoteRequest(
@@ -315,11 +318,12 @@ def _passing_quote_request(email_id: str) -> QuoteRequest:
         room_count_stated=ef(value=1, source=Source.EMAIL_BODY, evidence="one bathroom"),
         photo_assessment=[
             PhotoAssessment(
-                image_hash="h1",
+                image_hash=f"h{i}",
                 room_type_guess=ef(value=RoomType.BATHROOM, source=Source.PHOTO,
-                                   evidence="photo 1"),
+                                   evidence=f"photo {i}"),
                 mould_visible=True,
             )
+            for i in (1, 2, 3)
         ],
         room_count_assessed=ef(value=1, source=Source.PHOTO, evidence="one room seen"),
         escalation_signals=[],

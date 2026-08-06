@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import List
 
 from quote_intake.config import Settings
+from quote_intake.extractor import select_images_for_extraction
 from quote_intake.models import (
     EscalationSignal,
     ImageAsset,
@@ -109,6 +110,19 @@ def _check_c3(q: QuoteRequest, images: List[ImageAsset]) -> tuple[bool, List[str
         # finding 2). Either way the gate fails; it never silently drops.
         if not grounded:
             return False, ["no_usable_photos"]
+        return False, ["photo_room_mismatch"]
+
+    # Coverage — grounding must run in both directions (reviewer finding 3):
+    # every image the extractor was actually *given* (attachments + rendered
+    # pages; embedded only when no rendered pages — the exact
+    # select_images_for_extraction set) must carry a photo_assessment entry.
+    # An image the model was shown but never assessed could be the second
+    # room; its absence from photo_assessment is a consistency failure, not
+    # a free pass (a15: two photos stored, one assessed, routed AUTO_PUSH).
+    assessed_hashes = {p.image_hash for p in q.photo_assessment}
+    unassessed_given = [a for a in select_images_for_extraction(images)
+                        if a.hash not in assessed_hashes]
+    if unassessed_given:
         return False, ["photo_room_mismatch"]
 
     # claimed room (only meaningful when exactly one claimed; C1 covers that,
