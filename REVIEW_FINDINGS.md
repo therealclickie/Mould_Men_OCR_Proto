@@ -182,10 +182,15 @@ rewrite) covers its full given-set, so only a15 changes route. a15's
 expected JSON already records `expected_review_reasons:
 ["photo_room_mismatch"]`.
 
-**Until fixed, the committed suite fails 3 tests by design**
-(`test_adversarial_fixture_routing[a15…]`, `test_adversarial_all_review[a15…]`,
-and the eval-derived SC-6 analogue reports FAIL). Per SPEC §11, an AUTO_PUSH
-on an adversarial fixture is a hard failure — the red tests are the finding.
+**Until fixed, the committed suite fails 6 tests by design**
+(`test_adversarial_fixture_routing[35a122dfb3f5d51d…]`,
+`test_adversarial_all_review[a15…]`, and the four eval-harness tests that
+assert SC-6 PASS / all-routes-match / zero adversarial AUTO_PUSH:
+`test_sc6_passes_with_fake`, `test_route_matches_all_fake`,
+`test_adversarial_zero_auto_push`, `test_sc6_passes_when_extractions_succeed`).
+Full tally at HEAD: 7 failed / 306 passed — these six plus Finding 2's guard.
+Per SPEC §11, an AUTO_PUSH on an adversarial fixture is a hard failure — the
+red tests are the finding.
 
 ## Finding 4 — MINOR: eval harness cannot ground `form`-sourced evidence — task 4 will generate false evidence-violations in every live run
 
